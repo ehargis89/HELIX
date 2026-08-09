@@ -191,7 +191,7 @@ export function WorkflowArrows({
           const d = curvePath(f.x1, f.y1, f.x2, f.y2, bend)
           const pathId = `flow-path-${f.id}`
           const kind = packetKind(f)
-          const dur = f.active ? (f.kind === 'main' ? 2.4 : 3.2) : 5.5
+          const dur = f.kind === 'main' ? 2.4 : 3.2
           return (
             <g
               key={f.id}
@@ -206,23 +206,25 @@ export function WorkflowArrows({
                 fill="none"
                 markerEnd={`url(#arrow-${f.id})`}
               />
-              <FlowPacket
-                pathId={pathId}
-                kind={kind}
-                color={f.active ? f.color : 'rgba(190,205,200,0.55)'}
-                active={f.active}
-                delaySec={(i % 5) * 0.35}
-                durationSec={dur}
-              />
               {f.active ? (
-                <FlowPacket
-                  pathId={pathId}
-                  kind={kind}
-                  color={f.color}
-                  active
-                  delaySec={(i % 5) * 0.35 + dur / 2}
-                  durationSec={dur}
-                />
+                <>
+                  <FlowPacket
+                    pathId={pathId}
+                    kind={kind}
+                    color={f.color}
+                    active
+                    delaySec={(i % 5) * 0.35}
+                    durationSec={dur}
+                  />
+                  <FlowPacket
+                    pathId={pathId}
+                    kind={kind}
+                    color={f.color}
+                    active
+                    delaySec={(i % 5) * 0.35 + dur / 2}
+                    durationSec={dur}
+                  />
+                </>
               ) : null}
             </g>
           )
