@@ -7,6 +7,30 @@ type PersonAgentProps = {
   onSelect: (id: string) => void
 }
 
+function idlePrompt(agent: FloorAgent): string {
+  const role = agent.role.toLowerCase()
+  const dept = agent.department
+  if (role.includes('ceo')) return 'Waiting on the next commitment…'
+  if (role.includes('cfo') || dept === 'finance') return 'Books clear. Standing by…'
+  if (role.includes('counsel') || dept === 'legal') return 'No review in queue…'
+  if (role.includes('cyber') || role.includes('ciso') || role.includes('security') || dept === 'security')
+    return 'Threat surface quiet…'
+  if (role.includes('marketing') || dept === 'marketing') return 'Campaign desk open…'
+  if (role.includes('program')) return 'Portfolio steady…'
+  if (role.includes('project') || dept === 'pmo') return 'Ready for next job…'
+  if (role.includes('lean') || dept === 'lean') return 'Gemba walk queued…'
+  if (role.includes('qa') || role.includes('quality') || dept === 'quality') return 'Gate idle…'
+  if (role.includes('growth') || dept === 'growth') return 'Hunting the next lead…'
+  if (dept === 'production' || role.includes('floor') || role.includes('production'))
+    return 'Line ready…'
+  if (dept === 'engineering' || role.includes('engineer') || role.includes('cto'))
+    return 'Systems green…'
+  if (dept === 'it') return 'Cluster healthy…'
+  if (dept === 'rnd' || role.includes('research')) return 'Lab on standby…'
+  if (role.includes('cho') || dept === 'people') return 'Capacity open…'
+  return 'Standing by for work…'
+}
+
 export function PersonAgent({ agent, selected, hidden, onSelect }: PersonAgentProps) {
   const facing = agent.facing === 'left' ? 'left' : 'right'
   const skin = agent.skinTone || '#e8c4a8'
@@ -14,6 +38,7 @@ export function PersonAgent({ agent, selected, hidden, onSelect }: PersonAgentPr
   const idleStill =
     agent.status === 'idle' && !agent.currentOrderId && !atBench
   const moving = !atBench && !idleStill && Boolean(agent.moving ?? agent.pulse)
+  const prompt = idleStill ? idlePrompt(agent) : null
 
   return (
     <button
@@ -25,6 +50,7 @@ export function PersonAgent({ agent, selected, hidden, onSelect }: PersonAgentPr
         selected ? 'selected' : '',
         atBench ? 'at-bench' : moving ? 'walking' : 'idle',
         idleStill ? 'still' : '',
+        prompt ? 'has-idle-prompt' : '',
         hidden ? 'hidden' : '',
       ]
         .filter(Boolean)
@@ -38,6 +64,11 @@ export function PersonAgent({ agent, selected, hidden, onSelect }: PersonAgentPr
       onClick={() => onSelect(agent.id)}
       title={`${agent.name}: ${agent.activity}${atBench ? ' · at workbench' : ''}`}
     >
+      {prompt ? (
+        <span className="person__prompt" role="presentation">
+          {prompt}
+        </span>
+      ) : null}
       <svg className="person__svg" viewBox="0 0 40 64" aria-hidden>
         <circle className="person__head" cx="20" cy="10" r="7" />
         <path

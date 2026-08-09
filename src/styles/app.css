@@ -1099,6 +1099,55 @@ td {
   animation: none;
 }
 
+.person__prompt {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 2px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 92px;
+  padding: 0.18rem 0.32rem;
+  font-size: 0.42rem;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  color: #dce6e1;
+  background: rgba(8, 14, 18, 0.94);
+  border: 1px solid color-mix(in srgb, var(--outfit) 45%, transparent);
+  text-align: center;
+  pointer-events: none;
+  z-index: 8;
+  animation: idle-prompt-float 2.8s ease-in-out infinite;
+}
+
+.person__prompt::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  margin-left: -3px;
+  border: 3px solid transparent;
+  border-top-color: color-mix(in srgb, var(--outfit) 45%, rgba(8, 14, 18, 0.94));
+}
+
+.person.has-idle-prompt {
+  z-index: 7;
+}
+
+.person.selected .person__prompt,
+.person:hover .person__prompt {
+  border-color: color-mix(in srgb, var(--outfit) 75%, white);
+}
+
+@keyframes idle-prompt-float {
+  0%,
+  100% {
+    transform: translateX(-50%) translateY(0);
+  }
+  50% {
+    transform: translateX(-50%) translateY(-2px);
+  }
+}
+
 .person.at-bench {
   z-index: 6;
   animation: bench-sway 2.8s ease-in-out infinite;
