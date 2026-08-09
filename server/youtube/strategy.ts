@@ -20,23 +20,32 @@ function recentTitles(limit = 40): string[] {
   return rows.map((r) => r.title)
 }
 
-function unusedBankTitles(recent: string[]): string[] {
-  const used = new Set(recent.map((t) => t.toLowerCase()))
-  return TOPIC_BANK.filter((t) => !used.has(t.toLowerCase()))
-}
-
 /** Deterministic fallback when no LLM — Growth rotates unused bank titles. */
 function heuristicSlate(count: number, recent: string[]): EditorialPick[] {
-  const unused = unusedBankTitles(recent)
-  const pool = unused.length ? unused : [...TOPIC_BANK]
+  const used = new Set(recent.map((t) => t.toLowerCase()))
+  const unused = TOPIC_BANK.filter((t) => !used.has(t.toLowerCase()))
+  const rest = TOPIC_BANK.filter((t) => used.has(t.toLowerCase()))
+  const pool = [...unused, ...rest]
   const picks: EditorialPick[] = []
+  const seen = new Set<string>()
   for (let i = 0; i < count; i++) {
-    const title = pool[i % pool.length]!
+    let title = pool[i % pool.length]!
+    // Prefer uniqueness within this slate
+    for (let j = 0; j < pool.length; j++) {
+      const candidate = pool[(i + j) % pool.length]!
+      if (!seen.has(candidate.toLowerCase())) {
+        title = candidate
+        break
+      }
+    }
+    seen.add(title.toLowerCase())
     picks.push({
       title,
       hook: `Cold open on the cost of ignoring this — then prove the fix in 60 seconds.`,
       angle: 'Operator-useful, faceless, monetizable',
-      whyNow: 'Unused bank title with commercial CTA potential',
+      whyNow: unused.includes(title)
+        ? 'Unused bank title with commercial CTA potential'
+        : 'Best available rotation while editorial LLM offline',
       decidedBy: 'Echo Vale (Growth) · heuristic slate',
     })
   }
