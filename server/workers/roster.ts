@@ -16,6 +16,13 @@ export const WORKER_SEEDS: WorkerSeed[] = [
   { id: 'cho-01', name: 'Reed Alcott', role: 'CHO', department: 'people', focus: 'Staffing fulfillment capacity' },
   { id: 'ciso-01', name: 'Kade Mercer', role: 'CISO', department: 'security', focus: 'Client data handling controls' },
   { id: 'sec-01', name: 'Sentry-7', role: 'Security Analyst', department: 'security', focus: 'PII scrub on outbound packs' },
+  {
+    id: 'law-01',
+    name: 'Morgan Vale, Esq.',
+    role: 'General Counsel',
+    department: 'legal',
+    focus: 'Contract, privacy, and compliance review for client packs',
+  },
   { id: 'floor-01', name: 'Juno Hale', role: 'Floor Lead', department: 'production', focus: 'Content & pack throughput' },
   { id: 'prod-01', name: 'Unit Rivet', role: 'Production Worker', department: 'production', focus: 'Draft generation' },
   { id: 'prod-02', name: 'Unit Loom', role: 'Production Worker', department: 'production', focus: 'Formatting & packaging' },
@@ -31,19 +38,34 @@ export const WORKER_SEEDS: WorkerSeed[] = [
 ]
 
 export function ensureWorkersSeeded() {
-  const count = db.prepare('SELECT COUNT(*) AS c FROM workers').get() as { c: number }
-  if (count.c > 0) return
-
   const insert = db.prepare(
     `INSERT INTO workers (id, name, role, department, status, current_order_id, focus, jobs_completed, revenue_attributed_cents)
-     VALUES (@id, @name, @role, @department, 'idle', NULL, @focus, 0, 0)`,
+     VALUES (@id, @name, @role, @department, 'idle', NULL, @focus, 0, 0)
+     ON CONFLICT(id) DO UPDATE SET
+       name = excluded.name,
+       role = excluded.role,
+       department = excluded.department,
+       focus = CASE
+         WHEN workers.status = 'idle' AND workers.current_order_id IS NULL THEN excluded.focus
+         ELSE workers.focus
+       END`,
   )
 
+  const before = db.prepare('SELECT COUNT(*) AS c FROM workers').get() as { c: number }
   const tx = db.transaction(() => {
     for (const w of WORKER_SEEDS) insert.run(w)
   })
   tx()
-  addEvent('ops', 'HELIX', `Seeded ${WORKER_SEEDS.length} operating bots for fulfillment.`)
+  const after = db.prepare('SELECT COUNT(*) AS c FROM workers').get() as { c: number }
+  if (before.c === 0) {
+    addEvent('ops', 'HELIX', `Seeded ${WORKER_SEEDS.length} operating bots for fulfillment.`)
+  } else if (after.c > before.c) {
+    addEvent(
+      'hire',
+      'CHO',
+      `Staffed ${after.c - before.c} new bot(s), including General Counsel Morgan Vale, Esq.`,
+    )
+  }
 }
 
 export function listWorkers() {

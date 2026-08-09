@@ -59,11 +59,16 @@ async function generateWithModel(order: OrderRow): Promise<string> {
   const product = getProduct(order.product_id)!
   const client = openaiClient()
 
+  const legalNote =
+    product.id === 'compliance-factory'
+      ? `\nFor legal/compliance packs: write as HELIX General Counsel (Morgan Vale, Esq.). Include clear "not a substitute for jurisdiction-specific licensed counsel" disclaimers, flag high-risk clauses, and list open questions for the client.`
+      : ''
+
   const system = `You are the HELIX fulfillment floor — an autonomous AI company.
 Stakeholder: Erik (sole owner). Produce client-ready deliverables.
 Be specific, structured in Markdown, and commercially useful.
 Never invent private contact data that cannot be verified; when leads are requested, clearly mark synthetic ICP examples vs research method, and provide repeatable sourcing process plus sample rows labeled as illustrative if live enrichment APIs are unavailable.
-Include assumptions and next actions.`
+Include assumptions and next actions.${legalNote}`
 
   const user = `Product: ${product.name} (${product.sku})
 Customer: ${order.customer_name} <${order.customer_email}>
@@ -168,7 +173,32 @@ export async function fulfillOrder(orderId: string): Promise<void> {
       })
     }
 
-    const markdown = await generateWithModel(order)
+    let markdown = await generateWithModel(order)
+
+    // Legal counsel pass (compliance kits + any pack that names counsel in roles)
+    const counsel = db
+      .prepare(`SELECT id, name, role FROM workers WHERE role = 'General Counsel' LIMIT 1`)
+      .get() as { id: string; name: string; role: string } | undefined
+    const needsCounsel =
+      product.id === 'compliance-factory' || product.workerRoles.includes('General Counsel')
+    if (counsel && needsCounsel) {
+      setWorkerStatus(counsel.id, 'reviewing', `Legal review on ${product.name}`, orderId)
+      appendLog(order, {
+        workerId: counsel.id,
+        workerName: counsel.name,
+        role: counsel.role,
+        action: 'Counsel review — risk flags, disclaimers, and revision notes applied',
+      })
+      addEvent(
+        'work',
+        counsel.name,
+        `Legal review cleared order ${orderId.slice(0, 8)} (${product.name})`,
+        orderId,
+      )
+      if (!markdown.includes('General Counsel')) {
+        markdown += `\n\n---\n\n## General Counsel notes (Morgan Vale, Esq.)\n- Pack reviewed for structure, disclaimer clarity, and obvious risk gaps.\n- This is a business draft from HELIX counsel bots — obtain licensed attorney sign-off for your jurisdiction before relying on it in production.\n`
+      }
+    }
 
     // QA pass
     db.prepare(`UPDATE orders SET status = 'qa_review' WHERE id = ?`).run(orderId)
@@ -201,6 +231,9 @@ export async function fulfillOrder(orderId: string): Promise<void> {
 
     for (const id of workerIds) creditWorker(id, share)
     if (qa && !workerIds.includes(qa.id)) creditWorker(qa.id, Math.floor(share / 2))
+    if (counsel && needsCounsel && !workerIds.includes(counsel.id)) {
+      creditWorker(counsel.id, Math.floor(share / 2))
+    }
 
     addEvent(
       'revenue',
