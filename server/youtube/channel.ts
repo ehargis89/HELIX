@@ -7,11 +7,11 @@ export const DEFAULT_CHANNEL = {
   handle: '@ssportsfreak18',
   googleAccountEmail: 'ssportsfreak18-7264@pages.plusgoogle.com',
   channelUrl: 'https://www.youtube.com/@ssportsfreak18',
-  niche: 'Team-led (Growth + Media pick the slate)',
+  niche: 'Team-led (R&D researches demand → Growth + Media pick the slate)',
   /** Pre-YPP: grow subscribers first; monetization stack comes after eligibility. */
   phase: 'subscribers' as const,
   positioning:
-    'Erik’s YouTube channel operated by HELIX. Phase 1 = subscriber growth (not monetized yet). Growth and Media pick niches/titles that maximize watch time, return visits, and subscribe conversion. Faceless-capable. Revenue CTAs stay soft until YouTube Partner Program eligibility.',
+    'Erik’s YouTube channel operated by HELIX. Phase 1 = subscriber growth (not monetized yet). R&D researches what the public wants and market whitespace for max views; Growth and Media lock titles that maximize watch time, return visits, and subscribe conversion. Faceless-capable. Revenue CTAs stay soft until YouTube Partner Program eligibility.',
   avatarStyle:
     'Faceless-capable: B-roll, screen recordings, motion graphics, AI voiceover. Visual system adapts to whatever niche the editorial board picks. Every end screen pushes Subscribe.',
   cadencePerWeek: 5,
@@ -105,7 +105,7 @@ export function millionPathModel(input?: {
     ],
     whyThisNiche: [
       'Channel is pre-monetization — optimize for subscribers and watch time first.',
-      'Editorial is bot-owned — Growth + Media pick what ships based on what earns follows.',
+      'R&D researches public demand + market whitespace for max views; Growth + Media lock the slate.',
       'Faceless format stays repeatable regardless of topic.',
       'Erik owns @ssportsfreak18; HELIX runs the publishing machine on that account.',
     ],
@@ -125,11 +125,12 @@ export function subscriberGrowthPlan() {
       yppWatchHours: g.yppWatchHours,
     },
     playbook: [
-      'Pick topics the editorial board believes will earn a Subscribe in the first 30 seconds',
+      'R&D researches what the public wants + market gaps that can generate the most views',
+      'Growth + Media turn those findings into titles that earn a Subscribe in the first 30 seconds',
       'Ship series / part-2 hooks so viewers return',
       'End screens + pinned comments = Subscribe / notification bell',
       'Soft product mentions only — hard CTAs wait until YPP',
-      'Cadence: keep the 5/week machine, measure sub rate not RPM',
+      'Cadence: keep the 5/week machine, measure views + sub rate not RPM',
     ],
   }
 }

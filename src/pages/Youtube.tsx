@@ -98,6 +98,28 @@ interface Dash {
     targets: { nearTerm: number[]; yppSubs: number; yppWatchHours: number }
     playbook: string[]
   }
+  research?: {
+    summary: {
+      total: number
+      audience: number
+      market: number
+      avgViewPotential: number
+      topTitles: string[]
+    }
+    findings: {
+      id: string
+      kind: string
+      title: string
+      summary: string
+      insight: string
+      recommendedTitles: string[]
+      demandScore: number
+      competitionScore: number
+      viewPotential: number
+      researcherName: string | null
+      createdAt: string
+    }[]
+  }
 }
 
 function money(cents: number) {
@@ -179,6 +201,26 @@ export function Youtube() {
     }
   }
 
+  async function runResearch(kind: 'audience' | 'market') {
+    setBusy(true)
+    setPublishMsg(
+      kind === 'audience'
+        ? 'R&D researching what the public wants for max views…'
+        : 'R&D running market research…',
+    )
+    try {
+      await api(`/api/youtube/research/${kind}`, { method: 'POST', body: JSON.stringify({}) })
+      setPublishMsg(
+        kind === 'audience' ? 'Audience research filed.' : 'Market research filed.',
+      )
+      await refresh()
+    } catch (e) {
+      setPublishMsg(e instanceof Error ? e.message : String(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   if (!dash || !dash.channel) {
     return <div className="page">Booting @ssportsfreak18…</div>
   }
@@ -192,7 +234,9 @@ export function Youtube() {
     <div className="page yt-page">
       <header className="yt-hero">
         <div>
-          <p className="eyebrow">Phase 1 · Grow subscribers · Growth + Media pick the slate</p>
+          <p className="eyebrow">
+            Phase 1 · Grow subscribers · R&D researches demand → Growth + Media lock the slate
+          </p>
           <h1>{ch.name}</h1>
           <p className="lede">
             {ch.handle} — {ch.niche}. Focus now: get people to{' '}
@@ -279,6 +323,74 @@ export function Youtube() {
           </p>
         ) : null}
         {publishMsg ? <p className="ok">{publishMsg}</p> : null}
+      </section>
+
+      <section className="panel">
+        <header className="panel-head">
+          <h2>R&D research desk</h2>
+          <span>
+            {dash.research
+              ? `${dash.research.summary.total} findings · avg view potential ${dash.research.summary.avgViewPotential}`
+              : 'Bootstrapping'}
+          </span>
+        </header>
+        <p className="muted">
+          Dr. Lina Park researches what the public wants for max views. Hypothesis runs market
+          research (demand vs saturation). Growth + Media use those briefs when queueing the slate.
+        </p>
+        <div className="yt-kit-actions">
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={busy}
+            onClick={() => void runResearch('audience')}
+          >
+            Run audience research
+          </button>
+          <button
+            type="button"
+            className="btn"
+            disabled={busy}
+            onClick={() => void runResearch('market')}
+          >
+            Run market research
+          </button>
+        </div>
+        {dash.research?.summary.topTitles?.length ? (
+          <div className="yt-research-tops">
+            <h3>Top R&D title ideas</h3>
+            <ul>
+              {dash.research.summary.topTitles.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        <div className="yt-research-list">
+          {(dash.research?.findings || []).slice(0, 6).map((f) => (
+            <article key={f.id} className="yt-research-card">
+              <header>
+                <span className={`status status-${f.kind === 'audience' ? 'ready' : 'qa'}`}>
+                  {f.kind}
+                </span>
+                <strong>{f.title}</strong>
+              </header>
+              <p className="muted">{f.insight}</p>
+              <p className="muted">
+                View potential {f.viewPotential} · Demand {f.demandScore} · Competition{' '}
+                {f.competitionScore}
+                {f.researcherName ? ` · ${f.researcherName}` : ''}
+              </p>
+              {f.recommendedTitles.length ? (
+                <ul>
+                  {f.recommendedTitles.slice(0, 3).map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </ul>
+              ) : null}
+            </article>
+          ))}
+        </div>
       </section>
 
       <section className="metrics yt-metrics">

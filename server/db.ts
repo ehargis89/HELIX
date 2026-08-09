@@ -117,6 +117,23 @@ db.exec(`
     started_at TEXT,
     completed_at TEXT
   );
+
+  CREATE TABLE IF NOT EXISTS research_findings (
+    id TEXT PRIMARY KEY,
+    channel_id TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    title TEXT NOT NULL,
+    summary TEXT NOT NULL,
+    insight TEXT NOT NULL,
+    recommended_titles TEXT NOT NULL DEFAULT '[]',
+    demand_score INTEGER NOT NULL DEFAULT 0,
+    competition_score INTEGER NOT NULL DEFAULT 0,
+    view_potential INTEGER NOT NULL DEFAULT 0,
+    sources TEXT NOT NULL DEFAULT '[]',
+    researcher_id TEXT,
+    researcher_name TEXT,
+    created_at TEXT NOT NULL
+  );
 `)
 
 // Migrations for existing DBs

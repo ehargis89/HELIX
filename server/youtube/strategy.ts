@@ -1,5 +1,10 @@
 import { addEvent, db } from '../db.js'
 import { llmClient, llmModel } from '../llm.js'
+import {
+  formatFindingsForEditorial,
+  runRndResearchCycle,
+  topRecommendedTitles,
+} from '../rnd/research.js'
 import { setWorkerStatus } from '../workers/roster.js'
 import { DEFAULT_CHANNEL, TOPIC_BANK } from './channel.js'
 
@@ -20,17 +25,22 @@ function recentTitles(limit = 40): string[] {
   return rows.map((r) => r.title)
 }
 
-/** Deterministic fallback when no LLM — Growth rotates unused bank titles. */
+/** Deterministic fallback when no LLM — prefer R&D title ideas, then TOPIC_BANK. */
 function heuristicSlate(count: number, recent: string[]): EditorialPick[] {
   const used = new Set(recent.map((t) => t.toLowerCase()))
-  const unused = TOPIC_BANK.filter((t) => !used.has(t.toLowerCase()))
-  const rest = TOPIC_BANK.filter((t) => used.has(t.toLowerCase()))
-  const pool = [...unused, ...rest]
+  const researched = topRecommendedTitles(16)
+  const unusedBank = TOPIC_BANK.filter((t) => !used.has(t.toLowerCase()))
+  const restBank = TOPIC_BANK.filter((t) => used.has(t.toLowerCase()))
+  const pool = [
+    ...researched.filter((t) => !used.has(t.toLowerCase())),
+    ...unusedBank,
+    ...researched,
+    ...restBank,
+  ]
   const picks: EditorialPick[] = []
   const seen = new Set<string>()
   for (let i = 0; i < count; i++) {
-    let title = pool[i % pool.length]!
-    // Prefer uniqueness within this slate
+    let title = pool[i % Math.max(pool.length, 1)] || TOPIC_BANK[0]!
     for (let j = 0; j < pool.length; j++) {
       const candidate = pool[(i + j) % pool.length]!
       if (!seen.has(candidate.toLowerCase())) {
@@ -39,14 +49,21 @@ function heuristicSlate(count: number, recent: string[]): EditorialPick[] {
       }
     }
     seen.add(title.toLowerCase())
+    const fromRnd = researched.some((t) => t.toLowerCase() === title.toLowerCase())
     picks.push({
       title,
       hook: `Cold open on the cost of ignoring this — then prove the fix in 60 seconds.`,
-      angle: 'Subscribe-first, faceless, bingeable',
-      whyNow: unused.includes(title)
-        ? 'Unused title with strong subscribe-hook potential'
-        : 'Best available rotation while editorial LLM offline',
-      decidedBy: 'Echo Vale (Growth) · heuristic slate',
+      angle: fromRnd
+        ? 'R&D-backed, subscribe-first, max-views'
+        : 'Subscribe-first, faceless, bingeable',
+      whyNow: fromRnd
+        ? 'R&D audience/market research ranked this for view potential'
+        : unusedBank.includes(title)
+          ? 'Unused title with strong subscribe-hook potential'
+          : 'Best available rotation while editorial LLM offline',
+      decidedBy: fromRnd
+        ? 'R&D brief → Echo Vale (Growth) · heuristic slate'
+        : 'Echo Vale (Growth) · heuristic slate',
     })
   }
   return picks
@@ -69,7 +86,7 @@ function parseSlateJson(raw: string, count: number): EditorialPick[] | null {
       hook: (p.hook || 'Cold open that forces a stay.').trim(),
       angle: (p.angle || 'Faceless operator content').trim(),
       whyNow: (p.whyNow || 'Team editorial pick').trim(),
-      decidedBy: 'Echo Vale (Growth) + Jules Hart (Media)',
+      decidedBy: 'R&D brief → Echo Vale (Growth) + Jules Hart (Media)',
     }))
   } catch {
     return null
@@ -77,28 +94,51 @@ function parseSlateJson(raw: string, count: number): EditorialPick[] | null {
 }
 
 /**
- * HELIX editorial desk — Growth + Media decide what @ssportsfreak18 should post next.
- * Phase 1: maximize subscribers + watch time (channel not YPP-eligible yet).
+ * HELIX editorial desk — R&D researches demand; Growth + Media lock the slate.
+ * Phase 1: maximize views + subscribers + watch time.
  */
 export async function planEditorialSlate(count = 5): Promise<EditorialPick[]> {
   const n = Math.max(1, Math.min(count, 12))
   const recent = recentTitles(50)
 
   setWorkerStatus(
+    'rnd-01',
+    'working',
+    `Briefing Growth with audience demand for ${DEFAULT_CHANNEL.handle}`,
+    null,
+    'R&D → editorial handoff',
+  )
+  setWorkerStatus(
+    'rnd-02',
+    'working',
+    `Market whitespace brief for next ${n} uploads`,
+    null,
+    'R&D → editorial handoff',
+  )
+  setWorkerStatus(
     'growth-01',
     'working',
-    `Subscriber board — picking next ${n} growth uploads for ${DEFAULT_CHANNEL.handle}`,
+    `Subscriber board — picking next ${n} max-view uploads for ${DEFAULT_CHANNEL.handle}`,
     null,
     'YouTube subscribe strategy',
   )
   setWorkerStatus(
     'media-01',
     'working',
-    `Scoring hooks for subscribe conversion on ${DEFAULT_CHANNEL.handle}`,
+    `Scoring hooks for views + subscribe conversion on ${DEFAULT_CHANNEL.handle}`,
     null,
     'YouTube subscribe strategy',
   )
 
+  // Ensure R&D has fresh signals before the board decides.
+  try {
+    await runRndResearchCycle()
+  } catch {
+    /* board can still run on prior findings / heuristics */
+  }
+
+  const researchBrief = formatFindingsForEditorial(8)
+  const researchedTitles = topRecommendedTitles(10)
   const client = llmClient()
   let picks = heuristicSlate(n, recent)
 
@@ -111,13 +151,15 @@ export async function planEditorialSlate(count = 5): Promise<EditorialPick[]> {
           {
             role: 'system',
             content: `You are HELIX's YouTube editorial board for Erik's channel ${DEFAULT_CHANNEL.handle}.
-Growth Lead (Echo Vale) and Media Agent (Jules Hart) decide what to post — Erik does not prescribe the niche.
-PHASE: pre-monetization. Optimize ONLY for: subscriber growth, watch time, return visits, series binge loops, and subscribe CTAs.
+R&D (Dr. Lina Park + Hypothesis) researched what the public wants and market whitespace for MAX VIEWS.
+Growth Lead (Echo Vale) and Media Agent (Jules Hart) decide what to post using that research — Erik does not prescribe the niche.
+PHASE: pre-monetization. Optimize ONLY for: views, CTR, subscriber growth, watch time, return visits, series binge loops, and subscribe CTAs.
 Do NOT prioritize AdSense, affiliates, or product checkout CTAs yet.
-Do NOT force sports content unless it clearly wins subscribers right now.
+Do NOT force sports content unless R&D shows it wins views right now.
+Prefer R&D recommended titles / insights when they score high on viewPotential.
 Avoid repeating recent titles.
 Return ONLY a JSON array of ${n} objects with keys: title, hook, angle, whyNow.
-Each whyNow must explain how this title earns a Subscribe.`,
+Each whyNow must cite the R&D signal (audience or market) and how the title earns views + a Subscribe.`,
           },
           {
             role: 'user',
@@ -125,13 +167,20 @@ Each whyNow must explain how this title earns a Subscribe.`,
 Phase: ${DEFAULT_CHANNEL.phase} — ${DEFAULT_CHANNEL.subscriberGoals.nowFocus}
 YPP targets: ${DEFAULT_CHANNEL.subscriberGoals.yppSubs} subs · ${DEFAULT_CHANNEL.subscriberGoals.yppWatchHours} watch hours
 Current positioning: ${DEFAULT_CHANNEL.positioning}
+
+R&D RESEARCH BRIEF (authoritative demand + market signals):
+${researchBrief}
+
+R&D recommended title ideas:
+${researchedTitles.map((t) => `- ${t}`).join('\n') || '- (none yet)'}
+
 Recent titles (do not repeat):
 ${recent.slice(0, 20).map((t) => `- ${t}`).join('\n') || '- (none yet)'}
 
-Seed ideas (optional inspiration, not a mandate):
-${TOPIC_BANK.slice(0, 8).map((t) => `- ${t}`).join('\n')}
+Legacy seed ideas (optional):
+${TOPIC_BANK.slice(0, 6).map((t) => `- ${t}`).join('\n')}
 
-Decide the next ${n} videos that grow the subscriber list.`,
+Decide the next ${n} videos that maximize views and grow the subscriber list.`,
           },
         ],
       })
@@ -142,7 +191,7 @@ Decide the next ${n} videos that grow the subscriber list.`,
       addEvent(
         'ops',
         'Growth Lead',
-        `Editorial LLM failed — using heuristic slate (${err instanceof Error ? err.message : String(err)})`,
+        `Editorial LLM failed — using R&D/heuristic slate (${err instanceof Error ? err.message : String(err)})`,
       )
     }
   }
@@ -151,10 +200,12 @@ Decide the next ${n} videos that grow the subscriber list.`,
     addEvent(
       'decision',
       'Growth Lead',
-      `Subscribe-growth pick for ${DEFAULT_CHANNEL.handle}: "${p.title}" — ${p.whyNow}`,
+      `Max-views pick for ${DEFAULT_CHANNEL.handle}: "${p.title}" — ${p.whyNow}`,
     )
   }
 
+  setWorkerStatus('rnd-01', 'idle', 'R&D lab ready', null, 'Editorial board briefed')
+  setWorkerStatus('rnd-02', 'idle', 'R&D lab ready', null, 'Market brief delivered')
   setWorkerStatus('growth-01', 'idle', 'Packaging offers', null, `Sub slate: ${picks.length} titles`)
   setWorkerStatus('media-01', 'idle', 'Media desk clear — waiting on a brief', null, 'Subscribe slate locked')
 
