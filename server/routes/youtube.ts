@@ -1,6 +1,13 @@
 import { Router } from 'express'
 import { db } from '../db.js'
 import { llmConfigured, llmStatusLabel } from '../llm.js'
+import {
+  clearTokens,
+  exchangeCode,
+  getAuthUrl,
+  oauthStatus,
+  youtubeClientConfigured,
+} from '../youtube/auth.js'
 import { ensureChannelSeeded, millionPathModel, subscriberGrowthPlan, TOPIC_BANK } from '../youtube/channel.js'
 import {
   getYoutubeDashboard,
@@ -9,6 +16,7 @@ import {
   queueBatch,
   queueVideo,
 } from '../youtube/pipeline.js'
+import { publishVideo } from '../youtube/publish.js'
 
 export const youtubeRouter = Router()
 
@@ -26,7 +34,50 @@ youtubeRouter.get('/dashboard', (_req, res) => {
     openaiConfigured: llmConfigured(),
     llmConfigured: llmConfigured(),
     llmLabel: llmStatusLabel(),
+    oauth: oauthStatus(),
   })
+})
+
+youtubeRouter.get('/oauth/status', (_req, res) => {
+  res.json(oauthStatus())
+})
+
+youtubeRouter.get('/oauth/start', (_req, res) => {
+  if (!youtubeClientConfigured()) {
+    res.status(400).json({
+      error:
+        'Set YOUTUBE_CLIENT_ID and YOUTUBE_CLIENT_SECRET in .env (Google Cloud OAuth client + YouTube Data API enabled).',
+      redirectUri: oauthStatus().redirectUri,
+    })
+    return
+  }
+  res.redirect(getAuthUrl())
+})
+
+youtubeRouter.get('/oauth/callback', async (req, res) => {
+  const code = typeof req.query.code === 'string' ? req.query.code : ''
+  const err = typeof req.query.error === 'string' ? req.query.error : ''
+  const publicUrl = (process.env.PUBLIC_URL || 'http://127.0.0.1:5173').replace(/\/$/, '')
+  if (err) {
+    res.redirect(`${publicUrl}/youtube?oauth=error&reason=${encodeURIComponent(err)}`)
+    return
+  }
+  if (!code) {
+    res.status(400).send('Missing OAuth code')
+    return
+  }
+  try {
+    await exchangeCode(code)
+    res.redirect(`${publicUrl}/youtube?oauth=connected`)
+  } catch (e) {
+    const message = e instanceof Error ? e.message : String(e)
+    res.redirect(`${publicUrl}/youtube?oauth=error&reason=${encodeURIComponent(message)}`)
+  }
+})
+
+youtubeRouter.post('/oauth/disconnect', (_req, res) => {
+  clearTokens()
+  res.json({ ok: true })
 })
 
 youtubeRouter.post('/queue', async (req, res) => {
@@ -48,6 +99,16 @@ youtubeRouter.post('/produce/:id', async (req, res) => {
   res.json({ ok: true })
 })
 
+youtubeRouter.post('/publish/:id', async (req, res) => {
+  try {
+    const result = await publishVideo(req.params.id, { force: Boolean(req.body?.force) })
+    res.json(result)
+  } catch (e) {
+    const message = e instanceof Error ? e.message : String(e)
+    res.status(400).json({ error: message })
+  }
+})
+
 youtubeRouter.get('/videos/:id', (req, res) => {
   const row = db.prepare(`SELECT * FROM yt_videos WHERE id = ?`).get(req.params.id) as
     | Record<string, unknown>
@@ -64,11 +125,15 @@ youtubeRouter.get('/videos/:id', (req, res) => {
       status: row.status,
       episode: row.episode,
       packMarkdown: row.pack_markdown,
+      videoPath: row.video_path,
+      youtubeVideoId: row.youtube_video_id,
+      youtubeUrl: row.youtube_url,
       estimatedViews: row.estimated_views,
       estimatedRevenueCents: row.estimated_revenue_cents,
       workLog: JSON.parse(String(row.work_log || '[]')),
       error: row.error,
       publishAt: row.publish_at,
+      publishedAt: row.published_at,
       completedAt: row.completed_at,
     },
   })

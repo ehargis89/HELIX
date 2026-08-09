@@ -6,7 +6,9 @@ import { llmClient, llmModel } from '../llm.js'
 import { closeEditBay, editingIdleRecover, runEditBayPass } from '../workers/editing.js'
 import { creditWorker, setWorkerStatus } from '../workers/roster.js'
 import { syndicateFromVideo } from '../distribute/pipeline.js'
+import { youtubeAutoPublish, youtubeConnected } from './auth.js'
 import { DEFAULT_CHANNEL, TOPIC_BANK } from './channel.js'
+import { publishVideo } from './publish.js'
 import { planEditorialSlate, type EditorialPick } from './strategy.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -27,6 +29,9 @@ export type YtStatus =
   | 'editing'
   | 'qa'
   | 'ready'
+  | 'rendering'
+  | 'uploading'
+  | 'published'
   | 'failed'
 
 interface YtVideoRow {
@@ -42,6 +47,9 @@ interface YtVideoRow {
   work_log: string
   pack_markdown: string | null
   pack_path: string | null
+  video_path: string | null
+  youtube_video_id: string | null
+  youtube_url: string | null
   estimated_views: number
   estimated_revenue_cents: number
   error: string | null
@@ -49,6 +57,7 @@ interface YtVideoRow {
   started_at: string | null
   completed_at: string | null
   publish_at: string | null
+  published_at: string | null
 }
 
 function appendLog(video: YtVideoRow, entry: Omit<WorkLogEntry, 'ts'>) {
@@ -400,6 +409,14 @@ export async function produceVideo(videoId: string) {
     } catch {
       /* syndication is best-effort */
     }
+
+    if (youtubeAutoPublish() && youtubeConnected()) {
+      try {
+        await publishVideo(videoId)
+      } catch {
+        /* publishVideo records failure on the row */
+      }
+    }
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
     db.prepare(`UPDATE yt_videos SET status = 'failed', error = ? WHERE id = ?`).run(message, videoId)
@@ -434,14 +451,26 @@ export function getYoutubeDashboard() {
       `SELECT id, title, hook, status, episode, target_length_min as targetLengthMin,
               estimated_views as estimatedViews, estimated_revenue_cents as estimatedRevenueCents,
               created_at as createdAt, completed_at as completedAt, publish_at as publishAt,
-              error, pack_markdown as packMarkdown
+              published_at as publishedAt, error, pack_markdown as packMarkdown,
+              youtube_video_id as youtubeVideoId, youtube_url as youtubeUrl,
+              video_path as videoPath
        FROM yt_videos WHERE channel_id = ? ORDER BY episode DESC LIMIT 40`,
     )
     .all(DEFAULT_CHANNEL.id)
 
   const ready = videos.filter((v: { status: string }) => v.status === 'ready')
+  const published = videos.filter((v: { status: string }) => v.status === 'published')
   const inFlight = videos.filter((v: { status: string }) =>
-    ['queued', 'scripting', 'voice_brief', 'visual_brief', 'qa'].includes(v.status),
+    [
+      'queued',
+      'scripting',
+      'voice_brief',
+      'visual_brief',
+      'editing',
+      'qa',
+      'rendering',
+      'uploading',
+    ].includes(v.status),
   )
 
   return {
@@ -463,6 +492,7 @@ export function getYoutubeDashboard() {
     metrics: {
       episodes: videos.length,
       ready: ready.length,
+      published: published.length,
       inFlight: inFlight.length,
       estimatedViews: ready.reduce(
         (s: number, v: { estimatedViews: number }) => s + Number(v.estimatedViews || 0),

@@ -17,6 +17,8 @@ import { runIdleWorkPump } from './workers/idleWork.js'
 import { ensureWorkersSeeded } from './workers/roster.js'
 import { ensureChannelSeeded } from './youtube/channel.js'
 import { pumpYoutubeQueue } from './youtube/pipeline.js'
+import { pumpYoutubePublish } from './youtube/publish.js'
+import { oauthStatus } from './youtube/auth.js'
 
 dotenv.config()
 
@@ -46,6 +48,7 @@ app.use(express.json({ limit: '1mb' }))
 
 app.get('/api/health', (_req, res) => {
   const orderCount = (db.prepare('SELECT COUNT(*) AS c FROM orders').get() as { c: number }).c
+  const yt = oauthStatus()
   res.json({
     ok: true,
     company: 'HELIX',
@@ -57,6 +60,12 @@ app.get('/api/health', (_req, res) => {
     llm: llmConfigured(),
     llmProvider: llmProvider(),
     llmLabel: llmStatusLabel(),
+    youtube: {
+      clientConfigured: yt.clientConfigured,
+      connected: yt.connected,
+      autoPublish: yt.autoPublish,
+      privacy: yt.privacy,
+    },
   })
 })
 
@@ -107,6 +116,10 @@ setInterval(() => {
 setInterval(() => {
   void pumpYoutubeQueue()
 }, 3500)
+
+setInterval(() => {
+  void pumpYoutubePublish()
+}, 8000)
 
 setInterval(() => {
   void pumpDistributeQueue()
