@@ -179,7 +179,7 @@ function pressureDeptsForStatus(status: string): string[] {
     case 'in_progress':
       return ['production', 'editing', 'security', 'engineering']
     case 'qa_review':
-      return ['quality', 'legal', 'pmo']
+      return ['quality', 'legal', 'pmo', 'shipping']
     default:
       return []
   }
