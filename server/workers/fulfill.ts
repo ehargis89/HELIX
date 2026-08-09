@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import OpenAI from 'openai'
 import { addEvent, db, parseJson, type OrderRow, type WorkLogEntry } from '../db.js'
 import { getProduct } from '../products.js'
+import { runLeanFiveSPass } from './lean.js'
 import { creditWorker, setWorkerStatus } from './roster.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -365,6 +366,13 @@ export async function fulfillOrder(orderId: string): Promise<void> {
       `Delivered ${product.name} ($${(order.amount_cents / 100).toFixed(0)}) to ${order.customer_email}`,
       orderId,
     )
+
+    await runLeanFiveSPass({
+      orderId,
+      productId: product.id,
+      productName: product.name,
+      shareCents: share,
+    })
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
     db.prepare(`UPDATE orders SET status = 'failed', error = ? WHERE id = ?`).run(message, orderId)

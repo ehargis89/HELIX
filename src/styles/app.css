@@ -954,6 +954,14 @@ td {
   stroke: #6dcaa8;
 }
 
+.bench--lean .bench__tool {
+  fill: color-mix(in srgb, var(--bench) 45%, #2a3824);
+}
+
+.bench--lean .bench__screen {
+  stroke: #a8c49a;
+}
+
 /* People — smaller sprites so they stay inside zone stages */
 .person {
   position: absolute;

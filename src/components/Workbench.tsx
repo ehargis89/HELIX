@@ -3,6 +3,7 @@ export type BenchStyle =
   | 'lab'
   | 'code'
   | 'qa'
+  | 'lean'
   | 'legal'
   | 'finance'
   | 'security'
@@ -73,6 +74,15 @@ export function Workbench({
             <path d="M84 24l4 4 8-8" fill="none" stroke="#6dcaa8" strokeWidth="2" />
           </>
         ) : null}
+        {style === 'lean' ? (
+          <>
+            <rect x="22" y="12" width="40" height="22" rx="2" className="bench__screen" />
+            <rect x="68" y="14" width="8" height="18" className="bench__tool" />
+            <rect x="78" y="20" width="8" height="12" className="bench__tool" />
+            <rect x="88" y="17" width="8" height="15" className="bench__tool" />
+            <path d="M70 40h24" stroke="rgba(238,243,241,0.4)" strokeWidth="1.2" />
+          </>
+        ) : null}
         {style === 'legal' || style === 'finance' || style === 'desk' ? (
           <>
             <rect x="22" y="12" width="38" height="22" rx="2" className="bench__screen" />
@@ -104,5 +114,6 @@ export function benchStyleFor(department: string, role: string): BenchStyle {
   if (department === 'finance' || r.includes('cfo') || r.includes('finance')) return 'finance'
   if (department === 'security' || r.includes('security') || r.includes('ciso')) return 'security'
   if (department === 'growth') return 'growth'
+  if (department === 'lean' || r.includes('lean') || r.includes('5s') || r.includes('kaizen')) return 'lean'
   return 'desk'
 }

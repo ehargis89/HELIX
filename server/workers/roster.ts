@@ -35,6 +35,13 @@ export const WORKER_SEEDS: WorkerSeed[] = [
   { id: 'it-01', name: 'Samir Ortiz', role: 'IT Lead', department: 'it', focus: 'Uptime & delivery storage' },
   { id: 'growth-01', name: 'Echo Vale', role: 'Growth Lead', department: 'growth', focus: 'Lead packs & offer conversion' },
   { id: 'growth-02', name: 'Pipeline', role: 'Revenue Analyst', department: 'growth', focus: 'Scoring & ICP fit' },
+  {
+    id: 'lean-01',
+    name: 'Sora Kline',
+    role: 'Lean & 5S Lead',
+    department: 'lean',
+    focus: 'Gemba walks, muda cuts, and standard-work upgrades after every delivery',
+  },
 ]
 
 export function ensureWorkersSeeded() {
@@ -60,11 +67,7 @@ export function ensureWorkersSeeded() {
   if (before.c === 0) {
     addEvent('ops', 'HELIX', `Seeded ${WORKER_SEEDS.length} operating bots for fulfillment.`)
   } else if (after.c > before.c) {
-    addEvent(
-      'hire',
-      'CHO',
-      `Staffed ${after.c - before.c} new bot(s), including General Counsel Morgan Vale, Esq.`,
-    )
+    addEvent('hire', 'CHO', `Staffed ${after.c - before.c} new bot(s) onto the HELIX floor.`)
   }
 }
 

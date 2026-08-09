@@ -8,6 +8,7 @@ export type WorkKind =
   | 'finance'
   | 'research'
   | 'qa'
+  | 'lean'
   | 'meeting'
   | 'idle'
 
@@ -21,6 +22,7 @@ const TITLES: Record<WorkKind, string> = {
   finance: 'Cash model',
   research: 'Research brief',
   qa: 'QA checklist',
+  lean: 'Lean / 5S',
   meeting: 'Team sync',
   idle: 'Standby desk',
 }
@@ -59,6 +61,7 @@ export function WorkPreview({
         {kind === 'finance' && <FinanceArt />}
         {kind === 'research' && <ResearchArt />}
         {kind === 'qa' && <QaArt />}
+        {kind === 'lean' && <LeanArt />}
         {kind === 'meeting' && <MeetingArt />}
         {kind === 'idle' && <IdleArt />}
       </svg>
@@ -166,6 +169,18 @@ function QaArt() {
   )
 }
 
+function LeanArt() {
+  return (
+    <g>
+      <rect x="14" y="12" width="68" height="40" rx="4" fill="rgba(0,0,0,0.3)" stroke="#a8c49a" strokeWidth="1.2" />
+      <path d="M22 20h12v28H22zM38 28h12v20H38zM54 24h12v24H54z" fill="rgba(122,158,106,0.35)" stroke="#7a9e6a" />
+      <path d="M22 48h52" stroke="#eef3f1" strokeWidth="1.2" />
+      <circle cx="72" cy="18" r="5" fill="none" stroke="#c8a45a" strokeWidth="1.4" />
+      <path d="M70 18h4M72 16v4" stroke="#c8a45a" strokeWidth="1.2" />
+    </g>
+  )
+}
+
 function MeetingArt() {
   return (
     <g fill="rgba(255,255,255,0.12)" stroke="#eef3f1" strokeWidth="1.2">
@@ -211,6 +226,15 @@ export function inferWorkKind(input: {
   if (hay.includes('security') || hay.includes('pii') || hay.includes('scrub') || hay.includes('ciso'))
     return 'security'
   if (hay.includes('qa') || hay.includes('quality') || hay.includes('inspect')) return 'qa'
+  if (
+    hay.includes('lean') ||
+    hay.includes('5s') ||
+    hay.includes('kaizen') ||
+    hay.includes('muda') ||
+    hay.includes('gemba') ||
+    hay.includes('standard work')
+  )
+    return 'lean'
   if (hay.includes('research') || hay.includes('r&d') || hay.includes('hypothesis')) return 'research'
   if (hay.includes('finance') || hay.includes('cash') || hay.includes('cfo') || hay.includes('ledger'))
     return 'finance'
@@ -236,6 +260,7 @@ export function inferWorkKind(input: {
   if (input.department === 'security') return 'security'
   if (input.department === 'legal') return 'legal'
   if (input.department === 'quality') return 'qa'
+  if (input.department === 'lean') return 'lean'
   if (input.department === 'rnd') return 'research'
   if (input.department === 'finance') return 'finance'
   return 'idle'

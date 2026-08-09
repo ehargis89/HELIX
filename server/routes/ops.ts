@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { db, parseJson } from '../db.js'
 import { getFloorSnapshot } from '../floor.js'
 import { formatUsd, PRODUCTS } from '../products.js'
+import { listRecentLeanImprovements } from '../workers/lean.js'
 import { listWorkers } from '../workers/roster.js'
 
 export const opsRouter = Router()
@@ -103,8 +104,16 @@ opsRouter.get('/summary', (_req, res) => {
     workers: listWorkers(),
     events,
     recentOrders,
+    leanImprovements: listRecentLeanImprovements(8),
     stripeConfigured: Boolean(process.env.STRIPE_SECRET_KEY),
     openaiConfigured: Boolean(process.env.OPENAI_API_KEY),
+  })
+})
+
+opsRouter.get('/lean', (_req, res) => {
+  res.json({
+    bot: listWorkers().find((w) => w.id === 'lean-01') ?? null,
+    improvements: listRecentLeanImprovements(40),
   })
 })
 

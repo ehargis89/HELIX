@@ -17,7 +17,8 @@ export const DEPARTMENT_META: Record<
   rnd: { name: 'R&D Lab', color: '#5b7fd6', x: 49, y: 32, w: 16, h: 28 },
   engineering: { name: 'Engineering Bay', color: '#2f6f8f', x: 66, y: 32, w: 17, h: 28 },
   it: { name: 'IT Ops', color: '#6a7a4e', x: 84, y: 32, w: 15, h: 28 },
-  production: { name: 'Production Floor', color: '#3d8b7a', x: 1, y: 62, w: 98, h: 36 },
+  production: { name: 'Production Floor', color: '#3d8b7a', x: 1, y: 62, w: 72, h: 36 },
+  lean: { name: 'Lean & 5S Cell', color: '#7a9e6a', x: 74, y: 62, w: 25, h: 36 },
 }
 
 /** Fulfillment pipeline edges drawn on the campus (percent coords via zone centers). */
@@ -47,6 +48,9 @@ const WORKFLOW_EDGES: {
   { id: 'qa', from: 'production', to: 'quality', label: 'QA gate', kind: 'main', whenStatuses: ['qa_review', 'in_progress'] },
   { id: 'legal-qa', from: 'legal', to: 'quality', label: 'Clear', kind: 'support', whenStatuses: ['qa_review'], whenDeptsActive: true },
   { id: 'ship', from: 'quality', to: 'it', label: 'Ship', kind: 'main', whenStatuses: ['qa_review'] },
+  { id: 'kaizen', from: 'quality', to: 'lean', label: 'Kaizen', kind: 'support', whenStatuses: ['qa_review'], whenDeptsActive: true },
+  { id: 'standard', from: 'lean', to: 'production', label: 'Standard work', kind: 'support', whenStatuses: [], whenDeptsActive: true },
+  { id: 'playbook', from: 'lean', to: 'engineering', label: 'Playbook', kind: 'support', whenStatuses: [], whenDeptsActive: true },
 ]
 
 function zoneCenter(id: string): { x: number; y: number; color: string } | null {
@@ -136,7 +140,8 @@ function needsWorkbench(role: string, department: string): boolean {
     department === 'finance' ||
     department === 'security' ||
     department === 'growth' ||
-    department === 'people'
+    department === 'people' ||
+    department === 'lean'
   )
     return true
   return (
@@ -151,7 +156,9 @@ function needsWorkbench(role: string, department: string): boolean {
     r.includes('manager') ||
     r.includes('ciso') ||
     r.includes('cto') ||
-    r.includes('cfo')
+    r.includes('cfo') ||
+    r.includes('lean') ||
+    r.includes('5s')
   )
 }
 
@@ -166,6 +173,7 @@ function benchStyleFor(department: string, role: string): string {
   if (department === 'finance' || r.includes('cfo') || r.includes('finance')) return 'finance'
   if (department === 'security' || r.includes('security') || r.includes('ciso')) return 'security'
   if (department === 'growth') return 'growth'
+  if (department === 'lean' || r.includes('lean') || r.includes('5s') || r.includes('kaizen')) return 'lean'
   return 'desk'
 }
 
@@ -197,6 +205,16 @@ function inferWorkVisual(input: {
     return { kind: 'security', title: 'Outbound security scrub' }
   if (hay.includes('qa') || hay.includes('quality') || hay.includes('inspect'))
     return { kind: 'qa', title: product ? `QA: ${product}` : 'Quality gate' }
+  if (
+    hay.includes('lean') ||
+    hay.includes('5s') ||
+    hay.includes('kaizen') ||
+    hay.includes('muda') ||
+    hay.includes('gemba') ||
+    hay.includes('standard work') ||
+    input.department === 'lean'
+  )
+    return { kind: 'lean', title: product ? `5S: ${product}` : 'Lean / 5S audit' }
   if (hay.includes('research') || hay.includes('hypothesis') || input.department === 'rnd')
     return { kind: 'research', title: product || 'Market research brief' }
   if (hay.includes('finance') || hay.includes('cash') || hay.includes('cfo') || hay.includes('ledger'))
@@ -219,6 +237,7 @@ function inferWorkVisual(input: {
   )
     return { kind: 'content', title: product || 'Content draft' }
   if (input.status === 'idle') return { kind: 'idle', title: 'Standing by' }
+  if (input.department === 'lean') return { kind: 'lean', title: 'Sustaining 5S' }
   if (input.department === 'production' || input.department === 'growth')
     return { kind: 'content', title: product || 'Content work' }
   return { kind: 'idle', title: input.activity.slice(0, 42) || 'Standing by' }
