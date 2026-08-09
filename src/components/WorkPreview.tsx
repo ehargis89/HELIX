@@ -253,7 +253,14 @@ export function inferWorkKind(input: {
   )
     return 'social'
   if (hay.includes('counsel') || hay.includes('legal') || hay.includes('compliance')) return 'legal'
-  if (hay.includes('security') || hay.includes('pii') || hay.includes('scrub') || hay.includes('ciso'))
+  if (
+    hay.includes('security') ||
+    hay.includes('pii') ||
+    hay.includes('scrub') ||
+    hay.includes('ciso') ||
+    hay.includes('cyber') ||
+    hay.includes('threat')
+  )
     return 'security'
   if (hay.includes('qa') || hay.includes('quality') || hay.includes('inspect')) return 'qa'
   if (

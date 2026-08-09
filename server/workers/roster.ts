@@ -17,6 +17,13 @@ export const WORKER_SEEDS: WorkerSeed[] = [
   { id: 'ciso-01', name: 'Kade Mercer', role: 'CISO', department: 'security', focus: 'Client data handling controls' },
   { id: 'sec-01', name: 'Sentry-7', role: 'Security Analyst', department: 'security', focus: 'PII scrub on outbound packs' },
   {
+    id: 'cyber-01',
+    name: 'Rex Hale',
+    role: 'Cybersecurity Engineer',
+    department: 'security',
+    focus: 'Threat review, secret scan, and outbound pack hardening',
+  },
+  {
     id: 'law-01',
     name: 'Morgan Vale, Esq.',
     role: 'General Counsel',

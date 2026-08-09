@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import OpenAI from 'openai'
 import { addEvent, db, parseJson, type OrderRow, type WorkLogEntry } from '../db.js'
 import { getProduct } from '../products.js'
+import { cyberClear, cyberEngage, cyberIdleRecover } from './cyber.js'
 import { runLeanFiveSPass } from './lean.js'
 import { marketingBrief, marketingCloseout, marketingIdleRecover } from './marketing.js'
 import { pmoCheckpoint, pmoCloseout, pmoKickoff } from './pmo.js'
@@ -240,6 +241,7 @@ export async function fulfillOrder(orderId: string): Promise<void> {
     setWorkerStatus('ceo-01', 'meeting', `Sponsoring delivery of ${product.name}`, orderId, 'Stakeholder commitment check')
     setWorkerStatus('it-01', 'working', `Provisioning delivery sandbox for ${orderId.slice(0, 8)}`, orderId, 'Sandbox up')
     setWorkerStatus('sec-01', 'working', `PII / outbound scrub on ${product.name}`, orderId, 'Security scrub in progress')
+    cyberEngage(order, product.name)
     pmoKickoff(order, product.name)
     marketingBrief(order, product.name)
     await sleep(STAGE_MS)
@@ -336,6 +338,8 @@ export async function fulfillOrder(orderId: string): Promise<void> {
       await sleep(STAGE_MS)
     }
 
+    markdown = cyberClear(order, product.name, markdown, share)
+
     setWorkerStatus('prod-02', 'working', `Packaging deliverable ${orderId.slice(0, 8)}`, orderId, 'Packaging handoff')
     setWorkerStatus('it-01', 'working', `Writing deliverable to storage`, orderId, 'Persisting pack')
     await sleep(Math.floor(STAGE_MS / 2))
@@ -393,6 +397,7 @@ export async function fulfillOrder(orderId: string): Promise<void> {
     setWorkerStatus('pm-01', 'idle', 'Ready for next paid job', null, 'Recovering from failed job')
     setWorkerStatus('pgm-01', 'idle', 'Portfolio watch', null, 'Recovering from failed job')
     marketingIdleRecover()
+    cyberIdleRecover()
   }
 }
 

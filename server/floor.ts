@@ -171,7 +171,8 @@ function needsWorkbench(role: string, department: string): boolean {
     r.includes('5s') ||
     r.includes('program') ||
     r.includes('project') ||
-    r.includes('marketing')
+    r.includes('marketing') ||
+    r.includes('cyber')
   )
 }
 
@@ -216,8 +217,15 @@ function inferWorkVisual(input: {
     return { kind: 'social', title: product || 'Social native cut' }
   if (hay.includes('counsel') || hay.includes('legal') || hay.includes('compliance'))
     return { kind: 'legal', title: product || 'Contract / policy pack' }
-  if (hay.includes('security') || hay.includes('pii') || hay.includes('scrub') || hay.includes('ciso'))
-    return { kind: 'security', title: 'Outbound security scrub' }
+  if (
+    hay.includes('security') ||
+    hay.includes('pii') ||
+    hay.includes('scrub') ||
+    hay.includes('ciso') ||
+    hay.includes('cyber') ||
+    hay.includes('threat')
+  )
+    return { kind: 'security', title: hay.includes('cyber') ? 'Cyber clearance' : 'Outbound security scrub' }
   if (hay.includes('qa') || hay.includes('quality') || hay.includes('inspect'))
     return { kind: 'qa', title: product ? `QA: ${product}` : 'Quality gate' }
   if (
