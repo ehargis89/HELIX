@@ -104,7 +104,7 @@ export function Ops() {
         <Metric label="Bots" value={String(m.headcount)} />
         <Metric
           label="Rails"
-          value={`${data.stripeConfigured ? 'Stripe' : 'Invoice'} · ${data.openaiConfigured ? 'AI on' : 'AI off'}`}
+          value={`${data.stripeConfigured ? 'Stripe' : 'Invoice'} · ${data.llmLabel || (data.openaiConfigured ? 'AI on' : 'AI off')}`}
         />
       </section>
 
@@ -125,7 +125,7 @@ export function Ops() {
             ))}
           </ul>
           <p className="fineprint">
-            Copy <code>.env.example</code> to <code>.env</code>, add Stripe + OpenAI keys, restart
+            Copy <code>.env.example</code> to <code>.env</code>, add Stripe + Grok/OpenAI keys, restart
             the server. Until Stripe is set, use invoice checkout or seed paid orders here.
           </p>
         </section>

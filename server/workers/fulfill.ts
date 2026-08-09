@@ -1,8 +1,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import OpenAI from 'openai'
 import { addEvent, db, parseJson, type OrderRow, type WorkLogEntry } from '../db.js'
+import { llmClient, llmModel } from '../llm.js'
 import { getProduct } from '../products.js'
 import { cyberClear, cyberEngage, cyberIdleRecover } from './cyber.js'
 import {
@@ -47,12 +47,6 @@ function stageMs() {
 
 function qaMs() {
   return getEffectiveQaMs(Number(process.env.FULFILL_STAGE_MS || 1200))
-}
-
-function openaiClient(): OpenAI | null {
-  const key = process.env.OPENAI_API_KEY
-  if (!key) return null
-  return new OpenAI({ apiKey: key })
 }
 
 function appendLog(order: OrderRow, entry: Omit<WorkLogEntry, 'ts'>) {
@@ -102,7 +96,7 @@ function assignWorkers(order: OrderRow): { id: string; name: string; role: strin
 
 async function generateWithModel(order: OrderRow): Promise<string> {
   const product = getProduct(order.product_id)!
-  const client = openaiClient()
+  const client = llmClient()
 
   const specialty =
     product.id === 'compliance-factory'
@@ -150,7 +144,7 @@ Write the full deliverable now.`
     return fallbackDeliverable(order, product.name, product.deliverable)
   }
 
-  const model = process.env.OPENAI_MODEL || 'gpt-4.1-mini'
+  const model = llmModel()
   const completion = await client.chat.completions.create({
     model,
     temperature: 0.4,
@@ -175,7 +169,7 @@ function fallbackDeliverable(order: OrderRow, productName: string, deliverable: 
 **Email:** ${order.customer_email}
 
 ## Status
-OPENAI_API_KEY is not configured — Production delivered a content scaffold from your brief. Add the key and retry for full draft copy.
+OPENAI_API_KEY / XAI_API_KEY is not configured — Production delivered a content scaffold from your brief. Add a Grok or OpenAI key and retry for full draft copy.
 
 ## Client brief
 ${order.brief}
@@ -223,7 +217,7 @@ ${deliverable}
 **Email:** ${order.customer_email}
 
 ## Status
-OPENAI_API_KEY is not configured on this HELIX instance, so the floor produced a structured starter pack from your brief. Add an OpenAI key and re-run fulfillment for full AI generation — or keep this scaffold and expand manually.
+No LLM key is configured on this HELIX instance (set XAI_API_KEY for Grok or OPENAI_API_KEY), so the floor produced a structured starter pack from your brief. Add a key and re-run fulfillment for full AI generation — or keep this scaffold and expand manually.
 
 ## Client brief
 ${order.brief}

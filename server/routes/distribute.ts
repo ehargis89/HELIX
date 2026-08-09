@@ -7,6 +7,7 @@ import {
   syndicateFromVideo,
 } from '../distribute/pipeline.js'
 import { multiPlatformMillionModel, PAYING_PLATFORMS, type PlatformId } from '../distribute/platforms.js'
+import { llmConfigured, llmStatusLabel } from '../llm.js'
 
 export const distributeRouter = Router()
 
@@ -15,7 +16,9 @@ distributeRouter.get('/dashboard', (_req, res) => {
     ...getDistributeDashboard(),
     millionPath: multiPlatformMillionModel(),
     platforms: PAYING_PLATFORMS,
-    openaiConfigured: Boolean(process.env.OPENAI_API_KEY),
+    openaiConfigured: llmConfigured(),
+    llmConfigured: llmConfigured(),
+    llmLabel: llmStatusLabel(),
   })
 })
 

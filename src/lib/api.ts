@@ -96,6 +96,8 @@ export interface OpsSummary {
   }[]
   stripeConfigured: boolean
   openaiConfigured: boolean
+  llmConfigured?: boolean
+  llmLabel?: string
 }
 
 export interface FloorBench {

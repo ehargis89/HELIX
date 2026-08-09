@@ -44,7 +44,7 @@ export function Home() {
         {launch && (
           <p className="launch-pill">
             Cards: {launch.canAcceptCards ? 'Stripe live' : 'Invoice mode'} · Fulfillment:{' '}
-            {launch.canFullyAutomateFulfillment ? 'OpenAI on' : 'Add OpenAI key for full scripts'}
+            {launch.canFullyAutomateFulfillment ? 'AI drafting on' : 'Add Grok/OpenAI key for full scripts'}
           </p>
         )}
       </section>

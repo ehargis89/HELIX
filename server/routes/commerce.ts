@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { z } from 'zod'
 import { addEvent, db, type OrderRow } from '../db.js'
+import { llmConfigured, llmStatusLabel } from '../llm.js'
 import { markPaid, stripeClient } from '../payments.js'
 import { formatUsd, getProduct, getStorefrontProducts, PRODUCTS } from '../products.js'
 import { fulfillOrder, pumpQueue } from '../workers/fulfill.js'
@@ -36,13 +37,13 @@ commerceRouter.get('/products', (req, res) => {
 
 commerceRouter.get('/launch-status', (_req, res) => {
   const stripe = Boolean(process.env.STRIPE_SECRET_KEY)
-  const openai = Boolean(process.env.OPENAI_API_KEY)
+  const llm = llmConfigured()
   const publicUrl = process.env.PUBLIC_URL || 'http://localhost:5173'
   res.json({
     stakeholder: 'Erik',
     company: 'HELIX',
     canAcceptCards: stripe,
-    canFullyAutomateFulfillment: openai,
+    canFullyAutomateFulfillment: llm,
     publicUrl,
     checklist: [
       {
@@ -53,9 +54,9 @@ commerceRouter.get('/launch-status', (_req, res) => {
       },
       {
         id: 'openai',
-        label: 'OpenAI API key',
-        done: openai,
-        why: 'Required for full AI floor fulfillment (fallback scaffold works without it).',
+        label: 'LLM key (Grok via XAI_API_KEY or OpenAI)',
+        done: llm,
+        why: `Required for full AI floor fulfillment (fallback scaffold works without it). ${llm ? `Active: ${llmStatusLabel()}` : ''}`,
       },
       {
         id: 'public_url',

@@ -64,6 +64,8 @@ interface Dash {
   millionPath: MillionPath
   topicBank: string[]
   openaiConfigured: boolean
+  llmConfigured?: boolean
+  llmLabel?: string
 }
 
 function money(cents: number) {
@@ -271,7 +273,13 @@ export function Youtube() {
         <section className="panel">
           <header className="panel-head">
             <h2>Production queue</h2>
-            <span>{dash.openaiConfigured ? 'AI drafting on' : 'Scaffold mode — add OpenAI key'}</span>
+            <span>
+              {dash.llmLabel
+                ? dash.llmLabel
+                : dash.openaiConfigured
+                  ? 'AI drafting on'
+                  : 'Scaffold mode — add XAI_API_KEY (Grok) or OPENAI_API_KEY'}
+            </span>
           </header>
           <form
             className="yt-queue-form"

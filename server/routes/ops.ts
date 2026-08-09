@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import { db, parseJson } from '../db.js'
 import { getFloorSnapshot } from '../floor.js'
+import { llmConfigured, llmStatusLabel } from '../llm.js'
 import { formatUsd, PRODUCTS } from '../products.js'
 import { getLeanSnapshot, listRecentLeanImprovements } from '../workers/lean.js'
 import {
@@ -116,7 +117,9 @@ opsRouter.get('/summary', (_req, res) => {
     promotions: getPromotionBoard(12),
     training: getTrainingBoard(12),
     stripeConfigured: Boolean(process.env.STRIPE_SECRET_KEY),
-    openaiConfigured: Boolean(process.env.OPENAI_API_KEY),
+    openaiConfigured: llmConfigured(),
+    llmConfigured: llmConfigured(),
+    llmLabel: llmStatusLabel(),
   })
 })
 
