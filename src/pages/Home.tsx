@@ -23,50 +23,61 @@ export function Home() {
   return (
     <div className="page home">
       <section className="hero-real">
-        <p className="eyebrow">HELIX Content Floor · Stakeholder Erik</p>
+        <p className="eyebrow">HELIX · Stakeholder Erik</p>
         <h1>HELIX</h1>
         <p className="lede">
-          We start simple: paid content packs bots write and QA. Publish this week — expand the
-          company from there.
+          Flagship venture: <strong>Autonomy Desk</strong> — a faceless YouTube channel engineered
+          as a $1M+/year stack (ads + affiliates + our products + sponsors). Bots produce the publish
+          kits; you own the upside.
         </p>
         <div className="hero-actions">
-          <Link className="btn btn-primary" to="/shop/content-sprint">
-            Order $249 sprint
+          <Link className="btn btn-primary" to="/youtube">
+            Open YouTube engine
           </Link>
           <Link className="btn" to="/floor">
             Live floor
           </Link>
-          <Link className="btn" to="/ops">
-            Ops
+          <Link className="btn" to="/shop/content-sprint">
+            Sell $249 sprint
           </Link>
         </div>
         {launch && (
           <p className="launch-pill">
-            Cards: {launch.canAcceptCards ? 'Stripe live' : 'Invoice mode — add Stripe to charge cards'} ·
-            Fulfillment:{' '}
-            {launch.canFullyAutomateFulfillment ? 'OpenAI automated' : 'Scaffold mode — add OpenAI key'}
+            Cards: {launch.canAcceptCards ? 'Stripe live' : 'Invoice mode'} · Fulfillment:{' '}
+            {launch.canFullyAutomateFulfillment ? 'OpenAI on' : 'Add OpenAI key for full scripts'}
           </p>
         )}
       </section>
 
+      <section className="panel yt-home-callout">
+        <header className="panel-head">
+          <h2>Why faceless YouTube beats “just blog posts”</h2>
+        </header>
+        <p className="muted">
+          Same content floor — bigger distribution. Autonomy Desk turns scripts into a media asset
+          that can sell HELIX packs on autopilot. The $1M model is explicit on the YouTube dashboard
+          (not vibes).
+        </p>
+        <Link className="btn btn-primary" to="/youtube">
+          Queue this week’s 5 videos
+        </Link>
+      </section>
+
       <section id="products" className="products">
         <header className="section-head">
-          <h2>Content offers (live now)</h2>
-          <p>
-            Best first product: an <strong>Authority Content Sprint</strong> — one pillar piece plus
-            social posts. Easier to sell than a vague “blog package,” faster cash than leads or legal.
-          </p>
+          <h2>Content products (cash now)</h2>
+          <p>Sell these while the channel compounds. The YT kit is what clients buy; Autonomy Desk is what we run.</p>
         </header>
         <div className="product-grid content-grid">
-          {products.map((p, i) => (
+          {products.map((p) => (
             <article key={p.id} className={`product-card ${p.featured ? 'featured' : ''}`}>
-              <span className="idx">{p.featured ? 'LIVE' : `0${i + 1}`}</span>
+              <span className="idx">LIVE</span>
               <h3>{p.name}</h3>
               <p className="tagline">{p.tagline}</p>
               <p className="problem">{p.problem}</p>
               <p className="price">{p.priceDisplay}</p>
               <p className="meta">
-                {p.turnaroundHours}h turnaround · {p.incomeModel}
+                {p.turnaroundHours}h · {p.incomeModel}
               </p>
               <Link className="btn btn-primary" to={`/shop/${p.id}`}>
                 Order now
@@ -79,8 +90,7 @@ export function Home() {
       {pipeline.length > 0 && (
         <section className="pipeline">
           <header className="section-head">
-            <h2>Next income streams (queued)</h2>
-            <p>Staff will open these after content is selling consistently.</p>
+            <h2>Queued after content + YouTube</h2>
           </header>
           <ul className="pipeline-list">
             {pipeline.map((p) => (
@@ -93,31 +103,6 @@ export function Home() {
           </ul>
         </section>
       )}
-
-      <section className="how">
-        <header className="section-head">
-          <h2>How a content order runs</h2>
-          <p>Customer pays → Production + QA bots draft → you (or the client) publish.</p>
-        </header>
-        <ol className="steps">
-          <li>
-            <strong>Brief</strong>
-            <span>Audience, offer, voice, and topic constraints.</span>
-          </li>
-          <li>
-            <strong>Produce</strong>
-            <span>Floor Lead and writers draft the pack on the live floor.</span>
-          </li>
-          <li>
-            <strong>QA</strong>
-            <span>Quality bots check fluff, fake claims, and structure.</span>
-          </li>
-          <li>
-            <strong>Deliver</strong>
-            <span>Markdown pack on the order page — ready to paste into CMS.</span>
-          </li>
-        </ol>
-      </section>
     </div>
   )
 }

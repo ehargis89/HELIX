@@ -4,6 +4,7 @@ import { Home } from './pages/Home'
 import { Ops } from './pages/Ops'
 import { Order } from './pages/Order'
 import { Shop } from './pages/Shop'
+import { Youtube } from './pages/Youtube'
 import './styles/app.css'
 
 export default function App() {
@@ -16,6 +17,7 @@ export default function App() {
         <Route path="/order/:orderId" element={<Order />} />
         <Route path="/ops" element={<Ops />} />
         <Route path="/floor" element={<Floor />} />
+        <Route path="/youtube" element={<Youtube />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </div>

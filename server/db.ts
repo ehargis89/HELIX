@@ -59,6 +59,40 @@ db.exec(`
     last_action TEXT,
     updated_at TEXT
   );
+
+  CREATE TABLE IF NOT EXISTS yt_channels (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    handle TEXT NOT NULL,
+    niche TEXT NOT NULL,
+    positioning TEXT NOT NULL,
+    avatar_style TEXT NOT NULL,
+    cadence_per_week INTEGER NOT NULL,
+    status TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS yt_videos (
+    id TEXT PRIMARY KEY,
+    channel_id TEXT NOT NULL,
+    title TEXT NOT NULL,
+    hook TEXT NOT NULL,
+    status TEXT NOT NULL,
+    episode INTEGER NOT NULL,
+    target_length_min INTEGER NOT NULL,
+    seo_keywords TEXT NOT NULL DEFAULT '[]',
+    assigned_workers TEXT NOT NULL DEFAULT '[]',
+    work_log TEXT NOT NULL DEFAULT '[]',
+    pack_markdown TEXT,
+    pack_path TEXT,
+    estimated_views INTEGER NOT NULL DEFAULT 0,
+    estimated_revenue_cents INTEGER NOT NULL DEFAULT 0,
+    error TEXT,
+    created_at TEXT NOT NULL,
+    started_at TEXT,
+    completed_at TEXT,
+    publish_at TEXT
+  );
 `)
 
 // Migrations for existing DBs

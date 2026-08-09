@@ -74,8 +74,12 @@ async function generateWithModel(order: OrderRow): Promise<string> {
   const specialty =
     product.id === 'compliance-factory'
       ? `\nFor legal/compliance packs: write as HELIX General Counsel (Morgan Vale, Esq.). Include clear "not a substitute for jurisdiction-specific licensed counsel" disclaimers, flag high-risk clauses, and list open questions for the client.`
-      : product.category === 'content'
-        ? `\nYou are the HELIX Content Production Line. Write publish-ready copy in the client's voice.
+      : product.id === 'yt-faceless-pack'
+        ? `\nYou are producing a FACELESS YouTube publish kit (no on-camera host).
+Include: 5 titles, thumbnail brief, 15s hook, full VO script for ~10 minutes, B-roll/shot list, description, tags, end screen CTA, affiliate/product insert points, retention notes.
+Tone: documentary, anti-hype, operator-sharp.`
+        : product.category === 'content'
+          ? `\nYou are the HELIX Content Production Line. Write publish-ready copy in the client's voice.
 Rules:
 - No fluff intros. Lead with a concrete promise.
 - Use short paragraphs, scannable H2/H3s, and practical examples.
@@ -83,7 +87,7 @@ Rules:
 - For social posts: hook in line 1, one idea, clear CTA; label platform (LinkedIn/X).
 - Do not invent fake statistics or quotes; if citing a number, mark it as illustrative or instruct the client to verify.
 - End with a "Publish checklist" of 5 bullets.`
-        : ''
+          : ''
 
   const system = `You are the HELIX fulfillment floor — an autonomous AI company.
 Stakeholder: Erik (sole owner). Produce client-ready deliverables.

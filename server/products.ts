@@ -1,6 +1,7 @@
 export type ProductId =
   | 'content-sprint'
   | 'content-line'
+  | 'yt-faceless-pack'
   | 'lead-engine'
   | 'compliance-factory'
   | 'support-autopilot'
@@ -67,6 +68,25 @@ export const PRODUCTS: Product[] = [
     turnaroundHours: 48,
     incomeModel: 'Productized content pack',
     stripePriceEnv: 'STRIPE_PRICE_CONTENT_LINE',
+    featured: true,
+    active: true,
+    category: 'content',
+  },
+  {
+    id: 'yt-faceless-pack',
+    sku: 'HLX-YT-FACELESS',
+    name: 'Faceless YouTube Publish Kit',
+    tagline: 'Script, thumb brief, B-roll list, SEO, and CTAs for one video.',
+    problem: 'Faceless channels stall on scripting and packaging, not ideas.',
+    deliverable:
+      'Full faceless publish kit: 5 title options, thumbnail brief, hook, voiceover script, shot list, description, tags, end-screen CTA, affiliate/product insert points.',
+    priceCents: 34900,
+    currency: 'usd',
+    ownerDept: 'production',
+    workerRoles: ['Floor Lead', 'Production Worker', 'Growth Lead', 'Quality Inspector'],
+    turnaroundHours: 24,
+    incomeModel: 'Productized YouTube kit (also powers HELIX channel)',
+    stripePriceEnv: 'STRIPE_PRICE_YT_FACELESS',
     featured: true,
     active: true,
     category: 'content',

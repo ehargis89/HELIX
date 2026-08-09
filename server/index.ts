@@ -7,8 +7,11 @@ import { addEvent, db } from './db.js'
 import { handleStripeWebhook } from './payments.js'
 import { commerceRouter } from './routes/commerce.js'
 import { opsRouter } from './routes/ops.js'
+import { youtubeRouter } from './routes/youtube.js'
 import { pumpQueue } from './workers/fulfill.js'
 import { ensureWorkersSeeded } from './workers/roster.js'
+import { ensureChannelSeeded } from './youtube/channel.js'
+import { pumpYoutubeQueue } from './youtube/pipeline.js'
 
 dotenv.config()
 
@@ -17,6 +20,7 @@ const app = express()
 const PORT = Number(process.env.PORT || 8787)
 
 ensureWorkersSeeded()
+ensureChannelSeeded()
 
 app.post('/api/webhooks/stripe', express.raw({ type: 'application/json' }), async (req, res) => {
   const result = await handleStripeWebhook(
@@ -44,6 +48,7 @@ app.get('/api/health', (_req, res) => {
 
 app.use('/api', commerceRouter)
 app.use('/api/ops', opsRouter)
+app.use('/api/youtube', youtubeRouter)
 
 const dist = path.resolve(__dirname, '../dist')
 app.use(express.static(dist))
@@ -67,3 +72,7 @@ app.listen(PORT, () => {
 setInterval(() => {
   void pumpQueue()
 }, 4000)
+
+setInterval(() => {
+  void pumpYoutubeQueue()
+}, 3500)

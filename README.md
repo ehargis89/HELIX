@@ -6,16 +6,19 @@ Customers buy productized services. Paid orders enter a fulfillment queue. Depar
 
 This is **not** a simulation loop. Orders, payments, workers, and deliverables persist in SQLite.
 
-## Go-to-market (start here)
+## Flagship venture: Autonomy Desk (faceless YouTube)
 
-Content first — simplest deliverable, fastest path to cash.
+HELIX-owned faceless channel aimed at a **$1M+/year revenue stack** (ads + affiliates + HELIX products + sponsorships). Bots produce publish kits on `/youtube`.
 
 | SKU | Product | Price | Status |
 |-----|---------|-------|--------|
-| HLX-CONTENT-SPRINT | Authority Content Sprint (1 article + 5 posts) | $249 | **Live** |
-| HLX-CONTENT-4 | Content Production Line (4 articles) | $697 | **Live** |
+| HLX-CONTENT-SPRINT | Authority Content Sprint | $249 | **Live** |
+| HLX-CONTENT-4 | Content Production Line | $697 | **Live** |
+| HLX-YT-FACELESS | Faceless YouTube Publish Kit | $349 | **Live** |
 
-Queued next: leads, compliance, support autopilot, research radar.
+Open the engine: http://localhost:5173/youtube  
+
+Queued later: leads, compliance, support, research.
 
 ## Run locally
 
