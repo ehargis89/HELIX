@@ -30,7 +30,10 @@ function idlePrompt(agent: FloorAgent): string {
   if (role.includes('manufacturing')) return 'Line balanced — standing by…'
   if (dept === 'production' || role.includes('floor') || role.includes('production'))
     return 'Line ready…'
-  if (agent.id === 'eng-03' || role.includes('software engineer') && agent.focus.toLowerCase().includes('code'))
+  if (
+    agent.id === 'eng-03' ||
+    (role.includes('software engineer') && agent.focus.toLowerCase().includes('code'))
+  )
     return 'Refactor backlog clear — standing by…'
   if (dept === 'engineering' || role.includes('engineer') || role.includes('cto'))
     return 'Systems green…'
