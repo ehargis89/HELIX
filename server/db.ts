@@ -87,13 +87,17 @@ db.exec(`
     work_log TEXT NOT NULL DEFAULT '[]',
     pack_markdown TEXT,
     pack_path TEXT,
+    video_path TEXT,
+    youtube_video_id TEXT,
+    youtube_url TEXT,
     estimated_views INTEGER NOT NULL DEFAULT 0,
     estimated_revenue_cents INTEGER NOT NULL DEFAULT 0,
     error TEXT,
     created_at TEXT NOT NULL,
     started_at TEXT,
     completed_at TEXT,
-    publish_at TEXT
+    publish_at TEXT,
+    published_at TEXT
   );
 
   CREATE TABLE IF NOT EXISTS dist_posts (
@@ -143,6 +147,21 @@ if (ytColNames.size && !ytColNames.has('google_account_email')) {
 }
 if (ytColNames.size && !ytColNames.has('channel_url')) {
   db.exec(`ALTER TABLE yt_channels ADD COLUMN channel_url TEXT`)
+}
+
+const ytVideoCols = db.prepare(`PRAGMA table_info(yt_videos)`).all() as { name: string }[]
+const ytVideoColNames = new Set(ytVideoCols.map((c) => c.name))
+if (ytVideoColNames.size && !ytVideoColNames.has('video_path')) {
+  db.exec(`ALTER TABLE yt_videos ADD COLUMN video_path TEXT`)
+}
+if (ytVideoColNames.size && !ytVideoColNames.has('youtube_video_id')) {
+  db.exec(`ALTER TABLE yt_videos ADD COLUMN youtube_video_id TEXT`)
+}
+if (ytVideoColNames.size && !ytVideoColNames.has('youtube_url')) {
+  db.exec(`ALTER TABLE yt_videos ADD COLUMN youtube_url TEXT`)
+}
+if (ytVideoColNames.size && !ytVideoColNames.has('published_at')) {
+  db.exec(`ALTER TABLE yt_videos ADD COLUMN published_at TEXT`)
 }
 
 export type OrderStatus =

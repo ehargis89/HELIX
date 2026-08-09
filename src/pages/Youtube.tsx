@@ -37,8 +37,23 @@ interface YtVideo {
   estimatedRevenueCents: number
   packMarkdown?: string | null
   publishAt?: string | null
+  publishedAt?: string | null
   completedAt?: string | null
+  youtubeVideoId?: string | null
+  youtubeUrl?: string | null
+  videoPath?: string | null
   error?: string | null
+}
+
+interface OauthStatus {
+  clientConfigured: boolean
+  connected: boolean
+  autoPublish: boolean
+  privacy: string
+  redirectUri: string
+  channelTitle: string | null
+  channelId: string | null
+  connectedAt: string | null
 }
 
 interface Dash {
@@ -56,6 +71,7 @@ interface Dash {
   metrics: {
     episodes: number
     ready: number
+    published?: number
     inFlight: number
     estimatedViews: number
     estimatedRevenueCents: number
@@ -66,6 +82,15 @@ interface Dash {
   openaiConfigured: boolean
   llmConfigured?: boolean
   llmLabel?: string
+  oauth?: OauthStatus
+  render?: {
+    ttsProvider: string
+    ttsVoice: string
+    aiPresenter: boolean
+    pexelsConfigured: boolean
+    elevenLabsConfigured: boolean
+    openaiTtsConfigured: boolean
+  }
   subscriberPlan?: {
     phase: string
     headline: string
@@ -88,6 +113,7 @@ export function Youtube() {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [customTitle, setCustomTitle] = useState('')
+  const [publishMsg, setPublishMsg] = useState<string | null>(null)
 
   async function refresh() {
     const data = await api<Dash>('/api/youtube/dashboard')
@@ -99,6 +125,17 @@ export function Youtube() {
     void refresh()
     const id = window.setInterval(() => void refresh(), 2000)
     return () => window.clearInterval(id)
+  }, [])
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const oauth = params.get('oauth')
+    if (!oauth) return
+    if (oauth === 'connected') setPublishMsg('Google connected — you can publish ready kits.')
+    if (oauth === 'error') {
+      setPublishMsg(`OAuth error: ${params.get('reason') || 'unknown'}`)
+    }
+    window.history.replaceState({}, '', '/youtube')
   }, [])
 
   const selected = useMemo(
@@ -119,6 +156,29 @@ export function Youtube() {
     }
   }
 
+  async function publish(id: string, force = false) {
+    setBusy(true)
+    setPublishMsg('Narrating + B-roll + upload… this can take a minute')
+    try {
+      const result = await api<{ youtubeUrl?: string; already?: boolean; error?: string }>(
+        `/api/youtube/publish/${id}`,
+        { method: 'POST', body: JSON.stringify({ force }) },
+      )
+      setPublishMsg(
+        result.already
+          ? 'Already on YouTube.'
+          : result.youtubeUrl
+            ? `Live: ${result.youtubeUrl}`
+            : 'Publish finished.',
+      )
+      await refresh()
+    } catch (e) {
+      setPublishMsg(e instanceof Error ? e.message : String(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   if (!dash || !dash.channel) {
     return <div className="page">Booting @ssportsfreak18…</div>
   }
@@ -126,6 +186,7 @@ export function Youtube() {
   const path = dash.millionPath
   const subPlan = dash.subscriberPlan
   const ch = dash.channel
+  const oauth = dash.oauth
 
   return (
     <div className="page yt-page">
@@ -154,6 +215,20 @@ export function Youtube() {
           <Link className="btn" to="/floor">
             Live floor
           </Link>
+          {oauth?.connected ? (
+            <button
+              type="button"
+              className="btn"
+              disabled={busy}
+              onClick={() => void api('/api/youtube/oauth/disconnect', { method: 'POST' }).then(refresh)}
+            >
+              Disconnect Google
+            </button>
+          ) : (
+            <a className="btn btn-primary" href="/api/youtube/oauth/start">
+              Connect Google
+            </a>
+          )}
           <button
             type="button"
             className="btn"
@@ -173,6 +248,39 @@ export function Youtube() {
         </div>
       </header>
 
+      <section className="panel">
+        <header className="panel-head">
+          <h2>YouTube upload</h2>
+          <span>
+            {oauth?.connected
+              ? `Connected${oauth.channelTitle ? ` · ${oauth.channelTitle}` : ''} · ${oauth.privacy}`
+              : oauth?.clientConfigured
+                ? 'OAuth client ready — connect Google'
+                : 'Add YOUTUBE_CLIENT_ID + YOUTUBE_CLIENT_SECRET'}
+          </span>
+        </header>
+        <p className="muted">
+          Each publish builds a real video: <strong>narrator voice</strong>, stock/CC{' '}
+          <strong>B-roll images</strong>, captions, and an <strong>AI host</strong> PiP. Default
+          privacy is <strong>{oauth?.privacy || 'unlisted'}</strong>
+          {oauth?.autoPublish ? ' · auto-publish on' : ' · manual publish'}.
+        </p>
+        {dash.render ? (
+          <p className="muted">
+            Narrator: {dash.render.ttsProvider} / {dash.render.ttsVoice}
+            {dash.render.aiPresenter ? ' · AI host on' : ' · AI host off'}
+            {dash.render.pexelsConfigured ? ' · Pexels on' : ' · Openverse B-roll'}
+          </p>
+        ) : null}
+        {!oauth?.clientConfigured ? (
+          <p className="muted">
+            Google Cloud → enable YouTube Data API v3 → create OAuth client → add redirect URI{' '}
+            <code>{oauth?.redirectUri}</code>
+          </p>
+        ) : null}
+        {publishMsg ? <p className="ok">{publishMsg}</p> : null}
+      </section>
+
       <section className="metrics yt-metrics">
         <div className="metric">
           <span>Cadence</span>
@@ -185,6 +293,10 @@ export function Youtube() {
         <div className="metric">
           <span>Ready kits</span>
           <strong>{dash.metrics.ready}</strong>
+        </div>
+        <div className="metric">
+          <span>Published</span>
+          <strong>{dash.metrics.published ?? 0}</strong>
         </div>
         <div className="metric">
           <span>In production</span>
@@ -360,13 +472,44 @@ export function Youtube() {
           </header>
           {!selected ? (
             <p className="muted">Queue a video to watch bots build the publish kit.</p>
-          ) : selected.packMarkdown ? (
-            <pre className="deliverable">{selected.packMarkdown}</pre>
           ) : (
-            <p className="muted">
-              Bots are on it ({selected.status.replaceAll('_', ' ')}). This panel refreshes live.
-              {selected.error ? ` Error: ${selected.error}` : ''}
-            </p>
+            <>
+              <div className="yt-kit-actions">
+                {selected.status === 'ready' || selected.status === 'failed' ? (
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    disabled={busy || !oauth?.connected}
+                    onClick={() => void publish(selected.id)}
+                  >
+                    {oauth?.connected ? 'Render + publish to YouTube' : 'Connect Google to publish'}
+                  </button>
+                ) : null}
+                {selected.status === 'published' ? (
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    disabled={busy || !oauth?.connected}
+                    onClick={() => void publish(selected.id, true)}
+                  >
+                    Re-render + publish new cut
+                  </button>
+                ) : null}
+                {selected.youtubeUrl ? (
+                  <a className="btn" href={selected.youtubeUrl} target="_blank" rel="noreferrer">
+                    Open on YouTube
+                  </a>
+                ) : null}
+              </div>
+              {selected.error ? <p className="muted">Error: {selected.error}</p> : null}
+              {selected.packMarkdown ? (
+                <pre className="deliverable">{selected.packMarkdown}</pre>
+              ) : (
+                <p className="muted">
+                  Bots are on it ({selected.status.replaceAll('_', ' ')}). This panel refreshes live.
+                </p>
+              )}
+            </>
           )}
         </section>
       </div>
@@ -383,15 +526,15 @@ export function Youtube() {
           </li>
           <li>
             <strong>Voice</strong>
-            <span>AI voiceover brief (ElevenLabs / similar — you plug API later).</span>
+            <span>Neural narrator (Edge TTS by default; ElevenLabs/OpenAI if keyed).</span>
           </li>
           <li>
             <strong>Visuals</strong>
-            <span>B-roll + screen recordings — no face required.</span>
+            <span>B-roll stills + Ken Burns + AI host PiP + captions.</span>
           </li>
           <li>
             <strong>Ship</strong>
-            <span>Thumb + description + Subscribe / Part 2 CTA (pre-monetization).</span>
+            <span>Upload to YouTube when Google is connected (default unlisted).</span>
           </li>
         </ol>
       </section>
