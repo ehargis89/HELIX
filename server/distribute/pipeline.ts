@@ -114,7 +114,7 @@ async function generatePack(row: DistRow, sourcePack?: string | null): Promise<s
   const client = llmClient()
 
   const system = `You are HELIX Distribution Desk. Create a native publish kit for ${platform.name}.
-Brand: ssportsfreak18 (@ssportsfreak18, sports). Stakeholder: Erik.
+Brand: ssportsfreak18 (@ssportsfreak18). Stakeholder: Erik. Editorial owned by HELIX Growth + Media.
 Platform pay model: ${platform.paysHow}
 Format: ${platform.format}
 Faceless only — no on-camera host.

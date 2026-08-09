@@ -1,19 +1,28 @@
 import { addEvent, db } from '../db.js'
 
-/** Erik's real YouTube channel — HELIX produces publish kits for this account. */
+/** Erik's real YouTube channel — HELIX bots decide what to post. */
 export const DEFAULT_CHANNEL = {
   id: 'yt-ssportsfreak18',
   name: 'ssportsfreak18',
   handle: '@ssportsfreak18',
   googleAccountEmail: 'ssportsfreak18-7264@pages.plusgoogle.com',
   channelUrl: 'https://www.youtube.com/@ssportsfreak18',
-  niche: 'Sports highlights, rankings, and fan culture',
+  niche: 'Team-led (Growth + Media pick the slate)',
+  /** Pre-YPP: grow subscribers first; monetization stack comes after eligibility. */
+  phase: 'subscribers' as const,
   positioning:
-    'Erik’s YouTube channel operated by HELIX bots — sports breakdowns, rankings, and highlight-style faceless packs that stack AdSense, affiliates, merch/CTAs, and sponsorships toward a $1M/year run-rate.',
+    'Erik’s YouTube channel operated by HELIX. Phase 1 = subscriber growth (not monetized yet). Growth and Media pick niches/titles that maximize watch time, return visits, and subscribe conversion. Faceless-capable. Revenue CTAs stay soft until YouTube Partner Program eligibility.',
   avatarStyle:
-    'Faceless-capable sports aesthetic: game footage fair-use style B-roll, bold lower-thirds, motion graphics, AI voiceover. High-energy, scoreboard-clean, no on-camera host required.',
+    'Faceless-capable: B-roll, screen recordings, motion graphics, AI voiceover. Visual system adapts to whatever niche the editorial board picks. Every end screen pushes Subscribe.',
   cadencePerWeek: 5,
   status: 'building',
+  /** Soft targets toward YPP — not live analytics yet. */
+  subscriberGoals: {
+    nowFocus: 'Get people to subscribe',
+    yppSubs: 1000,
+    yppWatchHours: 4000,
+    nearTerm: [100, 250, 500, 1000],
+  },
 }
 
 /**
@@ -29,14 +38,13 @@ export function millionPathModel(input?: {
   productAovCents?: number
   sponsorMonthlyCents?: number
 }) {
-  // At-scale assumptions (not day-one). Tuned to clear ~$1M with a stacked model.
   const videosPerWeek = input?.videosPerWeek ?? 5
-  const avgViewsPerVideo = input?.avgViewsPerVideo ?? 45000
-  const rpmCents = input?.rpmCents ?? 650 // sports RPM often mid-pack; stack fills the gap
-  const affiliatePerViewCents = input?.affiliatePerViewCents ?? 1.2
-  const productConversionRate = input?.productConversionRate ?? 0.00035
+  const avgViewsPerVideo = input?.avgViewsPerVideo ?? 40000
+  const rpmCents = input?.rpmCents ?? 700
+  const affiliatePerViewCents = input?.affiliatePerViewCents ?? 1.4
+  const productConversionRate = input?.productConversionRate ?? 0.0004
   const productAovCents = input?.productAovCents ?? 24900
-  const sponsorMonthlyCents = input?.sponsorMonthlyCents ?? 180000 // sports brand deals
+  const sponsorMonthlyCents = input?.sponsorMonthlyCents ?? 150000
 
   const videosPerYear = videosPerWeek * 52
   const viewsPerYear = videosPerYear * avgViewsPerVideo
@@ -75,9 +83,14 @@ export function millionPathModel(input?: {
     },
     milestones: [
       {
+        name: 'Phase 1 — Subscribers',
+        target: 'Hit 1,000 subs + 4,000 watch hours (YPP gate)',
+        monthlyBurnFocus: 'Hooks, series, binge loops, every CTA = Subscribe',
+      },
+      {
         name: 'Foundation',
-        target: '0–50 videos, 1k subs, RPM unlocked',
-        monthlyBurnFocus: 'Script → voice → edit system reliability on sports formats',
+        target: '0–50 videos while climbing to YPP',
+        monthlyBurnFocus: 'Let Growth/Media find formats that earn subs',
       },
       {
         name: 'Distribution',
@@ -85,21 +98,38 @@ export function millionPathModel(input?: {
         monthlyBurnFocus: 'Double down on top 20% titles; kill losers fast',
       },
       {
-        name: 'Monetization stack',
-        target: 'Ads + sports affiliates + HELIX Content Sprint CTA + brand deals',
-        monthlyBurnFocus: 'Own product + merch/affiliate attached to every CTA',
-      },
-      {
-        name: '$1M run-rate',
-        target: '~45k views/video × 5/week + affiliates + product + sponsors',
-        monthlyBurnFocus: 'Scale cadence / clone winning sports formats',
+        name: 'Monetization stack (after YPP)',
+        target: 'Ads + affiliates + HELIX product CTA + brand deals',
+        monthlyBurnFocus: 'Only after Partner eligibility — keep subscribe first until then',
       },
     ],
     whyThisNiche: [
-      'Sports has endless timely hooks — rankings, trades, “what if” matchups, season recaps.',
-      'Faceless format is repeatable by bots (script, VO brief, B-roll, thumb).',
-      'Erik already owns @ssportsfreak18 — HELIX just needs to produce and publish.',
-      'Affiliate + sponsorship stack compounds beyond AdSense RPM.',
+      'Channel is pre-monetization — optimize for subscribers and watch time first.',
+      'Editorial is bot-owned — Growth + Media pick what ships based on what earns follows.',
+      'Faceless format stays repeatable regardless of topic.',
+      'Erik owns @ssportsfreak18; HELIX runs the publishing machine on that account.',
+    ],
+  }
+}
+
+/** Explicit Phase-1 subscriber roadmap (shown on /youtube). */
+export function subscriberGrowthPlan() {
+  const g = DEFAULT_CHANNEL.subscriberGoals
+  return {
+    phase: DEFAULT_CHANNEL.phase,
+    headline: 'Grow subscribers before monetization',
+    why: 'YouTube Partner Program needs ~1,000 subscribers and 4,000 public watch hours (or Shorts equivalents). Until then, every pack prioritizes Subscribe — not product checkout.',
+    targets: {
+      nearTerm: g.nearTerm,
+      yppSubs: g.yppSubs,
+      yppWatchHours: g.yppWatchHours,
+    },
+    playbook: [
+      'Pick topics the editorial board believes will earn a Subscribe in the first 30 seconds',
+      'Ship series / part-2 hooks so viewers return',
+      'End screens + pinned comments = Subscribe / notification bell',
+      'Soft product mentions only — hard CTAs wait until YPP',
+      'Cadence: keep the 5/week machine, measure sub rate not RPM',
     ],
   }
 }
@@ -110,28 +140,28 @@ function usd(cents: number) {
   )
 }
 
+/** Seed ideas only — editorial board may ignore these. Biased to subscribe growth. */
 export const TOPIC_BANK = [
-  'Ranking the most overrated trades of the last decade',
-  'What if this draft class replayed with today’s analytics?',
-  'The quietest roster move that changed a championship run',
-  'Top 10 clutch performances fans still argue about',
-  'Why this underdog formula keeps winning in the playoffs',
-  'Stats that look fake — until you watch the tape',
-  'The most disrespectful sports rivalries ranked',
-  'One rule change that would break the league overnight',
-  'Breakout stars nobody drafted high enough',
-  'Championship DNA: what contenders share on film',
-  'The worst contract decisions of the modern era',
-  'Highlight-channel secrets: hooks that stop the scroll',
-  'Season preview: bold predictions with receipts',
-  'Underrated role players who actually win titles',
-  'From highlight to checkout — sports CTAs that don’t kill trust',
+  'Why nobody subscribed after your last 10 uploads (fix this)',
+  'The first 30 seconds that earn a Subscribe — broken down',
+  'Series that make people binge then hit the bell',
+  'One thumbnail change that doubled my return viewers',
+  'How to pick a niche people actually follow (not just click)',
+  'Faceless channel hooks that stop the scroll in 2026',
+  'Posting schedule that builds a habit — not burnout',
+  'Comment prompts that turn lurkers into subscribers',
+  'End screens that convert (and the ones that waste the slot)',
+  'What to say instead of “like and subscribe” so it still works',
+  'From 0 to 1,000 subs: the boring checklist that compounds',
+  'Shorts → long-form bridges that grow the list',
+  'Titles people save — not just click',
+  'Kill vanity views — track subscribe rate per upload',
+  'Part 1 of a series designed to force Part 2',
 ]
 
 const LEGACY_CHANNEL_ID = 'yt-autonomy-desk'
 
 export function ensureChannelSeeded() {
-  // Move any Autonomy Desk rows onto Erik's real channel id
   const legacy = db.prepare(`SELECT id FROM yt_channels WHERE id = ?`).get(LEGACY_CHANNEL_ID)
   if (legacy) {
     db.prepare(`UPDATE yt_videos SET channel_id = ? WHERE channel_id = ?`).run(
@@ -176,8 +206,8 @@ export function ensureChannelSeeded() {
       'decision',
       'CEO',
       legacy
-        ? `Migrated YouTube engine to Erik’s channel ${DEFAULT_CHANNEL.handle} (${DEFAULT_CHANNEL.googleAccountEmail}).`
-        : `Bound HELIX YouTube engine to Erik’s channel ${DEFAULT_CHANNEL.handle} (${DEFAULT_CHANNEL.googleAccountEmail}).`,
+        ? `Migrated YouTube engine to ${DEFAULT_CHANNEL.handle} — Growth/Media own the editorial slate.`
+        : `Bound HELIX YouTube engine to ${DEFAULT_CHANNEL.handle}; editorial owned by Growth + Media.`,
     )
   }
 }

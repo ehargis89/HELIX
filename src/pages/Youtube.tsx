@@ -66,6 +66,13 @@ interface Dash {
   openaiConfigured: boolean
   llmConfigured?: boolean
   llmLabel?: string
+  subscriberPlan?: {
+    phase: string
+    headline: string
+    why: string
+    targets: { nearTerm: number[]; yppSubs: number; yppWatchHours: number }
+    playbook: string[]
+  }
 }
 
 function money(cents: number) {
@@ -117,17 +124,18 @@ export function Youtube() {
   }
 
   const path = dash.millionPath
+  const subPlan = dash.subscriberPlan
   const ch = dash.channel
 
   return (
     <div className="page yt-page">
       <header className="yt-hero">
         <div>
-          <p className="eyebrow">Erik’s YouTube channel · operated by HELIX</p>
+          <p className="eyebrow">Phase 1 · Grow subscribers · Growth + Media pick the slate</p>
           <h1>{ch.name}</h1>
           <p className="lede">
-            {ch.handle} — {ch.niche}. Built as a revenue stack toward{' '}
-            <strong>$1M+/year</strong>, not AdSense hope.
+            {ch.handle} — {ch.niche}. Focus now: get people to{' '}
+            <strong>Subscribe</strong> (YPP needs ~1k subs + 4k watch hours). Monetization comes after.
           </p>
           <p className="muted">{ch.positioning}</p>
           {(ch.channelUrl || ch.googleAccountEmail) && (
@@ -143,9 +151,6 @@ export function Youtube() {
           )}
         </div>
         <div className="yt-hero__actions">
-          <Link className="btn" to="/distribute">
-            All paying platforms
-          </Link>
           <Link className="btn" to="/floor">
             Live floor
           </Link>
@@ -155,7 +160,7 @@ export function Youtube() {
             disabled={busy}
             onClick={() => void queue(1)}
           >
-            Produce 1 video
+            Produce 1 (team picks)
           </button>
           <button
             type="button"
@@ -163,7 +168,7 @@ export function Youtube() {
             disabled={busy}
             onClick={() => void queue(5)}
           >
-            Queue 5 / week
+            Queue 5 — subscribe slate
           </button>
         </div>
       </header>
@@ -185,27 +190,45 @@ export function Youtube() {
           <span>In production</span>
           <strong>{dash.metrics.inFlight}</strong>
         </div>
-        <div className="metric">
-          <span>Est. views (kits)</span>
-          <strong>{dash.metrics.estimatedViews.toLocaleString()}</strong>
+        <div className="metric metric--train">
+          <span>YPP gate</span>
+          <strong>1k subs</strong>
         </div>
         <div className="metric">
-          <span>Est. stack $</span>
-          <strong>{money(dash.metrics.estimatedRevenueCents)}</strong>
+          <span>Watch hours</span>
+          <strong>4k</strong>
         </div>
       </section>
 
+      {subPlan ? (
+        <section className="panel">
+          <header className="panel-head">
+            <h2>{subPlan.headline}</h2>
+            <span>Phase: {subPlan.phase}</span>
+          </header>
+          <p className="muted">{subPlan.why}</p>
+          <ul>
+            {subPlan.playbook.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+          <p className="muted">
+            Near-term checkpoints: {subPlan.targets.nearTerm.join(' → ')} → YPP (
+            {subPlan.targets.yppSubs} subs / {subPlan.targets.yppWatchHours} hrs)
+          </p>
+        </section>
+      ) : null}
+
       <section className="panel million-panel">
         <header className="panel-head">
-          <h2>$1M / year path (transparent math)</h2>
+          <h2>Later: $1M path (after YPP)</h2>
           <span className={path.yearly.hitsMillion ? 'ok' : ''}>
             Model total {path.yearly.totalDisplay}
             {path.yearly.hitsMillion ? ' — clears $1M' : ` — gap ${path.yearly.millionGapDisplay}`}
           </span>
         </header>
         <p className="muted">
-          AdSense alone almost never hits $1M. @ssportsfreak18 is engineered as a stack: ads +
-          affiliates + HELIX product CTA + sponsorships.
+          Parked until monetization unlocks. Right now every kit optimizes for Subscribe, not checkout.
         </p>
         <div className="million-grid">
           <div>
@@ -368,7 +391,7 @@ export function Youtube() {
           </li>
           <li>
             <strong>Ship</strong>
-            <span>Thumb + description + CTA to HELIX Content Sprint.</span>
+            <span>Thumb + description + Subscribe / Part 2 CTA (pre-monetization).</span>
           </li>
         </ol>
       </section>

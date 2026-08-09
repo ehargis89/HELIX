@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import { db } from '../db.js'
 import { llmConfigured, llmStatusLabel } from '../llm.js'
-import { ensureChannelSeeded, millionPathModel, TOPIC_BANK } from '../youtube/channel.js'
+import { ensureChannelSeeded, millionPathModel, subscriberGrowthPlan, TOPIC_BANK } from '../youtube/channel.js'
 import {
   getYoutubeDashboard,
   produceVideo,
@@ -21,6 +21,7 @@ youtubeRouter.get('/dashboard', (_req, res) => {
   res.json({
     ...dash,
     millionPath: path,
+    subscriberPlan: subscriberGrowthPlan(),
     topicBank: TOPIC_BANK,
     openaiConfigured: llmConfigured(),
     llmConfigured: llmConfigured(),
@@ -28,13 +29,18 @@ youtubeRouter.get('/dashboard', (_req, res) => {
   })
 })
 
-youtubeRouter.post('/queue', (req, res) => {
+youtubeRouter.post('/queue', async (req, res) => {
   ensureChannelSeeded()
   const count = Math.min(Number(req.body?.count || 1), 12)
   const title = typeof req.body?.title === 'string' ? req.body.title : undefined
-  const ids = count > 1 ? queueBatch(count) : [queueVideo({ title })]
+  const ids =
+    count > 1
+      ? await queueBatch(count)
+      : title
+        ? [queueVideo({ title })]
+        : await queueBatch(1)
   void pumpYoutubeQueue()
-  res.json({ queued: ids })
+  res.json({ queued: ids, editorial: 'Growth + Media decided the slate' })
 })
 
 youtubeRouter.post('/produce/:id', async (req, res) => {

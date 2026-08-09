@@ -7,6 +7,7 @@ import { closeEditBay, editingIdleRecover, runEditBayPass } from '../workers/edi
 import { creditWorker, setWorkerStatus } from '../workers/roster.js'
 import { syndicateFromVideo } from '../distribute/pipeline.js'
 import { DEFAULT_CHANNEL, TOPIC_BANK } from './channel.js'
+import { planEditorialSlate, type EditorialPick } from './strategy.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const packsDir = path.resolve(__dirname, '../../data/youtube')
@@ -69,12 +70,20 @@ function pickTitle(episode: number, custom?: string) {
   return TOPIC_BANK[(episode - 1) % TOPIC_BANK.length]
 }
 
-export function queueVideo(opts?: { title?: string; channelId?: string }) {
+export function queueVideo(opts?: {
+  title?: string
+  channelId?: string
+  hook?: string
+  pick?: EditorialPick
+}) {
   const channelId = opts?.channelId ?? DEFAULT_CHANNEL.id
   const episode = nextEpisode(channelId)
-  const title = pickTitle(episode, opts?.title)
+  const title = pickTitle(episode, opts?.title || opts?.pick?.title)
   const id = crypto.randomUUID()
-  const hook = `Cold open: a single operator metric that makes the viewer stay.`
+  const hook =
+    opts?.hook?.trim() ||
+    opts?.pick?.hook?.trim() ||
+    `Cold open: a single concrete stake that makes the viewer stay.`
   const publish = new Date(Date.now() + episode * 24 * 60 * 60 * 1000).toISOString()
 
   db.prepare(
@@ -85,34 +94,44 @@ export function queueVideo(opts?: { title?: string; channelId?: string }) {
     ) VALUES (?, ?, ?, ?, 'queued', ?, 10, '[]', '[]', '[]', 0, 0, ?, ?)`,
   ).run(id, channelId, title, hook, episode, new Date().toISOString(), publish)
 
-  addEvent('research', 'Growth Lead', `Queued ${DEFAULT_CHANNEL.handle} ep.${episode}: ${title}`, id)
+  const why = opts?.pick?.whyNow ? ` · ${opts.pick.whyNow}` : ''
+  addEvent(
+    'research',
+    opts?.pick?.decidedBy?.split('+')[0]?.trim() || 'Growth Lead',
+    `Queued ${DEFAULT_CHANNEL.handle} ep.${episode}: ${title}${why}`,
+    id,
+  )
   return id
 }
 
-export function queueBatch(count = 5) {
-  const ids: string[] = []
-  for (let i = 0; i < count; i++) ids.push(queueVideo())
-  return ids
+/** Growth + Media lock an editorial slate, then queue those episodes. */
+export async function queueBatch(count = 5) {
+  const slate = await planEditorialSlate(count)
+  return slate.map((pick) => queueVideo({ pick }))
 }
 
 async function generatePack(video: YtVideoRow): Promise<string> {
   const client = llmClient()
   const system = `You are the HELIX YouTube production floor for Erik's channel ${DEFAULT_CHANNEL.handle}.
-Write a complete publish kit for a faceless-capable sports channel (no on-camera host required).
-Stakeholder: Erik. Channel: ${DEFAULT_CHANNEL.name} (${DEFAULT_CHANNEL.handle}) — ${DEFAULT_CHANNEL.niche}.
+Write a complete publish kit for a faceless-capable channel (no on-camera host required).
+Stakeholder: Erik. Channel: ${DEFAULT_CHANNEL.name} (${DEFAULT_CHANNEL.handle}).
+PHASE: pre-monetization / subscriber growth. Primary CTA everywhere = Subscribe + notification bell.
+Editorial rule: Growth + Media chose this topic — match the title/hook; do not force a sports niche.
+Do NOT hard-sell HELIX products or affiliates as the main CTA (soft mention OK).
+Positioning: ${DEFAULT_CHANNEL.positioning}
 Google account: ${DEFAULT_CHANNEL.googleAccountEmail}. Channel URL: ${DEFAULT_CHANNEL.channelUrl}.
-Tone: high-energy, clear, opinionated with receipts, commercially sharp.
+Tone: clear, opinionated with receipts, built for binge + follow.
 Output Markdown with these exact sections:
-1. Title options (5)
+1. Title options (5) — each should make someone want to Subscribe for more
 2. Thumbnail brief (visual + text overlay ≤ 4 words)
-3. Hook (first 15 seconds, spoken)
+3. Hook (first 15 seconds, spoken) — promise that earns a follow
 4. Full voiceover script (~135 words/minute for target length)
 5. B-roll / screen-record shot list
-6. On-screen text callouts
-7. Description (with timestamps placeholders + CTA to helix Content Sprint)
+6. On-screen text callouts (include Subscribe reminders)
+7. Description (timestamps + Subscribe CTA + series tease)
 8. Tags / keywords
-9. End screen / pinned comment CTA
-10. Affiliate & product insertion points (tasteful)
+9. End screen / pinned comment — Subscribe + next video / Part 2
+10. Community / comment prompt that invites replies (grows algorithm + loyalty)
 11. Retention notes (where drop-off risk is)`
 
   const user = `Episode ${video.episode}
@@ -145,72 +164,71 @@ function fallbackPack(video: YtVideoRow): string {
 ## Title options
 1. ${video.title}
 2. ${video.title.replace(/—/g, '|')}
-3. Hot take: ${video.title}
-4. Fans won't like this — ${video.title}
-5. Ranked: ${video.title}
+3. Why this makes people Subscribe: ${video.title}
+4. Watch this before you post again — ${video.title}
+5. Part 1: ${video.title}
 
 ## Thumbnail brief
-Visual: high-contrast sports action freeze-frame, scoreboard accent, bold jersey colors.  
-Text overlay: "HOT TAKE" or "RANKED".  
-Face: none required. Athlete stock / game footage style preferred.
+Visual: high-contrast documentary still, bold lower-third, clean motion graphic.  
+Text overlay: "SUBSCRIBE" or "PART 1".  
+Face: none required.
 
 ## Hook (0:00–0:15)
 ${video.hook}
-"Before the comments explode — watch the tape."
+"If you care about this, hit Subscribe — Part 2 only goes out to people who follow."
 
 ## Voiceover script (~${video.target_length_min} min target)
-Intro — drop the controversial ranking or claim.
-Part 1 — the case with receipts (stats + film).
-Part 2 — the counter-argument fans always make.
-Part 3 — final ranking / verdict.
-Part 4 — soft CTA (subscribe + HELIX Content Sprint for creators cloning this format).
-Close — tease next episode matchup.
+Intro — stake + why this episode matters enough to follow the channel.
+Part 1 — the claim with receipts.
+Part 2 — the usable system / story.
+Part 3 — tease Part 2 / next upload (reason to Subscribe).
+Close — Subscribe + bell + comment prompt (no hard product pitch — channel is pre-monetization).
 
 OPENAI_API_KEY / XAI_API_KEY is not set — this is a production scaffold. Add a Grok or OpenAI key and regenerate for a full spoken script.
 
 ## B-roll / screen-record shot list
-- Sports stock / highlight-style B-roll
-- Kinetic scoreboard titles
-- Simple ranking cards (10 → 1)
-- Cursor clicking publish on YouTube studio (blurred)
+- Dashboard / terminal screen recordings
+- Stock B-roll matching the episode angle
+- Kinetic titles
+- End-screen Subscribe button mock
 
 ## On-screen text callouts
+- "Subscribe for Part 2"
 - "5 videos / week"
-- "Ads + affiliates + sponsors"
 - "${DEFAULT_CHANNEL.handle}"
 
 ## Description
 ${video.title}
 
 ${DEFAULT_CHANNEL.handle} is Erik's YouTube channel, operated by HELIX bots.
+Phase 1: grow subscribers (not monetized yet). Editorial owned by Growth + Media.
 Google account: ${DEFAULT_CHANNEL.googleAccountEmail}
 Channel: ${DEFAULT_CHANNEL.channelUrl}
 
 Timestamps:
 0:00 Hook
 0:30 The claim
-3:00 The receipts
-7:00 Verdict / CTA
+3:00 The system
+7:00 Subscribe / next
 
-CTA: Get the Authority Content Sprint at your HELIX storefront.
+CTA: Subscribe + turn on notifications. Comment what you want in Part 2.
 
 ## Tags
-sports youtube, rankings, highlights, ${DEFAULT_CHANNEL.name}, helix
+youtube growth, subscribe, faceless youtube, helix, ${DEFAULT_CHANNEL.name}
 
 ## End screen / pinned comment
-Pinned: "Agree or disagree? Rank your list below — and grab the Content Sprint if you want this pack system."
+Pinned: "Subscribe if you want Part 2 — drop your question below and we’ll answer it on-camera (faceless)."
 
-## Affiliate & product insertion points
-- Midroll: fantasy / sports data tool
-- End: HELIX Content Sprint
+## Community / comment prompt
+Ask viewers to comment the one thing they’re stuck on — reply in the next upload.
 
 ## Retention notes
 - Pattern interrupt at 0:45 and 3:00
 - Promise payoff before minute 2
-- Cut any generic "in this video" filler
+- Explicit Subscribe ask after the first win, not only at the end
 
 ---
-*HELIX YouTube Floor · ${DEFAULT_CHANNEL.handle} · Stakeholder Erik*`
+*HELIX YouTube Floor · Subscribe phase · ${DEFAULT_CHANNEL.handle} · Stakeholder Erik*`
 }
 
 let producing = false
@@ -350,7 +368,7 @@ export async function produceVideo(videoId: string) {
       estimatedViews,
       estimatedRevenueCents,
       new Date().toISOString(),
-      JSON.stringify(['sports youtube', 'rankings', 'highlights', DEFAULT_CHANNEL.name, 'helix']),
+      JSON.stringify(['youtube growth', 'subscribe', 'faceless youtube', 'helix', DEFAULT_CHANNEL.name]),
       videoId,
     )
 
