@@ -6,6 +6,8 @@ export interface WorkerSeed {
   role: string
   department: string
   focus: string
+  /** Optional shirt/outfit color override (defaults to department zone color). */
+  outfitColor?: string
 }
 
 /** Real operating staff — not decorative. They process paid orders. */
@@ -39,6 +41,7 @@ export const WORKER_SEEDS: WorkerSeed[] = [
     role: 'Manufacturing Engineer',
     department: 'production',
     focus: 'Line design, cycle time, and process routing for every SKU on the floor',
+    outfitColor: '#e07028',
   },
   {
     id: 'edit-01',

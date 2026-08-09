@@ -1,6 +1,10 @@
 import { db, parseJson } from './db.js'
 import { formatUsd, getProduct } from './products.js'
-import { listWorkers } from './workers/roster.js'
+import { listWorkers, WORKER_SEEDS } from './workers/roster.js'
+
+const OUTFIT_BY_ID = new Map(
+  WORKER_SEEDS.filter((w) => w.outfitColor).map((w) => [w.id, w.outfitColor as string]),
+)
 
 /** Non-overlapping campus grid — every dept is a readable box with a gap. */
 export const DEPARTMENT_META: Record<
@@ -597,7 +601,7 @@ export function getFloorSnapshot() {
     return {
       ...w,
       departmentName: zone.name,
-      color: zone.color,
+      color: OUTFIT_BY_ID.get(w.id) ?? zone.color,
       x,
       y,
       facing,
