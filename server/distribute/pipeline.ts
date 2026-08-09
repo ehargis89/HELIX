@@ -215,9 +215,9 @@ export async function produceDistPost(postId: string) {
   const crew = db
     .prepare(
       `SELECT id, name, role FROM workers
-       WHERE role IN ('Growth Lead', 'Production Worker', 'Quality Inspector', 'Floor Lead')
+       WHERE role IN ('Growth Lead', 'Marketing Lead', 'Production Worker', 'Quality Inspector', 'Floor Lead')
        ORDER BY CASE WHEN status = 'idle' THEN 0 ELSE 1 END, jobs_completed ASC
-       LIMIT 3`,
+       LIMIT 4`,
     )
     .all() as { id: string; name: string; role: string }[]
 
@@ -241,6 +241,13 @@ export async function produceDistPost(postId: string) {
         action: `Native pack for ${platform?.name}`,
       })
     }
+    setWorkerStatus(
+      'mkt-01',
+      'working',
+      `Native hooks for ${platform?.name}`,
+      postId,
+      'Platform marketing copy',
+    )
     await sleep(STAGE_MS)
 
     let sourcePack: string | null = null
@@ -281,6 +288,7 @@ export async function produceDistPost(postId: string) {
         `${platform?.name} pack ready`,
       )
     }
+    setWorkerStatus('mkt-01', 'idle', 'Campaign studio ready', null, `${platform?.name} hooks shipped`)
     addEvent(
       'revenue',
       'Distribution Desk',
@@ -291,6 +299,7 @@ export async function produceDistPost(postId: string) {
     const message = err instanceof Error ? err.message : String(err)
     db.prepare(`UPDATE dist_posts SET status = 'failed', error = ? WHERE id = ?`).run(message, postId)
     for (const w of crew) setWorkerStatus(w.id, 'idle', 'Recovering from distribution job', null)
+    setWorkerStatus('mkt-01', 'idle', 'Campaign studio ready', null, 'Recovering from distribution job')
     addEvent('ops', 'CTO', `Distribution failed on ${row.platform_id}: ${message}`, postId)
   }
 }

@@ -5,6 +5,7 @@ import OpenAI from 'openai'
 import { addEvent, db, parseJson, type OrderRow, type WorkLogEntry } from '../db.js'
 import { getProduct } from '../products.js'
 import { runLeanFiveSPass } from './lean.js'
+import { marketingBrief, marketingCloseout, marketingIdleRecover } from './marketing.js'
 import { pmoCheckpoint, pmoCloseout, pmoKickoff } from './pmo.js'
 import { creditWorker, setWorkerStatus } from './roster.js'
 
@@ -240,6 +241,7 @@ export async function fulfillOrder(orderId: string): Promise<void> {
     setWorkerStatus('it-01', 'working', `Provisioning delivery sandbox for ${orderId.slice(0, 8)}`, orderId, 'Sandbox up')
     setWorkerStatus('sec-01', 'working', `PII / outbound scrub on ${product.name}`, orderId, 'Security scrub in progress')
     pmoKickoff(order, product.name)
+    marketingBrief(order, product.name)
     await sleep(STAGE_MS)
 
     const assigned = assignWorkers(order)
@@ -282,6 +284,7 @@ export async function fulfillOrder(orderId: string): Promise<void> {
 
     let markdown = await generateWithModel(order)
     pmoCheckpoint(order, product.name)
+    markdown = marketingCloseout(order, product.name, markdown, share)
     await sleep(STAGE_MS)
 
     const counsel = db
@@ -389,6 +392,7 @@ export async function fulfillOrder(orderId: string): Promise<void> {
     setWorkerStatus('sec-01', 'idle', 'Watching outbound channels', null)
     setWorkerStatus('pm-01', 'idle', 'Ready for next paid job', null, 'Recovering from failed job')
     setWorkerStatus('pgm-01', 'idle', 'Portfolio watch', null, 'Recovering from failed job')
+    marketingIdleRecover()
   }
 }
 

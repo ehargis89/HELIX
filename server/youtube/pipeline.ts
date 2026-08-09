@@ -289,6 +289,19 @@ export async function produceVideo(videoId: string) {
       role: 'Growth Lead',
       action: 'Thumbnail brief + title testing angles',
     })
+    setWorkerStatus(
+      'mkt-01',
+      'working',
+      `Campaign hooks + CTA for ep.${video.episode}`,
+      videoId,
+      'YT marketing angles',
+    )
+    appendLog(video, {
+      workerId: 'mkt-01',
+      workerName: 'Vera Cole',
+      role: 'Marketing Lead',
+      action: 'Marketing angles — hooks, offer CTA, and series positioning',
+    })
     await sleep(STAGE_MS)
 
     db.prepare(`UPDATE yt_videos SET status = 'qa' WHERE id = ?`).run(videoId)
@@ -337,6 +350,8 @@ export async function produceVideo(videoId: string) {
     }
     setWorkerStatus('prod-02', 'idle', 'Line ready', null, `VO brief ep.${video.episode}`)
     setWorkerStatus('growth-01', 'idle', 'Packaging offers', null, `Thumb ep.${video.episode}`)
+    setWorkerStatus('mkt-01', 'idle', 'Campaign studio ready', null, `YT hooks ep.${video.episode}`)
+    creditWorker('mkt-01', Math.floor(estimatedRevenueCents / 8), `YT marketing ep.${video.episode}`)
 
     addEvent(
       'revenue',
@@ -362,6 +377,7 @@ export async function produceVideo(videoId: string) {
     db.prepare(`UPDATE yt_videos SET status = 'failed', error = ? WHERE id = ?`).run(message, videoId)
     addEvent('ops', 'CTO', `YouTube pack failed ep.${video.episode}: ${message}`, videoId)
     for (const w of crew) setWorkerStatus(w.id, 'idle', 'Recovering from YT job failure', null)
+    setWorkerStatus('mkt-01', 'idle', 'Campaign studio ready', null, 'Recovering from YT job failure')
   }
 }
 

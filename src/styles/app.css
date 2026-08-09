@@ -970,6 +970,14 @@ td {
   fill: color-mix(in srgb, var(--bench) 40%, #1a2830);
 }
 
+.bench--marketing .bench__screen {
+  stroke: #e89ab0;
+}
+
+.bench--marketing .bench__tool {
+  fill: color-mix(in srgb, var(--bench) 40%, #2a1820);
+}
+
 /* People — smaller sprites so they stay inside zone stages */
 .person {
   position: absolute;

@@ -10,6 +10,7 @@ export type WorkKind =
   | 'qa'
   | 'lean'
   | 'pmo'
+  | 'marketing'
   | 'meeting'
   | 'idle'
 
@@ -25,6 +26,7 @@ const TITLES: Record<WorkKind, string> = {
   qa: 'QA checklist',
   lean: 'Lean / 5S',
   pmo: 'Delivery plan',
+  marketing: 'Campaign creative',
   meeting: 'Team sync',
   idle: 'Standby desk',
 }
@@ -65,6 +67,7 @@ export function WorkPreview({
         {kind === 'qa' && <QaArt />}
         {kind === 'lean' && <LeanArt />}
         {kind === 'pmo' && <PmoArt />}
+        {kind === 'marketing' && <MarketingArt />}
         {kind === 'meeting' && <MeetingArt />}
         {kind === 'idle' && <IdleArt />}
       </svg>
@@ -196,6 +199,18 @@ function PmoArt() {
   )
 }
 
+function MarketingArt() {
+  return (
+    <g>
+      <rect x="14" y="12" width="68" height="40" rx="4" fill="rgba(0,0,0,0.3)" stroke="#e89ab0" strokeWidth="1.2" />
+      <circle cx="34" cy="30" r="12" fill="rgba(196,90,122,0.35)" stroke="#c45a7a" />
+      <path d="M48 18h26v28H48z" fill="rgba(255,255,255,0.06)" stroke="#eef3f1" strokeWidth="1.1" />
+      <path d="M54 26h14M54 32h10M54 38h16" stroke="rgba(238,243,241,0.5)" strokeWidth="1.2" />
+      <path d="M28 30h12" stroke="#eef3f1" strokeWidth="1.4" />
+    </g>
+  )
+}
+
 function MeetingArt() {
   return (
     <g fill="rgba(255,255,255,0.12)" stroke="#eef3f1" strokeWidth="1.2">
@@ -260,6 +275,14 @@ export function inferWorkKind(input: {
     hay.includes('pmo')
   )
     return 'pmo'
+  if (
+    hay.includes('marketing') ||
+    hay.includes('campaign') ||
+    hay.includes('messaging') ||
+    hay.includes('positioning') ||
+    hay.includes('brand')
+  )
+    return 'marketing'
   if (hay.includes('research') || hay.includes('r&d') || hay.includes('hypothesis')) return 'research'
   if (hay.includes('finance') || hay.includes('cash') || hay.includes('cfo') || hay.includes('ledger'))
     return 'finance'
@@ -287,6 +310,7 @@ export function inferWorkKind(input: {
   if (input.department === 'quality') return 'qa'
   if (input.department === 'lean') return 'lean'
   if (input.department === 'pmo') return 'pmo'
+  if (input.department === 'marketing') return 'marketing'
   if (input.department === 'rnd') return 'research'
   if (input.department === 'finance') return 'finance'
   return 'idle'

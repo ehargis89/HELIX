@@ -5,6 +5,7 @@ export type BenchStyle =
   | 'qa'
   | 'lean'
   | 'pmo'
+  | 'marketing'
   | 'legal'
   | 'finance'
   | 'security'
@@ -92,6 +93,14 @@ export function Workbench({
             <path d="M78 20h14M78 26h10" stroke="rgba(238,243,241,0.4)" strokeWidth="1.1" />
           </>
         ) : null}
+        {style === 'marketing' ? (
+          <>
+            <rect x="22" y="10" width="44" height="24" rx="2" className="bench__screen" />
+            <circle cx="44" cy="22" r="7" fill="none" stroke="rgba(232,154,176,0.85)" strokeWidth="1.6" />
+            <rect x="74" y="14" width="22" height="20" rx="2" className="bench__tool" />
+            <path d="M78 20h14M78 26h12M78 32h10" stroke="rgba(238,243,241,0.45)" strokeWidth="1.1" />
+          </>
+        ) : null}
         {style === 'legal' || style === 'finance' || style === 'desk' ? (
           <>
             <rect x="22" y="12" width="38" height="22" rx="2" className="bench__screen" />
@@ -122,6 +131,7 @@ export function benchStyleFor(department: string, role: string): BenchStyle {
   if (department === 'legal' || r.includes('counsel')) return 'legal'
   if (department === 'finance' || r.includes('cfo') || r.includes('finance')) return 'finance'
   if (department === 'security' || r.includes('security') || r.includes('ciso')) return 'security'
+  if (department === 'marketing' || r.includes('marketing')) return 'marketing'
   if (department === 'growth') return 'growth'
   if (department === 'lean' || r.includes('lean') || r.includes('5s') || r.includes('kaizen')) return 'lean'
   if (department === 'pmo' || r.includes('project') || r.includes('program')) return 'pmo'

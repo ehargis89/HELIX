@@ -36,6 +36,13 @@ export const WORKER_SEEDS: WorkerSeed[] = [
   { id: 'growth-01', name: 'Echo Vale', role: 'Growth Lead', department: 'growth', focus: 'Lead packs & offer conversion' },
   { id: 'growth-02', name: 'Pipeline', role: 'Revenue Analyst', department: 'growth', focus: 'Scoring & ICP fit' },
   {
+    id: 'mkt-01',
+    name: 'Vera Cole',
+    role: 'Marketing Lead',
+    department: 'marketing',
+    focus: 'Offers, messaging, campaigns, and demand creative for HELIX products',
+  },
+  {
     id: 'lean-01',
     name: 'Sora Kline',
     role: 'Lean & 5S Lead',
