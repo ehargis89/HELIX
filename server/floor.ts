@@ -616,7 +616,11 @@ export function getFloorSnapshot() {
     })
 
     if (idleNoWork) {
-      const parked = clampLocal(wantsBench ? benchX - 8 : homeX, wantsBench ? benchY + 10 : homeY)
+      // Park a bit lower in the stage so speech bubbles above heads stay readable
+      const parked = clampLocal(
+        wantsBench ? benchX - 8 : homeX,
+        wantsBench ? Math.min(100 - padB, benchY + 16) : Math.min(100 - padB, homeY + 8),
+      )
       x = parked.x
       y = parked.y
       facing = 'right'

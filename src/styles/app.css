@@ -657,7 +657,7 @@ td {
   min-height: 720px;
   background: rgba(8, 14, 18, 0.72);
   border: 1px solid var(--line);
-  overflow: hidden;
+  overflow: visible;
 }
 
 .campus {
@@ -685,8 +685,13 @@ td {
     linear-gradient(180deg, color-mix(in srgb, var(--zone) 14%, transparent), transparent 42%),
     color-mix(in srgb, var(--zone) 7%, rgba(8, 14, 18, 0.55));
   transition: opacity 0.25s ease;
-  overflow: hidden;
+  /* Visible so speech bubbles above heads are not clipped by the zone box */
+  overflow: visible;
   box-sizing: border-box;
+}
+
+.campus-zone:has(.has-idle-prompt) {
+  z-index: 9;
 }
 
 .campus-zone.dim {
@@ -717,7 +722,7 @@ td {
   position: relative;
   flex: 1;
   min-height: 0;
-  overflow: hidden;
+  overflow: visible;
 }
 
 /* Per-zone work board — one compact tile in the chrome row */
@@ -1037,6 +1042,7 @@ td {
   cursor: pointer;
   z-index: 5;
   color: var(--ink);
+  overflow: visible;
   transition:
     left 0.75s linear,
     top 0.75s linear,
@@ -1188,20 +1194,22 @@ td {
 .person__prompt {
   position: absolute;
   left: 50%;
-  bottom: calc(100% + 2px);
-  transform: translateX(-50%);
+  top: -4px;
+  transform: translate(-50%, -100%);
   width: max-content;
-  max-width: 92px;
-  padding: 0.18rem 0.32rem;
-  font-size: 0.42rem;
+  max-width: 118px;
+  padding: 0.28rem 0.4rem;
+  font-size: 0.62rem;
   line-height: 1.25;
   letter-spacing: 0.01em;
-  color: #dce6e1;
-  background: rgba(8, 14, 18, 0.94);
-  border: 1px solid color-mix(in srgb, var(--outfit) 45%, transparent);
+  color: #f2f7f4;
+  background: rgba(6, 12, 16, 0.96);
+  border: 1px solid color-mix(in srgb, var(--outfit) 65%, white);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
   text-align: center;
   pointer-events: none;
-  z-index: 8;
+  z-index: 40;
+  white-space: normal;
   animation: idle-prompt-float 2.8s ease-in-out infinite;
 }
 
@@ -1210,27 +1218,28 @@ td {
   position: absolute;
   left: 50%;
   top: 100%;
-  margin-left: -3px;
-  border: 3px solid transparent;
-  border-top-color: color-mix(in srgb, var(--outfit) 45%, rgba(8, 14, 18, 0.94));
+  margin-left: -4px;
+  border: 4px solid transparent;
+  border-top-color: color-mix(in srgb, var(--outfit) 65%, rgba(6, 12, 16, 0.96));
 }
 
 .person.has-idle-prompt {
-  z-index: 7;
+  z-index: 30;
+  overflow: visible;
 }
 
 .person.selected .person__prompt,
 .person:hover .person__prompt {
-  border-color: color-mix(in srgb, var(--outfit) 75%, white);
+  border-color: color-mix(in srgb, var(--outfit) 85%, white);
 }
 
 @keyframes idle-prompt-float {
   0%,
   100% {
-    transform: translateX(-50%) translateY(0);
+    transform: translate(-50%, -100%) translateY(0);
   }
   50% {
-    transform: translateX(-50%) translateY(-2px);
+    transform: translate(-50%, -100%) translateY(-3px);
   }
 }
 
