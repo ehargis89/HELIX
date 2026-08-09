@@ -141,7 +141,8 @@ Output Markdown with these exact sections:
 8. Tags / keywords
 9. End screen / pinned comment — Subscribe + next video / Part 2
 10. Community / comment prompt that invites replies (grows algorithm + loyalty)
-11. Retention notes (where drop-off risk is)`
+11. Retention notes (where drop-off risk is)
+12. Copyright / rights line (© Erik Hargis / ${DEFAULT_CHANNEL.handle}; all rights reserved; no reuploads)`
 
   const user = `Episode ${video.episode}
 Title seed: ${video.title}

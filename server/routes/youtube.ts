@@ -16,6 +16,7 @@ import {
   queueBatch,
   queueVideo,
 } from '../youtube/pipeline.js'
+import { copyrightStatus } from '../legal/copyright.js'
 import {
   getResearchDashboard,
   runAudienceResearch,
@@ -45,7 +46,12 @@ youtubeRouter.get('/dashboard', (_req, res) => {
     render: renderCapabilityStatus(),
     research: getResearchDashboard(),
     rnd: getRndDashboard(),
+    copyright: copyrightStatus(),
   })
+})
+
+youtubeRouter.get('/copyright', (_req, res) => {
+  res.json(copyrightStatus())
 })
 
 youtubeRouter.get('/research', (_req, res) => {

@@ -3,6 +3,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
+import type { MediaAttribution } from '../legal/copyright.js'
+import { shortCopyrightBurn } from '../legal/copyright.js'
 import { DEFAULT_CHANNEL } from './channel.js'
 import { buildNarrationScript, captionChunks, visualSearchQueries } from './script.js'
 import { synthesizeNarration, ttsStatus } from './tts.js'
@@ -70,6 +72,8 @@ export interface RenderResult {
   ttsVoice: string
   brollCount: number
   usedPresenter: boolean
+  attributions: MediaAttribution[]
+  copyrightBurn: string
 }
 
 /**
@@ -105,6 +109,11 @@ export async function renderEpisodeVideo(input: RenderInput): Promise<RenderResu
   const stills = await gatherBroll({ videoId: input.videoId, queries, count: 6 })
   const presenter = await ensurePresenterStill()
   const usePresenter = !/^(0|false|no)$/i.test(process.env.YT_AI_PRESENTER || '1')
+  const copyrightBurn = shortCopyrightBurn().replace(/:/g, '\\:').replace(/'/g, "\\'")
+  const attributions: MediaAttribution[] = [
+    ...stills.map((s) => s.attribution),
+    ...(usePresenter ? [presenter.attribution] : []),
+  ]
 
   // Build per-still Ken Burns clips, then concat.
   const clipPaths: string[] = []
@@ -119,7 +128,7 @@ export async function renderEpisodeVideo(input: RenderInput): Promise<RenderResu
         '-loop',
         '1',
         '-i',
-        stills[i],
+        stills[i]!.path,
         '-vf',
         `scale=1400:788:force_original_aspect_ratio=increase,crop=1400:788,zoompan=z='min(zoom+0.0008,1.18)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=1280x720:fps=30,format=yuv420p`,
         '-t',
@@ -164,14 +173,15 @@ export async function renderEpisodeVideo(input: RenderInput): Promise<RenderResu
     last = 'withpip'
   }
   filterParts.push(
-    `[${last}]drawtext=fontfile='${FONT}':text='${titleEsc}':fontsize=28:fontcolor=white:x=36:y=h-78:box=1:boxcolor=black@0.45:boxborderw=10[vout]`,
+    `[${last}]drawtext=fontfile='${FONT}':text='${titleEsc}':fontsize=28:fontcolor=white:x=36:y=h-78:box=1:boxcolor=black@0.45:boxborderw=10[titled]`,
+    `[titled]drawtext=fontfile='${FONT}':text='${copyrightBurn}':fontsize=18:fontcolor=white@0.75:x=36:y=h-36:box=1:boxcolor=black@0.4:boxborderw=6[vout]`,
   )
 
   const args = [
     '-y',
     '-i',
     silentVideo,
-    ...(usePresenter ? ['-i', presenter] : []),
+    ...(usePresenter ? ['-i', presenter.path] : []),
     '-i',
     narration.audioPath,
     '-filter_complex',
@@ -210,6 +220,8 @@ export async function renderEpisodeVideo(input: RenderInput): Promise<RenderResu
     ttsVoice: narration.voice,
     brollCount: stills.length,
     usedPresenter: usePresenter,
+    attributions,
+    copyrightBurn: shortCopyrightBurn(),
   }
 }
 

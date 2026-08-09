@@ -97,7 +97,10 @@ db.exec(`
     started_at TEXT,
     completed_at TEXT,
     publish_at TEXT,
-    published_at TEXT
+    published_at TEXT,
+    copyright_notice TEXT,
+    copyright_cleared_at TEXT,
+    media_attributions TEXT
   );
 
   CREATE TABLE IF NOT EXISTS dist_posts (
@@ -193,6 +196,15 @@ if (ytVideoColNames.size && !ytVideoColNames.has('youtube_url')) {
 }
 if (ytVideoColNames.size && !ytVideoColNames.has('published_at')) {
   db.exec(`ALTER TABLE yt_videos ADD COLUMN published_at TEXT`)
+}
+if (ytVideoColNames.size && !ytVideoColNames.has('copyright_notice')) {
+  db.exec(`ALTER TABLE yt_videos ADD COLUMN copyright_notice TEXT`)
+}
+if (ytVideoColNames.size && !ytVideoColNames.has('copyright_cleared_at')) {
+  db.exec(`ALTER TABLE yt_videos ADD COLUMN copyright_cleared_at TEXT`)
+}
+if (ytVideoColNames.size && !ytVideoColNames.has('media_attributions')) {
+  db.exec(`ALTER TABLE yt_videos ADD COLUMN media_attributions TEXT`)
 }
 
 export type OrderStatus =
