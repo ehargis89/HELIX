@@ -11,6 +11,7 @@ export type WorkKind =
   | 'lean'
   | 'pmo'
   | 'marketing'
+  | 'edit'
   | 'meeting'
   | 'idle'
 
@@ -27,6 +28,7 @@ const TITLES: Record<WorkKind, string> = {
   lean: 'Lean / 5S',
   pmo: 'Delivery plan',
   marketing: 'Campaign creative',
+  edit: 'Timeline edit',
   meeting: 'Team sync',
   idle: 'Standby desk',
 }
@@ -68,6 +70,7 @@ export function WorkPreview({
         {kind === 'lean' && <LeanArt />}
         {kind === 'pmo' && <PmoArt />}
         {kind === 'marketing' && <MarketingArt />}
+        {kind === 'edit' && <EditArt />}
         {kind === 'meeting' && <MeetingArt />}
         {kind === 'idle' && <IdleArt />}
       </svg>
@@ -211,6 +214,20 @@ function MarketingArt() {
   )
 }
 
+function EditArt() {
+  return (
+    <g>
+      <rect x="12" y="14" width="72" height="36" rx="4" fill="rgba(0,0,0,0.35)" stroke="#c9a0d8" strokeWidth="1.2" />
+      <rect x="18" y="20" width="28" height="16" rx="2" fill="rgba(139,90,158,0.45)" stroke="#8b5a9e" />
+      <path d="M52 22h24M52 28h18M52 34h22" stroke="rgba(238,243,241,0.5)" strokeWidth="1.2" />
+      <rect x="18" y="40" width="10" height="5" fill="rgba(109,202,168,0.7)" />
+      <rect x="30" y="40" width="14" height="5" fill="rgba(200,164,90,0.7)" />
+      <rect x="46" y="40" width="20" height="5" fill="rgba(139,90,158,0.7)" />
+      <rect x="68" y="40" width="10" height="5" fill="rgba(224,122,106,0.7)" />
+    </g>
+  )
+}
+
 function MeetingArt() {
   return (
     <g fill="rgba(255,255,255,0.12)" stroke="#eef3f1" strokeWidth="1.2">
@@ -290,6 +307,15 @@ export function inferWorkKind(input: {
     hay.includes('brand')
   )
     return 'marketing'
+  if (
+    hay.includes('edit') ||
+    hay.includes('b-roll') ||
+    hay.includes('cutdown') ||
+    hay.includes('caption burn') ||
+    hay.includes('nle') ||
+    hay.includes('assembly cut')
+  )
+    return 'edit'
   if (hay.includes('research') || hay.includes('r&d') || hay.includes('hypothesis')) return 'research'
   if (hay.includes('finance') || hay.includes('cash') || hay.includes('cfo') || hay.includes('ledger'))
     return 'finance'
@@ -318,6 +344,7 @@ export function inferWorkKind(input: {
   if (input.department === 'lean') return 'lean'
   if (input.department === 'pmo') return 'pmo'
   if (input.department === 'marketing') return 'marketing'
+  if (input.department === 'editing') return 'edit'
   if (input.department === 'rnd') return 'research'
   if (input.department === 'finance') return 'finance'
   return 'idle'

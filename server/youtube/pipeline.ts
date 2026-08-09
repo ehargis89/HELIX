@@ -3,6 +3,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import OpenAI from 'openai'
 import { addEvent, db, parseJson, type WorkLogEntry } from '../db.js'
+import { closeEditBay, editingIdleRecover, runEditBayPass } from '../workers/editing.js'
 import { creditWorker, setWorkerStatus } from '../workers/roster.js'
 import { syndicateFromVideo } from '../distribute/pipeline.js'
 import { DEFAULT_CHANNEL, TOPIC_BANK } from './channel.js'
@@ -304,6 +305,15 @@ export async function produceVideo(videoId: string) {
     })
     await sleep(STAGE_MS)
 
+    db.prepare(`UPDATE yt_videos SET status = 'editing' WHERE id = ?`).run(videoId)
+    runEditBayPass({
+      videoId,
+      episode: video.episode,
+      title: video.title,
+      appendLog: (entry) => appendLog(video, entry),
+    })
+    await sleep(STAGE_MS)
+
     db.prepare(`UPDATE yt_videos SET status = 'qa' WHERE id = ?`).run(videoId)
     const qa = crew.find((c) => c.role.includes('Quality')) 
     if (qa) {
@@ -352,6 +362,7 @@ export async function produceVideo(videoId: string) {
     setWorkerStatus('growth-01', 'idle', 'Packaging offers', null, `Thumb ep.${video.episode}`)
     setWorkerStatus('mkt-01', 'idle', 'Campaign studio ready', null, `YT hooks ep.${video.episode}`)
     creditWorker('mkt-01', Math.floor(estimatedRevenueCents / 8), `YT marketing ep.${video.episode}`)
+    closeEditBay(videoId, video.episode, estimatedRevenueCents)
 
     addEvent(
       'revenue',
@@ -378,6 +389,7 @@ export async function produceVideo(videoId: string) {
     addEvent('ops', 'CTO', `YouTube pack failed ep.${video.episode}: ${message}`, videoId)
     for (const w of crew) setWorkerStatus(w.id, 'idle', 'Recovering from YT job failure', null)
     setWorkerStatus('mkt-01', 'idle', 'Campaign studio ready', null, 'Recovering from YT job failure')
+    editingIdleRecover()
   }
 }
 

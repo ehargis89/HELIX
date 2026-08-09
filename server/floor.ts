@@ -19,8 +19,9 @@ export const DEPARTMENT_META: Record<
   rnd: { name: 'R&D Lab', color: '#5b7fd6', x: 49, y: 32, w: 16, h: 28 },
   engineering: { name: 'Engineering Bay', color: '#2f6f8f', x: 66, y: 32, w: 17, h: 28 },
   it: { name: 'IT Ops', color: '#6a7a4e', x: 84, y: 32, w: 15, h: 28 },
-  production: { name: 'Production Floor', color: '#3d8b7a', x: 1, y: 62, w: 72, h: 36 },
-  lean: { name: 'Lean & 5S Cell', color: '#7a9e6a', x: 74, y: 62, w: 25, h: 36 },
+  production: { name: 'Production Floor', color: '#3d8b7a', x: 1, y: 62, w: 48, h: 36 },
+  editing: { name: 'Video Edit Bay', color: '#8b5a9e', x: 50, y: 62, w: 24, h: 36 },
+  lean: { name: 'Lean & 5S Cell', color: '#7a9e6a', x: 75, y: 62, w: 24, h: 36 },
 }
 
 /** Fulfillment pipeline edges drawn on the campus (percent coords via zone centers). */
@@ -51,6 +52,9 @@ const WORKFLOW_EDGES: {
   { id: 'build', from: 'security', to: 'production', label: 'Build pack', kind: 'main', whenStatuses: ['in_progress'] },
   { id: 'research', from: 'rnd', to: 'production', label: 'Research in', kind: 'support', whenStatuses: ['in_progress'], whenDeptsActive: true },
   { id: 'counsel', from: 'production', to: 'legal', label: 'Counsel', kind: 'support', whenStatuses: ['in_progress', 'qa_review'], whenDeptsActive: true },
+  { id: 'cut', from: 'production', to: 'editing', label: 'Cut', kind: 'main', whenStatuses: ['in_progress', 'qa_review'], whenDeptsActive: true },
+  { id: 'assembly', from: 'editing', to: 'quality', label: 'Assembly', kind: 'main', whenStatuses: ['qa_review', 'in_progress'], whenDeptsActive: true },
+  { id: 'thumb-cut', from: 'marketing', to: 'editing', label: 'Thumb cut', kind: 'support', whenStatuses: ['in_progress'], whenDeptsActive: true },
   { id: 'qa', from: 'production', to: 'quality', label: 'QA gate', kind: 'main', whenStatuses: ['qa_review', 'in_progress'] },
   { id: 'pm-gate', from: 'pmo', to: 'quality', label: 'PM gate', kind: 'support', whenStatuses: ['qa_review', 'in_progress'], whenDeptsActive: true },
   { id: 'legal-qa', from: 'legal', to: 'quality', label: 'Clear', kind: 'support', whenStatuses: ['qa_review'], whenDeptsActive: true },
@@ -59,6 +63,7 @@ const WORKFLOW_EDGES: {
   { id: 'standard', from: 'lean', to: 'production', label: 'Standard work', kind: 'support', whenStatuses: [], whenDeptsActive: true },
   { id: 'playbook', from: 'lean', to: 'engineering', label: 'Playbook', kind: 'support', whenStatuses: [], whenDeptsActive: true },
   { id: 'portfolio', from: 'pmo', to: 'growth', label: 'Portfolio', kind: 'support', whenStatuses: [], whenDeptsActive: true },
+  { id: 'shorts', from: 'editing', to: 'growth', label: 'Shorts', kind: 'support', whenStatuses: [], whenDeptsActive: true },
 ]
 
 function zoneCenter(id: string): { x: number; y: number; color: string } | null {
@@ -149,6 +154,7 @@ function needsWorkbench(role: string, department: string): boolean {
     department === 'security' ||
     department === 'growth' ||
     department === 'marketing' ||
+    department === 'editing' ||
     department === 'people' ||
     department === 'lean' ||
     department === 'pmo'
@@ -172,7 +178,8 @@ function needsWorkbench(role: string, department: string): boolean {
     r.includes('program') ||
     r.includes('project') ||
     r.includes('marketing') ||
-    r.includes('cyber')
+    r.includes('cyber') ||
+    r.includes('edit')
   )
 }
 
@@ -187,6 +194,7 @@ function benchStyleFor(department: string, role: string): string {
   if (department === 'finance' || r.includes('cfo') || r.includes('finance')) return 'finance'
   if (department === 'security' || r.includes('security') || r.includes('ciso')) return 'security'
   if (department === 'marketing' || r.includes('marketing')) return 'marketing'
+  if (department === 'editing' || r.includes('edit')) return 'editing'
   if (department === 'growth') return 'growth'
   if (department === 'lean' || r.includes('lean') || r.includes('5s') || r.includes('kaizen')) return 'lean'
   if (department === 'pmo' || r.includes('project') || r.includes('program')) return 'pmo'
@@ -204,6 +212,16 @@ function inferWorkVisual(input: {
   const product = input.productName?.replace(/^HELIX\s+/i, '') || ''
 
   if (input.status === 'meeting') return { kind: 'meeting', title: 'Leadership sync' }
+  if (
+    hay.includes('edit') ||
+    hay.includes('b-roll') ||
+    hay.includes('caption burn') ||
+    hay.includes('cutdown') ||
+    hay.includes('assembly cut') ||
+    hay.includes('nle') ||
+    input.department === 'editing'
+  )
+    return { kind: 'edit', title: product ? `Edit: ${product}` : 'Timeline cut' }
   if (hay.includes('youtube') || hay.includes('vo brief') || hay.includes('thumb') || hay.includes('video pack'))
     return { kind: 'youtube', title: product || 'Faceless video kit' }
   if (
@@ -290,6 +308,7 @@ function inferWorkVisual(input: {
   if (input.department === 'lean') return { kind: 'lean', title: 'Sustaining 5S' }
   if (input.department === 'pmo') return { kind: 'pmo', title: 'Delivery office' }
   if (input.department === 'marketing') return { kind: 'marketing', title: 'Campaign studio' }
+  if (input.department === 'editing') return { kind: 'edit', title: 'Edit bay standby' }
   if (input.department === 'production' || input.department === 'growth')
     return { kind: 'content', title: product || 'Content work' }
   return { kind: 'idle', title: input.activity.slice(0, 42) || 'Standing by' }
@@ -411,7 +430,7 @@ export function getFloorSnapshot() {
     const peers = byDept[w.department] ?? [w]
     const peerIndex = peers.findIndex((p) => p.id === w.id)
     const wantsBench = needsWorkbench(w.role, w.department)
-    const atBenchStatuses = ['working', 'reviewing', 'producing', 'scripting', 'hiring']
+    const atBenchStatuses = ['working', 'reviewing', 'producing', 'scripting', 'hiring', 'editing']
     const seated = wantsBench && atBenchStatuses.includes(w.status)
     const meeting = w.status === 'meeting'
     const idleNoWork = w.status === 'idle' && !w.currentOrderId
@@ -463,9 +482,15 @@ export function getFloorSnapshot() {
       padT +
       (homeRows === 1 ? innerH * 0.55 : (homeRow / Math.max(homeRows - 1, 1)) * innerH * 0.75)
 
-    const active = ['working', 'reviewing', 'hiring', 'meeting', 'producing', 'scripting'].includes(
-      w.status,
-    )
+    const active = [
+      'working',
+      'reviewing',
+      'hiring',
+      'meeting',
+      'producing',
+      'scripting',
+      'editing',
+    ].includes(w.status)
     const phase = hashOffset(w.id, 11) * Math.PI * 2
     let x: number
     let y: number

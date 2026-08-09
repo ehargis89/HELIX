@@ -5,6 +5,11 @@ import OpenAI from 'openai'
 import { addEvent, db, parseJson, type OrderRow, type WorkLogEntry } from '../db.js'
 import { getProduct } from '../products.js'
 import { cyberClear, cyberEngage, cyberIdleRecover } from './cyber.js'
+import {
+  editingIdleRecover,
+  editingOrderBrief,
+  editingOrderClose,
+} from './editing.js'
 import { runLeanFiveSPass } from './lean.js'
 import { marketingBrief, marketingCloseout, marketingIdleRecover } from './marketing.js'
 import { pmoCheckpoint, pmoCloseout, pmoKickoff } from './pmo.js'
@@ -244,6 +249,9 @@ export async function fulfillOrder(orderId: string): Promise<void> {
     cyberEngage(order, product.name)
     pmoKickoff(order, product.name)
     marketingBrief(order, product.name)
+    if (product.id === 'yt-faceless-pack' || product.id === 'social-syndicate') {
+      editingOrderBrief(order, product.name)
+    }
     await sleep(STAGE_MS)
 
     const assigned = assignWorkers(order)
@@ -287,6 +295,9 @@ export async function fulfillOrder(orderId: string): Promise<void> {
     let markdown = await generateWithModel(order)
     pmoCheckpoint(order, product.name)
     markdown = marketingCloseout(order, product.name, markdown, share)
+    if (product.id === 'yt-faceless-pack' || product.id === 'social-syndicate') {
+      markdown = editingOrderClose(order, product.name, markdown, share)
+    }
     await sleep(STAGE_MS)
 
     const counsel = db
@@ -398,6 +409,7 @@ export async function fulfillOrder(orderId: string): Promise<void> {
     setWorkerStatus('pgm-01', 'idle', 'Portfolio watch', null, 'Recovering from failed job')
     marketingIdleRecover()
     cyberIdleRecover()
+    editingIdleRecover()
   }
 }
 

@@ -997,6 +997,18 @@ td {
   fill: color-mix(in srgb, var(--bench) 40%, #2a1820);
 }
 
+.bench--editing .bench__screen {
+  stroke: #c9a0d8;
+}
+
+.bench--editing .bench__tool {
+  fill: color-mix(in srgb, var(--bench) 40%, #241828);
+}
+
+.status-editing {
+  color: #c9a0d8;
+}
+
 /* People — smaller sprites so they stay inside zone stages */
 .person {
   position: absolute;
