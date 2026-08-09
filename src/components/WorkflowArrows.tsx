@@ -36,7 +36,16 @@ function packetKind(flow: FloorFlow): PacketKind {
   if (id === 'scrub' || id === 'kaizen' || id === 'legal-qa') return 'shield'
   if (id === 'muda' || id === 'scrub-waste' || id === 'recycle') return 'box'
   if (id === 'qa' || id === 'pm-gate' || id === 'clear') return 'check'
-  if (id === 'ship' || id === 'pack' || id === 'plan' || id === 'staff') return 'box'
+  if (
+    id === 'ship' ||
+    id === 'pack' ||
+    id === 'pack-dock' ||
+    id === 'dispatch' ||
+    id === 'last-mile' ||
+    id === 'plan' ||
+    id === 'staff'
+  )
+    return 'box'
   if (id === 'creative' || id === 'demand' || id === 'portfolio' || id === 'research') return 'spark'
   if (id === 'cut' || id === 'assembly' || id === 'thumb-cut' || id === 'shorts') return 'spark'
   if (

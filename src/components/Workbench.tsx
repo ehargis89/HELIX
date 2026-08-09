@@ -8,6 +8,7 @@ export type BenchStyle =
   | 'marketing'
   | 'editing'
   | 'maintenance'
+  | 'shipping'
   | 'waste'
   | 'legal'
   | 'finance'
@@ -125,6 +126,16 @@ export function Workbench({
             <path d="M74 40h24" stroke="rgba(238,243,241,0.35)" strokeWidth="1.1" />
           </>
         ) : null}
+        {style === 'shipping' ? (
+          <>
+            <rect x="20" y="12" width="40" height="22" rx="2" className="bench__screen" />
+            <path d="M28 18h24v10H28z" className="bench__tool" />
+            <path d="M32 22h8M32 26h12" stroke="rgba(238,243,241,0.5)" strokeWidth="1.1" />
+            <rect x="68" y="14" width="28" height="20" rx="2" className="bench__tool" />
+            <path d="M72 20h20M72 26h14M72 32h18" stroke="rgba(238,243,241,0.4)" strokeWidth="1.1" />
+            <circle cx="90" cy="18" r="2.2" fill="rgba(109,202,168,0.85)" />
+          </>
+        ) : null}
         {style === 'waste' ? (
           <>
             <rect x="24" y="12" width="36" height="22" rx="2" className="bench__screen" />
@@ -167,6 +178,7 @@ export function benchStyleFor(department: string, role: string): BenchStyle {
   if (department === 'marketing' || r.includes('marketing')) return 'marketing'
   if (department === 'editing' || r.includes('edit')) return 'editing'
   if (department === 'maintenance' || r.includes('maintenance') || r.includes('maint')) return 'maintenance'
+  if (department === 'shipping' || r.includes('shipping') || r.includes('dispatch')) return 'shipping'
   if (department === 'waste' || r.includes('waste') || r.includes('scrap') || r.includes('recycle'))
     return 'waste'
   if (department === 'growth') return 'growth'

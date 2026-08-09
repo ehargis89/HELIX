@@ -20,6 +20,7 @@ data/distribute/
 data/lean/
 data/waste/
 data/eng/
+data/shipping/
 data/*.sqlite
 data/*.sqlite-*
 

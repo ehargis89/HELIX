@@ -13,6 +13,7 @@ export type WorkKind =
   | 'marketing'
   | 'edit'
   | 'maintenance'
+  | 'shipping'
   | 'waste'
   | 'meeting'
   | 'idle'
@@ -32,6 +33,7 @@ const TITLES: Record<WorkKind, string> = {
   marketing: 'Campaign creative',
   edit: 'Timeline edit',
   maintenance: 'Line preflight',
+  shipping: 'Dispatch pack',
   waste: 'Waste sweep',
   meeting: 'Team sync',
   idle: 'Standby desk',
@@ -76,6 +78,7 @@ export function WorkPreview({
         {kind === 'marketing' && <MarketingArt />}
         {kind === 'edit' && <EditArt />}
         {kind === 'maintenance' && <MaintenanceArt />}
+        {kind === 'shipping' && <ShippingArt />}
         {kind === 'waste' && <WasteArt />}
         {kind === 'meeting' && <MeetingArt />}
         {kind === 'idle' && <IdleArt />}
@@ -245,6 +248,19 @@ function MaintenanceArt() {
   )
 }
 
+function ShippingArt() {
+  return (
+    <g>
+      <rect x="14" y="12" width="68" height="40" rx="4" fill="rgba(0,0,0,0.3)" stroke="#7eb0d0" strokeWidth="1.2" />
+      <path d="M26 22h28v22H26z" fill="rgba(92,143,173,0.4)" stroke="#5c8fad" strokeWidth="1.3" />
+      <path d="M30 28h20M30 34h16M30 40h12" stroke="rgba(238,243,241,0.5)" strokeWidth="1.1" />
+      <path d="M58 20h18l6 10v14H58z" fill="rgba(255,255,255,0.06)" stroke="#eef3f1" strokeWidth="1.1" />
+      <circle cx="64" cy="40" r="3" fill="none" stroke="#6dcaa8" strokeWidth="1.2" />
+      <circle cx="76" cy="40" r="3" fill="none" stroke="#6dcaa8" strokeWidth="1.2" />
+    </g>
+  )
+}
+
 function WasteArt() {
   return (
     <g>
@@ -354,6 +370,14 @@ export function inferWorkKind(input: {
   )
     return 'maintenance'
   if (
+    hay.includes('shipping') ||
+    hay.includes('dispatch') ||
+    hay.includes('manifest') ||
+    hay.includes('labeling') ||
+    hay.includes('last mile')
+  )
+    return 'shipping'
+  if (
     hay.includes('waste') ||
     hay.includes('scrap') ||
     hay.includes('purge') ||
@@ -392,6 +416,7 @@ export function inferWorkKind(input: {
   if (input.department === 'marketing') return 'marketing'
   if (input.department === 'editing') return 'edit'
   if (input.department === 'maintenance') return 'maintenance'
+  if (input.department === 'shipping') return 'shipping'
   if (input.department === 'waste') return 'waste'
   if (input.department === 'rnd') return 'research'
   if (input.department === 'finance') return 'finance'

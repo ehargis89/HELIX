@@ -25,6 +25,7 @@ import { mfgCloseout, mfgIdleRecover, mfgLineSetup } from './manufacturing.js'
 import { marketingBrief, marketingCloseout, marketingIdleRecover } from './marketing.js'
 import { pmoCheckpoint, pmoCloseout, pmoKickoff } from './pmo.js'
 import { creditWorker, setWorkerStatus } from './roster.js'
+import { shippingDispatch, shippingIdleRecover } from './shipping.js'
 import { runCodeImprovePass, softwareIdleRecover } from './software.js'
 import { wasteIdleRecover, wasteSweep } from './waste.js'
 
@@ -388,6 +389,7 @@ export async function fulfillOrder(orderId: string): Promise<void> {
 
     setWorkerStatus('prod-02', 'working', `Packaging deliverable ${orderId.slice(0, 8)}`, orderId, 'Packaging handoff')
     setWorkerStatus('it-01', 'working', `Writing deliverable to storage`, orderId, 'Persisting pack')
+    markdown = shippingDispatch(order, product.name, markdown, share)
     await sleep(Math.floor(stageMs() / 2))
 
     const filePath = path.join(deliverablesDir, `${orderId}.md`)
@@ -458,6 +460,7 @@ export async function fulfillOrder(orderId: string): Promise<void> {
     mfgIdleRecover()
     maintenanceIdleRecover()
     softwareIdleRecover()
+    shippingIdleRecover()
     wasteIdleRecover()
   }
 }

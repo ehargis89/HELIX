@@ -24,11 +24,12 @@ export const DEPARTMENT_META: Record<
   rnd: { name: 'R&D Lab', color: '#5b7fd6', x: 49, y: 32, w: 16, h: 28 },
   engineering: { name: 'Engineering Bay', color: '#2f6f8f', x: 66, y: 32, w: 17, h: 28 },
   it: { name: 'IT Ops', color: '#6a7a4e', x: 84, y: 32, w: 15, h: 28 },
-  production: { name: 'Production Floor', color: '#3d8b7a', x: 1, y: 62, w: 30, h: 36 },
-  editing: { name: 'Video Edit Bay', color: '#8b5a9e', x: 32, y: 62, w: 15, h: 36 },
-  maintenance: { name: 'Maintenance Bay', color: '#9a7a4a', x: 48, y: 62, w: 16, h: 36 },
-  waste: { name: 'Waste Management', color: '#6b7a52', x: 65, y: 62, w: 16, h: 36 },
-  lean: { name: 'Lean & 5S Cell', color: '#7a9e6a', x: 82, y: 62, w: 17, h: 36 },
+  production: { name: 'Production Floor', color: '#3d8b7a', x: 1, y: 62, w: 26, h: 36 },
+  editing: { name: 'Video Edit Bay', color: '#8b5a9e', x: 28, y: 62, w: 12, h: 36 },
+  maintenance: { name: 'Maintenance Bay', color: '#9a7a4a', x: 41, y: 62, w: 12, h: 36 },
+  shipping: { name: 'Shipping Dock', color: '#5c8fad', x: 54, y: 62, w: 14, h: 36 },
+  waste: { name: 'Waste Management', color: '#6b7a52', x: 69, y: 62, w: 13, h: 36 },
+  lean: { name: 'Lean & 5S Cell', color: '#7a9e6a', x: 83, y: 62, w: 16, h: 36 },
 }
 
 /** Fulfillment pipeline edges drawn on the campus (percent coords via zone centers). */
@@ -68,7 +69,10 @@ const WORKFLOW_EDGES: {
   { id: 'qa', from: 'production', to: 'quality', label: 'QA gate', kind: 'main', whenStatuses: ['qa_review', 'in_progress'] },
   { id: 'pm-gate', from: 'pmo', to: 'quality', label: 'PM gate', kind: 'support', whenStatuses: ['qa_review', 'in_progress'], whenDeptsActive: true },
   { id: 'legal-qa', from: 'legal', to: 'quality', label: 'Clear', kind: 'support', whenStatuses: ['qa_review'], whenDeptsActive: true },
-  { id: 'ship', from: 'quality', to: 'it', label: 'Ship', kind: 'main', whenStatuses: ['qa_review'] },
+  { id: 'ship', from: 'quality', to: 'shipping', label: 'Ship', kind: 'main', whenStatuses: ['qa_review'] },
+  { id: 'pack-dock', from: 'production', to: 'shipping', label: 'Pack dock', kind: 'main', whenStatuses: ['qa_review', 'in_progress'], whenDeptsActive: true },
+  { id: 'dispatch', from: 'shipping', to: 'it', label: 'Dispatch', kind: 'main', whenStatuses: ['qa_review'], whenDeptsActive: true },
+  { id: 'last-mile', from: 'shipping', to: 'growth', label: 'Last mile', kind: 'support', whenStatuses: ['qa_review'], whenDeptsActive: true },
   { id: 'kaizen', from: 'quality', to: 'lean', label: 'Kaizen', kind: 'support', whenStatuses: ['qa_review'], whenDeptsActive: true },
   { id: 'muda', from: 'lean', to: 'waste', label: 'Muda out', kind: 'support', whenStatuses: ['qa_review'], whenDeptsActive: true },
   { id: 'scrub-waste', from: 'production', to: 'waste', label: 'Scrap', kind: 'support', whenStatuses: ['in_progress', 'qa_review'], whenDeptsActive: true },
@@ -305,6 +309,7 @@ function needsWorkbench(role: string, department: string): boolean {
     department === 'editing' ||
     department === 'maintenance' ||
     department === 'waste' ||
+    department === 'shipping' ||
     department === 'people' ||
     department === 'lean' ||
     department === 'pmo'
@@ -316,6 +321,7 @@ function needsWorkbench(role: string, department: string): boolean {
     r.includes('analyst') ||
     r.includes('inspector') ||
     r.includes('research') ||
+    r.includes('shipping') ||
     r.includes('counsel') ||
     r.includes('admin') ||
     r.includes('lead') ||
@@ -338,6 +344,8 @@ function needsWorkbench(role: string, department: string): boolean {
 
 function benchStyleFor(department: string, role: string): string {
   const r = role.toLowerCase()
+  if (department === 'shipping' || r.includes('shipping') || r.includes('dispatch') || r.includes('manifest'))
+    return 'shipping'
   if (department === 'waste' || r.includes('waste') || r.includes('scrap') || r.includes('recycle'))
     return 'waste'
   if (department === 'maintenance' || r.includes('maintenance') || r.includes('maint')) return 'maintenance'
@@ -516,6 +524,16 @@ function inferWorkVisual(input: {
   )
     return { kind: 'code', title: product || 'Systems / tooling' }
   if (
+    hay.includes('shipping') ||
+    hay.includes('dispatch') ||
+    hay.includes('manifest') ||
+    hay.includes('labeling') ||
+    hay.includes('last mile') ||
+    hay.includes('dock') ||
+    input.department === 'shipping'
+  )
+    return { kind: 'shipping', title: product ? `Ship: ${product}` : 'Dispatch pack' }
+  if (
     hay.includes('waste') ||
     hay.includes('muda') ||
     hay.includes('scrap') ||
@@ -556,6 +574,7 @@ function inferWorkVisual(input: {
   if (input.department === 'marketing') return { kind: 'marketing', title: 'Campaign studio' }
   if (input.department === 'editing') return { kind: 'edit', title: 'Edit bay standby' }
   if (input.department === 'maintenance') return { kind: 'maintenance', title: 'Preventive ready' }
+  if (input.department === 'shipping') return { kind: 'shipping', title: 'Dock standby' }
   if (input.department === 'waste') return { kind: 'waste', title: 'Muda watch' }
   if (input.department === 'production' || input.department === 'growth')
     return { kind: 'content', title: product || 'Content work' }

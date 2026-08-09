@@ -1142,6 +1142,14 @@ td {
   fill: color-mix(in srgb, var(--bench) 45%, #2a2218);
 }
 
+.bench--shipping .bench__screen {
+  stroke: #7eb0d0;
+}
+
+.bench--shipping .bench__tool {
+  fill: color-mix(in srgb, var(--bench) 42%, #182430);
+}
+
 .bench--waste .bench__screen {
   stroke: #a8b892;
 }

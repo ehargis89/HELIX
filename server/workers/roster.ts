@@ -103,6 +103,21 @@ export const WORKER_SEEDS: WorkerSeed[] = [
     focus: 'Gemba walks, muda cuts, and standard-work upgrades after every delivery',
   },
   {
+    id: 'ship-01',
+    name: 'Avery Blane',
+    role: 'Shipping Lead',
+    department: 'shipping',
+    focus: 'Manifest seal, carrier route, and client release for every cleared pack',
+    outfitColor: '#5c8fad',
+  },
+  {
+    id: 'ship-02',
+    name: 'Parcel',
+    role: 'Shipping Clerk',
+    department: 'shipping',
+    focus: 'Label packs, attach tracking, stage dock handoff to the client',
+  },
+  {
     id: 'waste-01',
     name: 'Dana Moss',
     role: 'Waste Lead',
