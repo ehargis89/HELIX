@@ -357,6 +357,10 @@ function AgentPanel({ agent }: { agent: FloorAgent | null }) {
           </dd>
         </div>
         <div>
+          <dt>Mood</dt>
+          <dd style={{ textTransform: 'capitalize' }}>{agent.mood || 'calm'}</dd>
+        </div>
+        <div>
           <dt>Doing now</dt>
           <dd>{agent.activity}</dd>
         </div>

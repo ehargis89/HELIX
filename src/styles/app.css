@@ -1074,6 +1074,64 @@ td {
   fill: color-mix(in srgb, var(--outfit) 35%, #1a1512);
 }
 
+.person__face {
+  pointer-events: none;
+}
+
+.person__eye {
+  fill: #1a1512;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: eye-blink 5.2s ease-in-out infinite;
+}
+
+.person__eye--r {
+  animation-delay: 0.08s;
+}
+
+.person__brow {
+  fill: none;
+  stroke: color-mix(in srgb, var(--outfit) 25%, #1a1512);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+}
+
+.person__mouth {
+  fill: none;
+  stroke: #3a2a22;
+  stroke-width: 0.95;
+  stroke-linecap: round;
+}
+
+.person--mood-curious .person__mouth {
+  fill: #3a2a22;
+  stroke: none;
+}
+
+.person--mood-happy .person__mouth,
+.person--mood-proud .person__mouth {
+  stroke: #2a1c16;
+}
+
+.person--mood-tense .person__brow {
+  stroke-width: 1.05;
+}
+
+.person--mood-proud .person__eye {
+  animation-duration: 6.4s;
+}
+
+@keyframes eye-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  94% {
+    transform: scaleY(0.12);
+  }
+}
+
 .person__torso,
 .person__arm rect {
   fill: var(--outfit);

@@ -129,6 +129,7 @@ export interface FloorAgent {
   y: number
   facing?: 'left' | 'right'
   skinTone?: string
+  mood?: 'calm' | 'focused' | 'happy' | 'proud' | 'tense' | 'curious' | 'tired'
   moving?: boolean
   atWorkbench?: boolean
   needsWorkbench?: boolean

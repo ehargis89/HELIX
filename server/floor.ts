@@ -228,6 +228,55 @@ function benchStyleFor(department: string, role: string): string {
   return 'desk'
 }
 
+export type AgentMood =
+  | 'calm'
+  | 'focused'
+  | 'happy'
+  | 'proud'
+  | 'tense'
+  | 'curious'
+  | 'tired'
+
+/** Map ops state → a readable face mood for the floor sprites. */
+function inferMood(input: {
+  status: string
+  activity: string
+  lastAction: string | null
+  currentOrderId: string | null
+  jobsCompleted: number
+}): AgentMood {
+  const status = input.status
+  const hay = `${input.activity} ${input.lastAction ?? ''}`.toLowerCase()
+
+  if (
+    hay.includes('fail') ||
+    hay.includes('recover') ||
+    hay.includes('stuck') ||
+    hay.includes('blocked') ||
+    hay.includes('incident')
+  ) {
+    return 'tense'
+  }
+  if (status === 'reviewing') return 'tense'
+  if (status === 'meeting' || status === 'hiring') return 'curious'
+  if (['working', 'producing', 'scripting', 'editing'].includes(status)) return 'focused'
+  if (
+    hay.includes('complete') ||
+    hay.includes('delivered') ||
+    hay.includes('sponsored') ||
+    hay.includes('cleared') ||
+    hay.includes('shipped')
+  ) {
+    return input.jobsCompleted > 0 ? 'proud' : 'happy'
+  }
+  if (status === 'idle' && !input.currentOrderId) {
+    // Long-tenured idle bots look a touch tired; fresh ones stay calm.
+    return input.jobsCompleted >= 8 ? 'tired' : 'calm'
+  }
+  if (status === 'idle') return 'calm'
+  return 'focused'
+}
+
 function inferWorkVisual(input: {
   department: string
   role: string
@@ -597,6 +646,13 @@ export function getFloorSnapshot() {
       activity,
       productName: order?.productName,
     })
+    const mood = inferMood({
+      status: w.status,
+      activity,
+      lastAction: w.lastAction,
+      currentOrderId: w.currentOrderId,
+      jobsCompleted: w.jobsCompleted,
+    })
 
     return {
       ...w,
@@ -606,6 +662,7 @@ export function getFloorSnapshot() {
       y,
       facing,
       skinTone,
+      mood,
       moving,
       atWorkbench: seated && !meeting,
       needsWorkbench: wantsBench,
