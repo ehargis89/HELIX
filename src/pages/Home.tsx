@@ -27,7 +27,7 @@ export function Home() {
         <h1>HELIX</h1>
         <p className="lede">
           Flagship venture: <strong>@ssportsfreak18</strong> — Erik’s YouTube channel. Phase 1 is
-          subscriber growth; HELIX Growth + Media decide what to post.
+          subscriber growth; R&D researches demand, then Growth + Media decide what to post.
         </p>
         <div className="hero-actions">
           <Link className="btn btn-primary" to="/distribute">
