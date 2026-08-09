@@ -798,12 +798,31 @@ td {
   overflow: visible;
 }
 
+.flow-edge__track {
+  fill: none;
+  stroke: none;
+  pointer-events: none;
+}
+
 .flow-edge__line {
   stroke: color-mix(in srgb, var(--flow, #9ab) 45%, rgba(220, 230, 225, 0.25));
   stroke-width: 0.28;
   stroke-linecap: round;
   stroke-dasharray: 1.6 1.6;
   opacity: 0.28;
+}
+
+.flow-packet {
+  pointer-events: none;
+}
+
+.flow-packet--idle {
+  opacity: 0.35;
+}
+
+.flow-packet--active {
+  opacity: 1;
+  filter: drop-shadow(0 0 0.35px color-mix(in srgb, currentColor 80%, white));
 }
 
 .flow-edge--support .flow-edge__line {

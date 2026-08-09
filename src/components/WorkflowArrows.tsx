@@ -1,5 +1,7 @@
 import type { FloorFlow } from '../lib/api'
 
+type PacketKind = 'doc' | 'coin' | 'shield' | 'check' | 'box' | 'spark' | 'signal' | 'clip'
+
 /** Quadratic control point offset perpendicular to the chord. */
 function curvePath(x1: number, y1: number, x2: number, y2: number, bend = 0.18): string {
   const mx = (x1 + x2) / 2
@@ -22,6 +24,126 @@ function labelPoint(x1: number, y1: number, x2: number, y2: number, bend = 0.18)
     x: mx - (dy / len) * len * bend * 0.55,
     y: my + (dx / len) * len * bend * 0.55,
   }
+}
+
+function bendFor(flow: FloorFlow, index: number): number {
+  return flow.kind === 'support' ? 0.16 + (index % 3) * 0.02 : 0.1 + (index % 2) * 0.03
+}
+
+function packetKind(flow: FloorFlow): PacketKind {
+  const id = flow.id
+  if (id === 'cash' || id === 'fund' || id === 'win') return 'coin'
+  if (id === 'scrub' || id === 'kaizen' || id === 'legal-qa') return 'shield'
+  if (id === 'qa' || id === 'pm-gate' || id === 'clear') return 'check'
+  if (id === 'ship' || id === 'pack' || id === 'plan' || id === 'staff') return 'box'
+  if (id === 'creative' || id === 'demand' || id === 'portfolio' || id === 'research') return 'spark'
+  if (id === 'provision' || id === 'tooling' || id === 'playbook' || id === 'standard') return 'signal'
+  if (id === 'counsel' || id === 'intake') return 'clip'
+  return 'doc'
+}
+
+function PacketGlyph({ kind }: { kind: PacketKind }) {
+  switch (kind) {
+    case 'coin':
+      return (
+        <g>
+          <circle r="1.35" fill="currentColor" opacity="0.95" />
+          <text textAnchor="middle" dominantBaseline="central" fontSize="1.35" fill="#0a1014" fontWeight="700">
+            $
+          </text>
+        </g>
+      )
+    case 'shield':
+      return (
+        <g>
+          <path d="M0-1.5 L1.3-0.9 V0.3 C1.3 1.1 0.6 1.6 0 1.85 C-0.6 1.6 -1.3 1.1 -1.3 0.3 V-0.9 Z" fill="currentColor" />
+          <path d="M-0.45 0.05 L-0.1 0.4 L0.55-0.4" fill="none" stroke="#0a1014" strokeWidth="0.28" />
+        </g>
+      )
+    case 'check':
+      return (
+        <g>
+          <rect x="-1.3" y="-1.3" width="2.6" height="2.6" rx="0.45" fill="currentColor" />
+          <path d="M-0.7 0.05 L-0.2 0.55 L0.85-0.65" fill="none" stroke="#0a1014" strokeWidth="0.35" />
+        </g>
+      )
+    case 'box':
+      return (
+        <g>
+          <path d="M-1.4-0.2 L0-1.1 L1.4-0.2 L1.4 1 L0 1.85 L-1.4 1 Z" fill="currentColor" />
+          <path d="M-1.4-0.2 L0 0.65 L1.4-0.2 M0 0.65 V1.85" fill="none" stroke="#0a1014" strokeWidth="0.22" opacity="0.55" />
+        </g>
+      )
+    case 'spark':
+      return (
+        <g>
+          <circle r="1.35" fill="currentColor" />
+          <path d="M0-0.85 L0.25-0.15 L0.95 0 L0.25 0.15 L0 0.85 L-0.25 0.15 L-0.95 0 L-0.25-0.15 Z" fill="#0a1014" />
+        </g>
+      )
+    case 'signal':
+      return (
+        <g>
+          <circle r="1.35" fill="currentColor" />
+          <path
+            d="M-0.7 0.35 C-0.35-0.15 0.35-0.15 0.7 0.35 M-0.4 0.55 C-0.15 0.2 0.15 0.2 0.4 0.55"
+            fill="none"
+            stroke="#0a1014"
+            strokeWidth="0.28"
+          />
+          <circle cx="0" cy="0.75" r="0.18" fill="#0a1014" />
+        </g>
+      )
+    case 'clip':
+      return (
+        <g>
+          <rect x="-1.1" y="-1.4" width="2.2" height="2.8" rx="0.25" fill="currentColor" />
+          <path d="M-0.55-0.7 H0.55 M-0.55-0.15 H0.55 M-0.55 0.4 H0.25" stroke="#0a1014" strokeWidth="0.25" />
+        </g>
+      )
+    default:
+      return (
+        <g>
+          <rect x="-1.15" y="-1.4" width="2.3" height="2.8" rx="0.3" fill="currentColor" />
+          <path d="M-0.55-0.55 H0.55 M-0.55 0 H0.55 M-0.55 0.55 H0.25" stroke="#0a1014" strokeWidth="0.25" />
+        </g>
+      )
+  }
+}
+
+function FlowPacket({
+  pathId,
+  kind,
+  color,
+  active,
+  delaySec,
+  durationSec,
+}: {
+  pathId: string
+  kind: PacketKind
+  color: string
+  active: boolean
+  delaySec: number
+  durationSec: number
+}) {
+  return (
+    <g
+      className={`flow-packet ${active ? 'flow-packet--active' : 'flow-packet--idle'}`}
+      style={{ color, ['--packet-delay' as string]: `${delaySec}s` }}
+    >
+      <g>
+        <PacketGlyph kind={kind} />
+        <animateMotion
+          dur={`${durationSec}s`}
+          begin={`${delaySec}s`}
+          repeatCount="indefinite"
+          rotate="auto"
+        >
+          <mpath href={`#${pathId}`} />
+        </animateMotion>
+      </g>
+    </g>
+  )
 }
 
 export function WorkflowArrows({
@@ -54,14 +176,18 @@ export function WorkflowArrows({
           ))}
         </defs>
         {flows.map((f, i) => {
-          const bend = f.kind === 'support' ? 0.22 + (i % 3) * 0.03 : 0.12 + (i % 2) * 0.04
+          const bend = bendFor(f, i)
           const d = curvePath(f.x1, f.y1, f.x2, f.y2, bend)
+          const pathId = `flow-path-${f.id}`
+          const kind = packetKind(f)
+          const dur = f.active ? (f.kind === 'main' ? 2.4 : 3.2) : 5.5
           return (
             <g
               key={f.id}
               className={`flow-edge flow-edge--${f.kind} ${f.active ? 'flow-edge--active' : ''}`}
               style={{ ['--flow' as string]: f.color }}
             >
+              <path id={pathId} className="flow-edge__track" d={d} fill="none" />
               <path className="flow-edge__glow" d={d} fill="none" />
               <path
                 className="flow-edge__line"
@@ -69,14 +195,32 @@ export function WorkflowArrows({
                 fill="none"
                 markerEnd={`url(#arrow-${f.id})`}
               />
+              <FlowPacket
+                pathId={pathId}
+                kind={kind}
+                color={f.active ? f.color : 'rgba(190,205,200,0.55)'}
+                active={f.active}
+                delaySec={(i % 5) * 0.35}
+                durationSec={dur}
+              />
+              {f.active ? (
+                <FlowPacket
+                  pathId={pathId}
+                  kind={kind}
+                  color={f.color}
+                  active
+                  delaySec={(i % 5) * 0.35 + dur / 2}
+                  durationSec={dur}
+                />
+              ) : null}
             </g>
           )
         })}
       </svg>
       {flows
         .filter((f) => f.active)
-        .map((f, i) => {
-          const bend = f.kind === 'support' ? 0.16 + (i % 3) * 0.02 : 0.08 + (i % 2) * 0.03
+        .map((f) => {
+          const bend = bendFor(f, flows.findIndex((x) => x.id === f.id))
           const mid = labelPoint(f.x1, f.y1, f.x2, f.y2, bend)
           return (
             <span
