@@ -26,9 +26,9 @@ export function Home() {
         <p className="eyebrow">HELIX · Stakeholder Erik</p>
         <h1>HELIX</h1>
         <p className="lede">
-          Flagship venture: <strong>Autonomy Desk</strong> — faceless content syndicated to every
-          platform that pays (YouTube, TikTok, Reels, Shorts, X, Spotlight, LinkedIn, newsletter).
-          Bots cut native kits; you own the upside.
+          Flagship venture: <strong>@ssportsfreak18</strong> — Erik’s YouTube channel, with faceless
+          sports kits syndicated to every platform that pays (YouTube, TikTok, Reels, Shorts, X,
+          Spotlight, LinkedIn, newsletter). Bots cut native kits; you own the upside.
         </p>
         <div className="hero-actions">
           <Link className="btn btn-primary" to="/distribute">
@@ -70,7 +70,7 @@ export function Home() {
       <section id="products" className="products">
         <header className="section-head">
           <h2>Content products (cash now)</h2>
-          <p>Sell these while the channel compounds. The YT kit is what clients buy; Autonomy Desk is what we run.</p>
+          <p>Sell these while the channel compounds. The YT kit is what clients buy; @ssportsfreak18 is what we run.</p>
         </header>
         <div className="product-grid content-grid">
           {products.map((p) => (

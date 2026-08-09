@@ -48,7 +48,7 @@ export function marketingCloseout(
 
   let next = markdown
   if (!markdown.includes('## Marketing launch kit')) {
-    next += `\n\n---\n\n## Marketing launch kit (Vera Cole)\n- Hook: Ship ${productName} as a “done-for-you this week” offer, not a vague content favor.\n- CTA variants: (1) Book the next sprint (2) Upgrade to the production line (3) Pair with Autonomy Desk distribution.\n- Channel note: Lead with the outcome screenshot / outline proof before the price.\n`
+    next += `\n\n---\n\n## Marketing launch kit (Vera Cole)\n- Hook: Ship ${productName} as a “done-for-you this week” offer, not a vague content favor.\n- CTA variants: (1) Book the next sprint (2) Upgrade to the production line (3) Pair with @ssportsfreak18 distribution.\n- Channel note: Lead with the outcome screenshot / outline proof before the price.\n`
   }
 
   appendLog(order, {

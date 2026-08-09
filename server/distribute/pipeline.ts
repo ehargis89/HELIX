@@ -107,7 +107,7 @@ export function queuePlatformPost(platformId: PlatformId, title?: string) {
   ).run(
     id,
     platformId,
-    title?.trim() || `${platform.name} operator clip — Autonomy Desk`,
+    title?.trim() || `${platform.name} operator clip — ssportsfreak18`,
     new Date().toISOString(),
   )
   addEvent('growth', 'Growth Lead', `Queued native post for ${platform.name}`, id)
@@ -119,7 +119,7 @@ async function generatePack(row: DistRow, sourcePack?: string | null): Promise<s
   const client = openaiClient()
 
   const system = `You are HELIX Distribution Desk. Create a native publish kit for ${platform.name}.
-Brand: Autonomy Desk (faceless). Stakeholder: Erik.
+Brand: ssportsfreak18 (@ssportsfreak18, sports). Stakeholder: Erik.
 Platform pay model: ${platform.paysHow}
 Format: ${platform.format}
 Faceless only — no on-camera host.
@@ -158,7 +158,7 @@ Write the native kit now.`
 }
 
 function fallbackPack(row: DistRow, platformName: string, paysHow: string, format: string) {
-  return `# ${platformName} — Autonomy Desk
+  return `# ${platformName} — ssportsfreak18
 
 **Title:** ${row.title}
 
@@ -349,7 +349,7 @@ export function getDistributeDashboard() {
     .all()
 
   return {
-    brand: 'Autonomy Desk',
+    brand: 'ssportsfreak18',
     stakeholder: 'Erik',
     posts,
     byPlatform,

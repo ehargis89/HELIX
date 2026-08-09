@@ -50,6 +50,8 @@ interface Dash {
     avatarStyle: string
     cadencePerWeek: number
     status: string
+    googleAccountEmail?: string
+    channelUrl?: string
   } | null
   metrics: {
     episodes: number
@@ -109,7 +111,7 @@ export function Youtube() {
   }
 
   if (!dash || !dash.channel) {
-    return <div className="page">Booting Autonomy Desk…</div>
+    return <div className="page">Booting @ssportsfreak18…</div>
   }
 
   const path = dash.millionPath
@@ -119,13 +121,24 @@ export function Youtube() {
     <div className="page yt-page">
       <header className="yt-hero">
         <div>
-          <p className="eyebrow">HELIX-owned faceless channel · Stakeholder Erik</p>
+          <p className="eyebrow">Erik’s YouTube channel · operated by HELIX</p>
           <h1>{ch.name}</h1>
           <p className="lede">
             {ch.handle} — {ch.niche}. Built as a revenue stack toward{' '}
             <strong>$1M+/year</strong>, not AdSense hope.
           </p>
           <p className="muted">{ch.positioning}</p>
+          {(ch.channelUrl || ch.googleAccountEmail) && (
+            <p className="muted">
+              {ch.channelUrl ? (
+                <a href={ch.channelUrl} target="_blank" rel="noreferrer">
+                  {ch.channelUrl.replace(/^https?:\/\//, '')}
+                </a>
+              ) : null}
+              {ch.channelUrl && ch.googleAccountEmail ? ' · ' : null}
+              {ch.googleAccountEmail ? <span>{ch.googleAccountEmail}</span> : null}
+            </p>
+          )}
         </div>
         <div className="yt-hero__actions">
           <Link className="btn" to="/distribute">
@@ -189,7 +202,7 @@ export function Youtube() {
           </span>
         </header>
         <p className="muted">
-          AdSense alone almost never hits $1M. Autonomy Desk is engineered as a stack: ads +
+          AdSense alone almost never hits $1M. @ssportsfreak18 is engineered as a stack: ads +
           affiliates + HELIX product CTA + sponsorships.
         </p>
         <div className="million-grid">

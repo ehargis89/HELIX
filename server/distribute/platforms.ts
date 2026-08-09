@@ -42,7 +42,7 @@ export const PAYING_PLATFORMS: PayingPlatform[] = [
   {
     id: 'youtube',
     name: 'YouTube Long-form',
-    handleSuggestion: '@AutonomyDesk',
+    handleSuggestion: '@ssportsfreak18',
     paysHow: 'AdSense + Super Thanks + members + affiliates + product CTAs',
     facelessFit: 'excellent',
     format: '8–12 min documentary VO + B-roll',
@@ -57,12 +57,12 @@ export const PAYING_PLATFORMS: PayingPlatform[] = [
       otherMonthlyCents: 150000,
       otherLabel: 'Sponsorships',
     },
-    notes: ['Already running as Autonomy Desk flagship.', 'Highest trust for $249 product CTA.'],
+    notes: ["Erik's live channel @ssportsfreak18 — HELIX flagship.", 'Sports stack + HELIX product CTAs.'],
   },
   {
     id: 'youtube_shorts',
     name: 'YouTube Shorts',
-    handleSuggestion: '@AutonomyDesk',
+    handleSuggestion: '@ssportsfreak18',
     paysHow: 'Shorts Fund / ads revenue sharing + funnel to long-form',
     facelessFit: 'excellent',
     format: '30–45s vertical cut-down with bold captions',
@@ -83,7 +83,7 @@ export const PAYING_PLATFORMS: PayingPlatform[] = [
   {
     id: 'tiktok',
     name: 'TikTok',
-    handleSuggestion: '@autonomydesk',
+    handleSuggestion: '@ssportsfreak18',
     paysHow: 'Creativity Program Rewards + TikTok Shop / affiliate + bio CTA',
     facelessFit: 'excellent',
     format: '20–35s faceless VO, pattern interrupts, caption-led',
@@ -104,7 +104,7 @@ export const PAYING_PLATFORMS: PayingPlatform[] = [
   {
     id: 'instagram_reels',
     name: 'Instagram Reels',
-    handleSuggestion: '@autonomydesk',
+    handleSuggestion: '@ssportsfreak18',
     paysHow: 'Reels bonuses (when offered) + subscriptions + gifts + bio/product funnel',
     facelessFit: 'excellent',
     format: '20–30s vertical, premium motion, clean captions',
@@ -125,7 +125,7 @@ export const PAYING_PLATFORMS: PayingPlatform[] = [
   {
     id: 'facebook_reels',
     name: 'Facebook Reels',
-    handleSuggestion: 'Autonomy Desk',
+    handleSuggestion: 'ssportsfreak18',
     paysHow: 'In-stream ads / Reels play bonuses (eligibility varies) + group funnel',
     facelessFit: 'excellent',
     format: 'Same vertical master as IG/TikTok, slightly clearer CTA',
@@ -146,7 +146,7 @@ export const PAYING_PLATFORMS: PayingPlatform[] = [
   {
     id: 'x',
     name: 'X (Twitter)',
-    handleSuggestion: '@AutonomyDesk',
+    handleSuggestion: '@ssportsfreak18',
     paysHow: 'Ads revenue sharing + paid subscriptions + affiliate links',
     facelessFit: 'good',
     format: 'Thread + short clip; punchy operator takes',
@@ -167,7 +167,7 @@ export const PAYING_PLATFORMS: PayingPlatform[] = [
   {
     id: 'snapchat_spotlight',
     name: 'Snapchat Spotlight',
-    handleSuggestion: 'AutonomyDesk',
+    handleSuggestion: 'ssportsfreak18',
     paysHow: 'Spotlight performance payouts',
     facelessFit: 'good',
     format: 'Fast vertical novelty + clear hook in 1s',
@@ -188,7 +188,7 @@ export const PAYING_PLATFORMS: PayingPlatform[] = [
   {
     id: 'linkedin',
     name: 'LinkedIn',
-    handleSuggestion: 'Autonomy Desk',
+    handleSuggestion: 'ssportsfreak18',
     paysHow: 'No big creator fund — pays via B2B leads & $249–$697 product sales',
     facelessFit: 'fair',
     format: 'Native text carousel / short clip + document post',
@@ -208,7 +208,7 @@ export const PAYING_PLATFORMS: PayingPlatform[] = [
   {
     id: 'newsletter',
     name: 'Newsletter (Beehiiv/Substack)',
-    handleSuggestion: 'Autonomy Desk Weekly',
+    handleSuggestion: 'ssportsfreak18 Weekly',
     paysHow: 'Paid subs + sponsorships + product CTA each issue',
     facelessFit: 'excellent',
     format: '800–1200 word issue + clip embed',
