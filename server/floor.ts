@@ -642,9 +642,7 @@ export function getFloorSnapshot() {
     }
 
     const order = w.currentOrderId ? orderMap.get(w.currentOrderId) : null
-    const skinTone = ['#e8c4a8', '#d4a574', '#c68642', '#8d5524', '#f1c27d', '#ffdbac'][
-      Math.floor(hashOffset(w.id, 19) * 6)
-    ]
+    const skinTone = '#ffdbac'
     const activity =
       w.status === 'idle' ? w.lastAction || w.focus : w.focus || w.lastAction || 'Working'
     const work = inferWorkVisual({
