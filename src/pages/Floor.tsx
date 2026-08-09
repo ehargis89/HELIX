@@ -80,7 +80,7 @@ export function Floor() {
           </p>
           <h1>HELIX Floor</h1>
           <p className="lede">
-            Work images sit in each department board. Arrows show the live fulfillment pipeline.
+            Each department box holds its people, benches, and work tile. Arrows show the pipeline.
           </p>
         </div>
         <div className="floor-top__actions">
@@ -154,56 +154,65 @@ export function Floor() {
         <div className="campus-wrap">
           <div className="campus" aria-label="Digital company campus">
             <div className="campus__grid" />
-            {snap.departments.map((d) => (
-              <div
-                key={d.id}
-                className={`campus-zone ${filterDept !== 'all' && filterDept !== d.id ? 'dim' : ''}`}
-                style={{
-                  left: `${d.x}%`,
-                  top: `${d.y}%`,
-                  width: `${d.w}%`,
-                  height: `${d.h}%`,
-                  ['--zone' as string]: d.color,
-                }}
-              >
-                <span>
-                  {d.name}
-                  {d.active > 0 ? ` · ${d.active} live` : ''}
-                </span>
-                <ZoneWorkBoard
-                  agents={snap.agents.filter((a) => a.department === d.id)}
-                  color={d.color}
-                  selectedId={selectedId}
-                  hidden={filterDept !== 'all' && filterDept !== d.id}
-                  onSelect={setSelectedId}
-                />
-              </div>
-            ))}
             <WorkflowArrows
               flows={snap.flows ?? []}
               dimmed={filterDept !== 'all'}
             />
-            {(snap.benches ?? []).map((bench) => (
-              <Workbench
-                key={bench.id}
-                x={bench.x}
-                y={bench.y}
-                color={bench.color}
-                style={(bench.style as BenchStyle) || 'desk'}
-                occupied={bench.occupied}
-                label={bench.label}
-                hidden={filterDept !== 'all' && bench.department !== filterDept}
-              />
-            ))}
-            {snap.agents.map((agent) => (
-              <PersonAgent
-                key={agent.id}
-                agent={agent}
-                selected={selectedId === agent.id}
-                hidden={filterDept !== 'all' && agent.department !== filterDept}
-                onSelect={setSelectedId}
-              />
-            ))}
+            {snap.departments.map((d) => {
+              const zoneAgents = snap.agents.filter((a) => a.department === d.id)
+              const zoneBenches = (snap.benches ?? []).filter((b) => b.department === d.id)
+              const dim = filterDept !== 'all' && filterDept !== d.id
+              return (
+                <div
+                  key={d.id}
+                  className={`campus-zone ${dim ? 'dim' : ''}`}
+                  style={{
+                    left: `${d.x}%`,
+                    top: `${d.y}%`,
+                    width: `${d.w}%`,
+                    height: `${d.h}%`,
+                    ['--zone' as string]: d.color,
+                  }}
+                >
+                  <div className="campus-zone__chrome">
+                    <span className="campus-zone__title">
+                      {d.name}
+                      {d.active > 0 ? ` · ${d.active}` : ''}
+                    </span>
+                    <ZoneWorkBoard
+                      agents={zoneAgents}
+                      color={d.color}
+                      selectedId={selectedId}
+                      hidden={dim}
+                      onSelect={setSelectedId}
+                    />
+                  </div>
+                  <div className="campus-zone__stage">
+                    {zoneBenches.map((bench) => (
+                      <Workbench
+                        key={bench.id}
+                        x={bench.x}
+                        y={bench.y}
+                        color={bench.color}
+                        style={(bench.style as BenchStyle) || 'desk'}
+                        occupied={bench.occupied}
+                        label={bench.label}
+                        hidden={dim}
+                      />
+                    ))}
+                    {zoneAgents.map((agent) => (
+                      <PersonAgent
+                        key={agent.id}
+                        agent={agent}
+                        selected={selectedId === agent.id}
+                        hidden={dim}
+                        onSelect={setSelectedId}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )
+            })}
           </div>
         </div>
 

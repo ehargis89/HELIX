@@ -654,7 +654,7 @@ td {
 }
 
 .campus-wrap {
-  min-height: 620px;
+  min-height: 720px;
   background: rgba(8, 14, 18, 0.72);
   border: 1px solid var(--line);
   overflow: hidden;
@@ -663,7 +663,7 @@ td {
 .campus {
   position: relative;
   width: 100%;
-  height: 620px;
+  height: 720px;
 }
 
 .campus__grid {
@@ -678,51 +678,68 @@ td {
 
 .campus-zone {
   position: absolute;
-  border: 1px dashed color-mix(in srgb, var(--zone) 55%, transparent);
-  background: color-mix(in srgb, var(--zone) 9%, transparent);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid color-mix(in srgb, var(--zone) 45%, transparent);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--zone) 14%, transparent), transparent 42%),
+    color-mix(in srgb, var(--zone) 7%, rgba(8, 14, 18, 0.55));
   transition: opacity 0.25s ease;
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
 .campus-zone.dim {
-  opacity: 0.22;
+  opacity: 0.18;
 }
 
-.campus-zone > span:first-child {
-  position: absolute;
-  top: 0.35rem;
-  left: 0.45rem;
-  font-size: 0.62rem;
-  letter-spacing: 0.08em;
+.campus-zone__chrome {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.25rem;
+  padding: 0.3rem 0.35rem 0.15rem;
+  min-height: 1.6rem;
+  z-index: 6;
+  flex-shrink: 0;
+}
+
+.campus-zone__title {
+  font-size: 0.58rem;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
   color: color-mix(in srgb, var(--zone) 85%, white);
-  z-index: 2;
+  line-height: 1.2;
+  max-width: 65%;
 }
 
-/* Per-zone work board — images live in the area, not over people */
+.campus-zone__stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Per-zone work board — one compact tile in the chrome row */
 .zone-board {
-  position: absolute;
-  right: 0.3rem;
-  bottom: 0.3rem;
-  left: 0.3rem;
   display: flex;
-  flex-wrap: wrap;
   justify-content: flex-end;
-  align-items: flex-end;
-  gap: 0.25rem;
+  gap: 0.2rem;
   z-index: 4;
   pointer-events: none;
+  flex-shrink: 0;
 }
 
 .zone-board__tile {
   appearance: none;
   border: 1px solid color-mix(in srgb, var(--wp, var(--zone)) 45%, transparent);
-  background: rgba(8, 14, 18, 0.88);
-  padding: 0.15rem;
-  width: 58px;
+  background: rgba(8, 14, 18, 0.92);
+  padding: 0.1rem;
+  width: 44px;
   cursor: pointer;
   pointer-events: auto;
   display: grid;
-  gap: 0.1rem;
+  gap: 0.05rem;
   transition:
     border-color 0.2s ease,
     transform 0.15s ease,
@@ -782,17 +799,17 @@ td {
 }
 
 .flow-edge__line {
-  stroke: color-mix(in srgb, var(--flow, #9ab) 55%, rgba(220, 230, 225, 0.35));
-  stroke-width: 0.45;
+  stroke: color-mix(in srgb, var(--flow, #9ab) 45%, rgba(220, 230, 225, 0.25));
+  stroke-width: 0.28;
   stroke-linecap: round;
-  stroke-dasharray: 1.8 1.4;
-  opacity: 0.45;
+  stroke-dasharray: 1.6 1.6;
+  opacity: 0.28;
 }
 
 .flow-edge--support .flow-edge__line {
-  stroke-width: 0.32;
-  stroke-dasharray: 0.9 1.5;
-  opacity: 0.28;
+  stroke-width: 0.2;
+  stroke-dasharray: 0.7 1.6;
+  opacity: 0.16;
 }
 
 .flow-edge__glow {
@@ -803,14 +820,14 @@ td {
 
 .flow-edge--active .flow-edge__line {
   stroke: var(--flow, #6dcaa8);
-  stroke-width: 0.55;
-  opacity: 0.95;
+  stroke-width: 0.42;
+  opacity: 0.9;
   animation: flow-dash 1.1s linear infinite;
 }
 
 .flow-edge--active.flow-edge--support .flow-edge__line {
-  stroke-width: 0.4;
-  opacity: 0.75;
+  stroke-width: 0.3;
+  opacity: 0.65;
   animation-duration: 1.5s;
 }
 
@@ -823,15 +840,16 @@ td {
 .flow-label {
   position: absolute;
   transform: translate(-50%, -50%);
-  padding: 0.12rem 0.35rem;
-  font-size: 0.52rem;
+  padding: 0.1rem 0.3rem;
+  font-size: 0.48rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: rgba(210, 220, 215, 0.55);
-  background: rgba(8, 14, 18, 0.78);
+  background: rgba(8, 14, 18, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.08);
   white-space: nowrap;
-  z-index: 2;
+  z-index: 7;
+  pointer-events: none;
 }
 
 .flow-label--support {
@@ -851,12 +869,12 @@ td {
   }
 }
 
-/* Workbenches — stations for desk roles */
+/* Workbenches — stations for desk roles (sized to fit zone stage) */
 .bench {
   position: absolute;
-  width: 72px;
-  height: 48px;
-  margin: -40px 0 0 -36px;
+  width: 42px;
+  height: 30px;
+  margin: -22px 0 0 -21px;
   z-index: 3;
   pointer-events: none;
   transition: opacity 0.25s ease;
@@ -867,11 +885,11 @@ td {
 }
 
 .bench__svg {
-  width: 72px;
-  height: 42px;
+  width: 42px;
+  height: 24px;
   display: block;
   overflow: visible;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
 }
 
 .bench__top {
@@ -912,15 +930,15 @@ td {
 .bench__label {
   display: block;
   text-align: center;
-  font-size: 0.48rem;
-  letter-spacing: 0.03em;
+  font-size: 0.42rem;
+  letter-spacing: 0.02em;
   color: color-mix(in srgb, var(--bench) 75%, #c8d4ce);
   text-shadow: 0 1px 2px #000;
-  margin-top: -2px;
+  margin-top: -1px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 72px;
+  max-width: 42px;
 }
 
 .bench--production .bench__tool {
@@ -936,12 +954,12 @@ td {
   stroke: #6dcaa8;
 }
 
-/* People on the campus */
+/* People — smaller sprites so they stay inside zone stages */
 .person {
   position: absolute;
-  width: 44px;
-  height: 72px;
-  margin: -64px 0 0 -22px;
+  width: 28px;
+  height: 46px;
+  margin: -40px 0 0 -14px;
   border: none;
   background: transparent;
   padding: 0;
@@ -967,8 +985,8 @@ td {
 }
 
 .person__svg {
-  width: 44px;
-  height: 70px;
+  width: 28px;
+  height: 44px;
   display: block;
   overflow: visible;
 }
@@ -1069,23 +1087,23 @@ td {
   top: 100%;
   transform: translateX(-50%);
   width: max-content;
-  max-width: 96px;
+  max-width: 56px;
   text-align: center;
   pointer-events: none;
-  margin-top: 1px;
+  margin-top: 0;
 }
 
 .person__label strong {
   display: block;
-  font-size: 0.62rem;
+  font-size: 0.5rem;
   line-height: 1.1;
   text-shadow: 0 1px 2px #000;
 }
 
 .person__label small {
   display: block;
-  font-size: 0.52rem;
-  letter-spacing: 0.04em;
+  font-size: 0.42rem;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
   color: var(--amber);
 }
@@ -1524,7 +1542,22 @@ td {
 
   .campus,
   .campus-wrap {
-    min-height: 480px;
-    height: 480px;
+    min-height: 560px;
+    height: 560px;
+  }
+
+  .zone-board__tile {
+    width: 38px;
+  }
+
+  .person {
+    width: 24px;
+    height: 40px;
+    margin: -34px 0 0 -12px;
+  }
+
+  .person__svg {
+    width: 24px;
+    height: 38px;
   }
 }

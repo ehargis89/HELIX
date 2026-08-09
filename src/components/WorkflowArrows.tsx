@@ -73,23 +73,25 @@ export function WorkflowArrows({
           )
         })}
       </svg>
-      {flows.map((f, i) => {
-        const bend = f.kind === 'support' ? 0.22 + (i % 3) * 0.03 : 0.12 + (i % 2) * 0.04
-        const mid = labelPoint(f.x1, f.y1, f.x2, f.y2, bend)
-        return (
-          <span
-            key={`lbl-${f.id}`}
-            className={`flow-label flow-label--${f.kind} ${f.active ? 'flow-label--active' : ''}`}
-            style={{
-              left: `${mid.x}%`,
-              top: `${mid.y}%`,
-              ['--flow' as string]: f.color,
-            }}
-          >
-            {f.label}
-          </span>
-        )
-      })}
+      {flows
+        .filter((f) => f.active)
+        .map((f, i) => {
+          const bend = f.kind === 'support' ? 0.16 + (i % 3) * 0.02 : 0.08 + (i % 2) * 0.03
+          const mid = labelPoint(f.x1, f.y1, f.x2, f.y2, bend)
+          return (
+            <span
+              key={`lbl-${f.id}`}
+              className={`flow-label flow-label--${f.kind} flow-label--active`}
+              style={{
+                left: `${mid.x}%`,
+                top: `${mid.y}%`,
+                ['--flow' as string]: f.color,
+              }}
+            >
+              {f.label}
+            </span>
+          )
+        })}
     </div>
   )
 }

@@ -2,21 +2,22 @@ import { db, parseJson } from './db.js'
 import { formatUsd, getProduct } from './products.js'
 import { listWorkers } from './workers/roster.js'
 
+/** Non-overlapping campus grid — every dept is a readable box with a gap. */
 export const DEPARTMENT_META: Record<
   string,
   { name: string; color: string; x: number; y: number; w: number; h: number }
 > = {
-  executive: { name: 'Executive Bridge', color: '#c8a45a', x: 2, y: 3, w: 28, h: 26 },
-  finance: { name: 'Finance Cell', color: '#4a8f6a', x: 2, y: 32, w: 16, h: 18 },
-  legal: { name: 'Legal Chamber', color: '#b08d57', x: 20, y: 32, w: 18, h: 18 },
-  people: { name: 'People Ops', color: '#b8734a', x: 2, y: 54, w: 18, h: 18 },
-  production: { name: 'Production Floor', color: '#3d8b7a', x: 2, y: 75, w: 32, h: 22 },
-  growth: { name: 'Growth Desk', color: '#c4783a', x: 32, y: 3, w: 20, h: 26 },
-  rnd: { name: 'R&D Lab', color: '#5b7fd6', x: 40, y: 32, w: 22, h: 28 },
-  quality: { name: 'Quality Gate', color: '#8a6bb5', x: 54, y: 3, w: 18, h: 26 },
-  engineering: { name: 'Engineering Bay', color: '#2f6f8f', x: 64, y: 32, w: 20, h: 30 },
-  security: { name: 'Security Wing', color: '#d45d4c', x: 74, y: 3, w: 24, h: 26 },
-  it: { name: 'IT Ops', color: '#6a7a4e', x: 86, y: 32, w: 12, h: 30 },
+  executive: { name: 'Executive Bridge', color: '#c8a45a', x: 1, y: 2, w: 24, h: 28 },
+  growth: { name: 'Growth Desk', color: '#c4783a', x: 26, y: 2, w: 18, h: 28 },
+  quality: { name: 'Quality Gate', color: '#8a6bb5', x: 45, y: 2, w: 17, h: 28 },
+  security: { name: 'Security Wing', color: '#d45d4c', x: 63, y: 2, w: 36, h: 28 },
+  finance: { name: 'Finance Cell', color: '#4a8f6a', x: 1, y: 32, w: 15, h: 28 },
+  legal: { name: 'Legal Chamber', color: '#b08d57', x: 17, y: 32, w: 15, h: 28 },
+  people: { name: 'People Ops', color: '#b8734a', x: 33, y: 32, w: 15, h: 28 },
+  rnd: { name: 'R&D Lab', color: '#5b7fd6', x: 49, y: 32, w: 16, h: 28 },
+  engineering: { name: 'Engineering Bay', color: '#2f6f8f', x: 66, y: 32, w: 17, h: 28 },
+  it: { name: 'IT Ops', color: '#6a7a4e', x: 84, y: 32, w: 15, h: 28 },
+  production: { name: 'Production Floor', color: '#3d8b7a', x: 1, y: 62, w: 98, h: 36 },
 }
 
 /** Fulfillment pipeline edges drawn on the campus (percent coords via zone centers). */
@@ -344,17 +345,29 @@ export function getFloorSnapshot() {
     const meeting = w.status === 'meeting'
     const idleNoWork = w.status === 'idle' && !w.currentOrderId
 
-    let benchX = 0
-    let benchY = 0
+    // Zone-stage layout (% inside the stage under the title chrome).
+    const padL = 14
+    const padR = 14
+    const padT = 16
+    const padB = 16
+    const innerW = 100 - padL - padR
+    const innerH = 100 - padT - padB
+
+    const benchPeers = peers.filter((p) => needsWorkbench(p.role, p.department))
+    const slotCount = Math.max(benchPeers.length || peers.length, 1)
+    const cols = Math.min(slotCount, slotCount <= 2 ? slotCount : slotCount <= 4 ? 2 : 3)
+    const rows = Math.max(1, Math.ceil(slotCount / cols))
+
+    let benchX = 50
+    let benchY = 58
     let benchStyle = 'desk'
     if (wantsBench) {
       const slot = benchIndexByDept[w.department] ?? 0
       benchIndexByDept[w.department] = slot + 1
-      const cols = Math.max(2, Math.min(3, Math.ceil(Math.sqrt(peers.filter((p) => needsWorkbench(p.role, p.department)).length || 1))))
       const row = Math.floor(slot / cols)
       const col = slot % cols
-      benchX = zone.x + 6 + (col / Math.max(cols - 1, 1)) * (zone.w - 12)
-      benchY = zone.y + 10 + (row / Math.max(2, 1)) * Math.min(zone.h - 14, 12)
+      benchX = padL + (cols === 1 ? innerW / 2 : (col / Math.max(cols - 1, 1)) * innerW)
+      benchY = padT + (rows === 1 ? innerH * 0.45 : (row / Math.max(rows - 1, 1)) * innerH * 0.7)
       benchStyle = benchStyleFor(w.department, w.role)
       benches.push({
         id: `bench-${w.id}`,
@@ -362,18 +375,22 @@ export function getFloorSnapshot() {
         department: w.department,
         style: benchStyle,
         color: zone.color,
-        label: `${w.name.split(/[,\s]/)[0]}'s bench`,
+        label: w.name.split(/[,\s]/)[0] ?? 'Bench',
         x: benchX,
         y: benchY,
         occupied: seated && !meeting,
       })
     }
 
-    const cols = Math.max(2, Math.ceil(Math.sqrt(peers.length)))
-    const row = Math.floor(peerIndex / cols)
-    const col = peerIndex % cols
-    const homeX = zone.x + 8 + (col / Math.max(cols - 1, 1)) * (zone.w - 16)
-    const homeY = zone.y + 12 + (row / Math.max(Math.ceil(peers.length / cols) - 1, 1)) * (zone.h - 18)
+    const homeCols = Math.min(peers.length, peers.length <= 2 ? peers.length : 2)
+    const homeRows = Math.max(1, Math.ceil(peers.length / homeCols))
+    const homeRow = Math.floor(peerIndex / homeCols)
+    const homeCol = peerIndex % homeCols
+    const homeX =
+      padL + (homeCols === 1 ? innerW / 2 : (homeCol / Math.max(homeCols - 1, 1)) * innerW)
+    const homeY =
+      padT +
+      (homeRows === 1 ? innerH * 0.55 : (homeRow / Math.max(homeRows - 1, 1)) * innerH * 0.75)
 
     const active = ['working', 'reviewing', 'hiring', 'meeting', 'producing', 'scripting'].includes(
       w.status,
@@ -384,27 +401,33 @@ export function getFloorSnapshot() {
     let facing: 'left' | 'right'
     let moving: boolean
 
+    const clampLocal = (lx: number, ly: number) => ({
+      x: Math.min(100 - padR, Math.max(padL, lx)),
+      y: Math.min(100 - padB, Math.max(padT, ly)),
+    })
+
     if (idleNoWork) {
-      // No assignment — park standing still (beside their bench if they have one)
-      x = Math.min(96, Math.max(3, wantsBench ? benchX - 1.2 : homeX))
-      y = Math.min(94, Math.max(5, wantsBench ? benchY + 4.2 : homeY))
+      const parked = clampLocal(wantsBench ? benchX - 8 : homeX, wantsBench ? benchY + 10 : homeY)
+      x = parked.x
+      y = parked.y
       facing = 'right'
       moving = false
     } else if (seated && !meeting) {
-      // Dock in front of their workbench — light lean/sway only
-      const sway = Math.sin(now * 0.9 + phase) * 0.35
-      x = Math.min(96, Math.max(3, benchX + sway))
-      y = Math.min(94, Math.max(5, benchY + 4.2))
+      const sway = Math.sin(now * 0.9 + phase) * 1.2
+      const docked = clampLocal(benchX + sway, benchY + 10)
+      x = docked.x
+      y = docked.y
       facing = 'right'
       moving = false
     } else {
       const speed = 0.55 + hashOffset(w.id, 13) * 0.45
-      const ampX = Math.min(zone.w * 0.28, 7)
-      const ampY = Math.min(zone.h * 0.28, 5.5)
+      const ampX = Math.min(innerW * 0.12, 6)
+      const ampY = Math.min(innerH * 0.1, 4)
       const wanderX = Math.sin(now * speed + phase) * ampX
       const wanderY = Math.cos(now * speed * 0.85 + phase * 1.3) * ampY
-      x = Math.min(zone.x + zone.w - 3, Math.max(zone.x + 3, homeX + wanderX))
-      y = Math.min(zone.y + zone.h - 3, Math.max(zone.y + 6, homeY + wanderY))
+      const walked = clampLocal(homeX + wanderX, homeY + wanderY)
+      x = walked.x
+      y = walked.y
       facing = Math.cos(now * speed + phase) >= 0 ? 'right' : 'left'
       moving = true
     }

@@ -18,7 +18,7 @@ function resolveWork(agent: FloorAgent): { kind: WorkKind; title: string } {
   return { kind, title }
 }
 
-/** Pick up to 2 notable work items for a department zone board. */
+/** One work tile per zone — keeps each box readable. */
 export function pickZoneWork(
   agents: FloorAgent[],
   selectedId: string | null,
@@ -36,8 +36,7 @@ export function pickZoneWork(
     return score(b) - score(a)
   })
   const withWork = ranked.filter((a) => a.status !== 'idle' || a.pulse || a.currentOrder)
-  const picks = (withWork.length ? withWork : ranked.slice(0, 1)).slice(0, 2)
-  return picks
+  return (withWork.length ? withWork : []).slice(0, 1)
 }
 
 export function ZoneWorkBoard({
