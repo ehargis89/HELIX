@@ -212,8 +212,9 @@ commerceRouter.post('/ops/seed-demo-order', async (req, res) => {
   })
 
   addEvent('decision', 'Erik', `Seeded paid demo order for ${product.name}`, orderId)
-  await fulfillOrder(orderId)
-  res.json({ orderId, status: 'processing_or_delivered' })
+  // Return immediately so the floor UI can watch staged fulfillment in realtime
+  void fulfillOrder(orderId)
+  res.json({ orderId, status: 'in_progress' })
 })
 
 commerceRouter.post('/ops/retry/:orderId', async (req, res) => {

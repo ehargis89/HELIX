@@ -23,6 +23,9 @@ export function Home() {
           <a className="btn btn-primary" href="#products">
             Buy a product
           </a>
+          <Link className="btn" to="/floor">
+            Live floor
+          </Link>
           <Link className="btn" to="/ops">
             Stakeholder ops
           </Link>

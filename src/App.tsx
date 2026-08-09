@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
+import { Floor } from './pages/Floor'
 import { Home } from './pages/Home'
 import { Ops } from './pages/Ops'
 import { Order } from './pages/Order'
@@ -14,6 +15,7 @@ export default function App() {
         <Route path="/shop/:productId" element={<Shop />} />
         <Route path="/order/:orderId" element={<Order />} />
         <Route path="/ops" element={<Ops />} />
+        <Route path="/floor" element={<Floor />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </div>

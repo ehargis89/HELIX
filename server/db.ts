@@ -55,9 +55,21 @@ db.exec(`
     current_order_id TEXT,
     focus TEXT NOT NULL,
     jobs_completed INTEGER NOT NULL DEFAULT 0,
-    revenue_attributed_cents INTEGER NOT NULL DEFAULT 0
+    revenue_attributed_cents INTEGER NOT NULL DEFAULT 0,
+    last_action TEXT,
+    updated_at TEXT
   );
 `)
+
+// Migrations for existing DBs
+const workerCols = db.prepare(`PRAGMA table_info(workers)`).all() as { name: string }[]
+const colNames = new Set(workerCols.map((c) => c.name))
+if (!colNames.has('last_action')) {
+  db.exec(`ALTER TABLE workers ADD COLUMN last_action TEXT`)
+}
+if (!colNames.has('updated_at')) {
+  db.exec(`ALTER TABLE workers ADD COLUMN updated_at TEXT`)
+}
 
 export type OrderStatus =
   | 'awaiting_payment'

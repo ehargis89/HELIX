@@ -491,16 +491,339 @@ td {
   }
 }
 
+/* —— Live digital floor —— */
+.floor-page {
+  position: relative;
+  z-index: 1;
+  width: min(1440px, 100%);
+  margin: 0 auto;
+  padding: 1.25rem 1.1rem 3rem;
+}
+
+.floor-top {
+  display: grid;
+  grid-template-columns: 1.4fr auto;
+  gap: 1rem;
+  align-items: end;
+  margin-bottom: 1rem;
+}
+
+.floor-top h1 {
+  font-size: clamp(2.4rem, 6vw, 4rem);
+}
+
+.floor-top__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  justify-content: flex-end;
+}
+
+.live-dot {
+  margin-left: 0.75rem;
+  letter-spacing: 0.08em;
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+.live-dot.on {
+  color: #6dcaa8;
+}
+
+.live-dot.on::before {
+  content: '';
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-right: 0.35rem;
+  border-radius: 50%;
+  background: #6dcaa8;
+  box-shadow: 0 0 0 0 rgba(109, 202, 168, 0.7);
+  animation: live-pulse 1.4s ease-out infinite;
+}
+
+.floor-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin-bottom: 0.85rem;
+}
+
+.dept-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.85rem;
+}
+
+.chip {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--muted);
+  padding: 0.4rem 0.6rem;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.chip em {
+  font-style: normal;
+  margin-left: 0.3rem;
+  color: var(--ink);
+}
+
+.chip-on {
+  border-color: var(--zone, var(--teal));
+  color: var(--ink);
+  background: color-mix(in srgb, var(--zone, var(--teal)) 18%, transparent);
+  box-shadow: inset 0 -2px 0 var(--zone, var(--teal));
+}
+
+.floor-layout {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.campus-wrap {
+  min-height: 620px;
+  background: rgba(8, 14, 18, 0.72);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.campus {
+  position: relative;
+  width: 100%;
+  height: 620px;
+}
+
+.campus__grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse at center, black 35%, transparent 88%);
+}
+
+.campus-zone {
+  position: absolute;
+  border: 1px dashed color-mix(in srgb, var(--zone) 55%, transparent);
+  background: color-mix(in srgb, var(--zone) 9%, transparent);
+  transition: opacity 0.25s ease;
+}
+
+.campus-zone.dim {
+  opacity: 0.22;
+}
+
+.campus-zone span {
+  position: absolute;
+  top: 0.35rem;
+  left: 0.45rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--zone) 85%, white);
+}
+
+.agent-node {
+  position: absolute;
+  width: 2.35rem;
+  height: 2.35rem;
+  margin: -1.15rem 0 0 -1.15rem;
+  border: none;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--bot) 72%, #0a1014);
+  color: #f5f7f6;
+  cursor: pointer;
+  z-index: 4;
+  transition: transform 0.35s ease, box-shadow 0.2s, opacity 0.25s;
+}
+
+.agent-node__initial {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.agent-node__ring {
+  position: absolute;
+  inset: -4px;
+  border: 1px solid var(--bot);
+  opacity: 0;
+}
+
+.agent-node.pulse .agent-node__ring {
+  animation: pulse-ring 1.5s ease-out infinite;
+  opacity: 0.85;
+}
+
+.agent-node__label {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 4px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 110px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.agent-node__label strong {
+  display: block;
+  font-size: 0.62rem;
+  line-height: 1.1;
+}
+
+.agent-node__label small {
+  display: block;
+  font-size: 0.55rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+
+.agent-node.selected {
+  transform: scale(1.18);
+  z-index: 8;
+  box-shadow: 0 0 0 2px #f4f7f6, 0 0 18px color-mix(in srgb, var(--bot) 55%, transparent);
+}
+
+.agent-node.hidden {
+  opacity: 0.08;
+  pointer-events: none;
+}
+
+.agent-node--blocked,
+.agent-node--failed {
+  outline: 2px solid #e07a6a;
+}
+
+.agent-node--reviewing {
+  outline: 1px solid #9eb6e0;
+}
+
+.agent-node--hiring,
+.agent-node--meeting {
+  outline: 1px solid var(--amber);
+}
+
+.floor-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-height: 0;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+  margin: 0;
+}
+
+.detail-grid dt {
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.detail-grid dd {
+  margin: 0.15rem 0 0;
+  font-size: 0.86rem;
+  line-height: 1.35;
+}
+
+.inflight-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.inflight-list li {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.55rem 0.6rem;
+  background: rgba(255, 255, 255, 0.02);
+  border-left: 2px solid var(--amber);
+}
+
+.inflight-list em {
+  font-style: normal;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.inflight-list a {
+  font-size: 0.78rem;
+  color: #7eb0d0;
+}
+
+.feed-panel .feed {
+  max-height: 220px;
+  overflow: auto;
+}
+
+.agent-roster-panel {
+  margin-top: 0.25rem;
+}
+
+.agent-roster-panel tbody tr {
+  cursor: pointer;
+}
+
+.agent-roster-panel tbody tr.is-selected {
+  background: rgba(61, 139, 122, 0.12);
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+@keyframes live-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(109, 202, 168, 0.7);
+  }
+  100% {
+    box-shadow: 0 0 0 8px rgba(109, 202, 168, 0);
+  }
+}
+
 @media (max-width: 900px) {
   .shop-grid,
   .order-grid,
   .ops-split,
   .ops-hero,
-  .steps {
+  .steps,
+  .floor-top,
+  .floor-layout {
     grid-template-columns: 1fr;
   }
 
-  .metrics {
+  .metrics,
+  .floor-metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .campus,
+  .campus-wrap {
+    min-height: 480px;
+    height: 480px;
   }
 }

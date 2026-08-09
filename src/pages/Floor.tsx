@@ -1,0 +1,360 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { api, type FloorAgent, type FloorSnapshot } from '../lib/api'
+
+export function Floor() {
+  const [snap, setSnap] = useState<FloorSnapshot | null>(null)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [filterDept, setFilterDept] = useState<string | 'all'>('all')
+  const [live, setLive] = useState(false)
+
+  useEffect(() => {
+    let es: EventSource | null = null
+    let poll: number | undefined
+
+    const apply = (data: FloorSnapshot) => {
+      setSnap(data)
+      setSelectedId((prev) => prev ?? data.agents.find((a) => a.pulse)?.id ?? data.agents[0]?.id ?? null)
+    }
+
+    void api<FloorSnapshot>('/api/ops/floor').then(apply).catch(() => undefined)
+
+    try {
+      es = new EventSource('/api/ops/floor/stream')
+      es.onopen = () => setLive(true)
+      es.onmessage = (ev) => {
+        try {
+          apply(JSON.parse(ev.data) as FloorSnapshot)
+          setLive(true)
+        } catch {
+          /* ignore malformed frames */
+        }
+      }
+      es.onerror = () => {
+        setLive(false)
+        es?.close()
+        es = null
+        poll = window.setInterval(() => {
+          void api<FloorSnapshot>('/api/ops/floor').then(apply)
+        }, 1000)
+      }
+    } catch {
+      poll = window.setInterval(() => {
+        void api<FloorSnapshot>('/api/ops/floor').then(apply)
+      }, 1000)
+    }
+
+    return () => {
+      es?.close()
+      if (poll) window.clearInterval(poll)
+    }
+  }, [])
+
+  const selected = useMemo(
+    () => snap?.agents.find((a) => a.id === selectedId) ?? null,
+    [snap, selectedId],
+  )
+
+  async function runJob(productId: string) {
+    await api('/api/ops/seed-demo-order', {
+      method: 'POST',
+      body: JSON.stringify({ productId }),
+    })
+  }
+
+  if (!snap) {
+    return <div className="page">Connecting to live floor…</div>
+  }
+
+  return (
+    <div className="floor-page">
+      <header className="floor-top">
+        <div>
+          <p className="eyebrow">
+            Live campus · {snap.stakeholder}
+            <span className={`live-dot ${live ? 'on' : ''}`}>{live ? 'SSE live' : 'Polling'}</span>
+          </p>
+          <h1>HELIX Floor</h1>
+          <p className="lede">
+            Every agent, every department — what they are doing right now on paid work.
+          </p>
+        </div>
+        <div className="floor-top__actions">
+          <Link className="btn" to="/ops">
+            Ops
+          </Link>
+          <Link className="btn" to="/">
+            Storefront
+          </Link>
+          <button type="button" className="btn btn-primary" onClick={() => void runJob('research-radar')}>
+            Run live job
+          </button>
+        </div>
+      </header>
+
+      <section className="floor-metrics">
+        <div className="metric">
+          <span>Headcount</span>
+          <strong>{snap.metrics.headcount}</strong>
+        </div>
+        <div className="metric">
+          <span>Active now</span>
+          <strong>{snap.metrics.activeAgents}</strong>
+        </div>
+        <div className="metric">
+          <span>Jobs in flight</span>
+          <strong>{snap.metrics.inFlightOrders}</strong>
+        </div>
+        <div className="metric">
+          <span>Updated</span>
+          <strong>{new Date(snap.ts).toLocaleTimeString()}</strong>
+        </div>
+      </section>
+
+      <section className="dept-chips">
+        <button
+          type="button"
+          className={`chip ${filterDept === 'all' ? 'chip-on' : ''}`}
+          onClick={() => setFilterDept('all')}
+        >
+          All <em>{snap.agents.length}</em>
+        </button>
+        {snap.departments.map((d) => (
+          <button
+            key={d.id}
+            type="button"
+            className={`chip ${filterDept === d.id ? 'chip-on' : ''}`}
+            style={{ ['--zone' as string]: d.color }}
+            onClick={() => setFilterDept(d.id)}
+          >
+            {d.name} <em>{d.active}/{d.headcount}</em>
+          </button>
+        ))}
+      </section>
+
+      <div className="floor-layout">
+        <div className="campus-wrap">
+          <div className="campus" aria-label="Digital company campus">
+            <div className="campus__grid" />
+            {snap.departments.map((d) => (
+              <div
+                key={d.id}
+                className={`campus-zone ${filterDept !== 'all' && filterDept !== d.id ? 'dim' : ''}`}
+                style={{
+                  left: `${d.x}%`,
+                  top: `${d.y}%`,
+                  width: `${d.w}%`,
+                  height: `${d.h}%`,
+                  ['--zone' as string]: d.color,
+                }}
+              >
+                <span>
+                  {d.name}
+                  {d.active > 0 ? ` · ${d.active} live` : ''}
+                </span>
+              </div>
+            ))}
+            {snap.agents.map((agent) => {
+              const hidden = filterDept !== 'all' && agent.department !== filterDept
+              return (
+                <button
+                  key={agent.id}
+                  type="button"
+                  className={[
+                    'agent-node',
+                    `agent-node--${agent.status}`,
+                    selectedId === agent.id ? 'selected' : '',
+                    agent.pulse ? 'pulse' : '',
+                    hidden ? 'hidden' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                  style={{
+                    left: `${agent.x}%`,
+                    top: `${agent.y}%`,
+                    ['--bot' as string]: agent.color,
+                  }}
+                  onClick={() => setSelectedId(agent.id)}
+                  title={`${agent.name}: ${agent.activity}`}
+                >
+                  <span className="agent-node__ring" />
+                  <span className="agent-node__initial">{agent.name.slice(0, 1)}</span>
+                  <span className="agent-node__label">
+                    <strong>{agent.name.split(' ')[0]}</strong>
+                    <small>{agent.status}</small>
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        <aside className="floor-side">
+          <AgentPanel agent={selected} />
+
+          <section className="panel">
+            <header className="panel-head">
+              <h2>In-flight work</h2>
+              <span>{snap.inFlight.length} orders</span>
+            </header>
+            {snap.inFlight.length === 0 ? (
+              <p className="muted">No paid jobs running. Click “Run live job” to watch the floor move.</p>
+            ) : (
+              <ul className="inflight-list">
+                {snap.inFlight.map((job) => (
+                  <li key={job.id}>
+                    <strong>
+                      {job.productName} · {job.amountDisplay}
+                    </strong>
+                    <span>
+                      {job.customerName} · {job.status.replaceAll('_', ' ')}
+                    </span>
+                    {job.recentActions.map((a, i) => (
+                      <em key={`${a.ts}-${i}`}>
+                        {a.workerName}: {a.action}
+                      </em>
+                    ))}
+                    <Link to={`/order/${job.id}`}>Open order</Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section className="panel feed-panel">
+            <header className="panel-head">
+              <h2>Live feed</h2>
+            </header>
+            <ul className="feed">
+              {snap.events.slice(0, 24).map((e) => (
+                <li key={e.id}>
+                  <strong>{e.actor}</strong>
+                  <span>{e.message}</span>
+                  <time>{new Date(e.ts).toLocaleTimeString()}</time>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </aside>
+      </div>
+
+      <section className="panel agent-roster-panel">
+        <header className="panel-head">
+          <h2>All agents</h2>
+          <span>Click any row to focus on the campus</span>
+        </header>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Agent</th>
+                <th>Role</th>
+                <th>Dept</th>
+                <th>Status</th>
+                <th>Doing now</th>
+                <th>Order</th>
+                <th>Jobs</th>
+              </tr>
+            </thead>
+            <tbody>
+              {snap.agents
+                .filter((a) => filterDept === 'all' || a.department === filterDept)
+                .map((a) => (
+                  <tr
+                    key={a.id}
+                    className={selectedId === a.id ? 'is-selected' : ''}
+                    onClick={() => setSelectedId(a.id)}
+                  >
+                    <td>{a.name}</td>
+                    <td>{a.role}</td>
+                    <td style={{ color: a.color }}>{a.departmentName}</td>
+                    <td>
+                      <span className={`status status-${a.status}`}>{a.status}</span>
+                    </td>
+                    <td>{a.activity}</td>
+                    <td>
+                      {a.currentOrder ? (
+                        <Link to={`/order/${a.currentOrder.id}`} onClick={(e) => e.stopPropagation()}>
+                          {a.currentOrder.productName}
+                        </Link>
+                      ) : (
+                        '—'
+                      )}
+                    </td>
+                    <td>{a.jobsCompleted}</td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  )
+}
+
+function AgentPanel({ agent }: { agent: FloorAgent | null }) {
+  if (!agent) {
+    return (
+      <section className="panel">
+        <header className="panel-head">
+          <h2>Selected agent</h2>
+        </header>
+        <p className="muted">Select any bot on the campus.</p>
+      </section>
+    )
+  }
+
+  return (
+    <section className="panel agent-detail">
+      <header className="panel-head">
+        <h2>{agent.name}</h2>
+        <span className={`status status-${agent.status}`}>{agent.status}</span>
+      </header>
+      <dl className="detail-grid">
+        <div>
+          <dt>Role</dt>
+          <dd>{agent.role}</dd>
+        </div>
+        <div>
+          <dt>Department</dt>
+          <dd style={{ color: agent.color }}>{agent.departmentName}</dd>
+        </div>
+        <div>
+          <dt>Doing now</dt>
+          <dd>{agent.activity}</dd>
+        </div>
+        <div>
+          <dt>Focus</dt>
+          <dd>{agent.focus}</dd>
+        </div>
+        <div>
+          <dt>Last action</dt>
+          <dd>{agent.lastAction || '—'}</dd>
+        </div>
+        <div>
+          <dt>Updated</dt>
+          <dd>{agent.updatedAt ? new Date(agent.updatedAt).toLocaleTimeString() : '—'}</dd>
+        </div>
+        <div>
+          <dt>Jobs / attributed</dt>
+          <dd>
+            {agent.jobsCompleted} · {agent.revenueDisplay}
+          </dd>
+        </div>
+        <div>
+          <dt>Current order</dt>
+          <dd>
+            {agent.currentOrder ? (
+              <>
+                {agent.currentOrder.productName} for {agent.currentOrder.customerName} (
+                {agent.currentOrder.amountDisplay})
+              </>
+            ) : (
+              'None'
+            )}
+          </dd>
+        </div>
+      </dl>
+    </section>
+  )
+}

@@ -10,6 +10,12 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const deliverablesDir = path.resolve(__dirname, '../../data/deliverables')
 fs.mkdirSync(deliverablesDir, { recursive: true })
 
+const STAGE_MS = Number(process.env.FULFILL_STAGE_MS || 1200)
+
+function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
 function openaiClient(): OpenAI | null {
   const key = process.env.OPENAI_API_KEY
   if (!key) return null
@@ -23,7 +29,7 @@ function appendLog(order: OrderRow, entry: Omit<WorkLogEntry, 'ts'>) {
   order.work_log = JSON.stringify(log)
 }
 
-function assignWorkers(order: OrderRow): string[] {
+function assignWorkers(order: OrderRow): { id: string; name: string; role: string }[] {
   const product = getProduct(order.product_id)
   if (!product) return []
 
@@ -43,7 +49,13 @@ function assignWorkers(order: OrderRow): string[] {
   )
 
   for (const w of available) {
-    setWorkerStatus(w.id, 'working', `Fulfilling ${product.name} for ${order.customer_name}`, order.id)
+    setWorkerStatus(
+      w.id,
+      'working',
+      `Fulfilling ${product.name} for ${order.customer_name}`,
+      order.id,
+      `Assigned to ${product.name}`,
+    )
     appendLog(order, {
       workerId: w.id,
       workerName: w.name,
@@ -52,7 +64,7 @@ function assignWorkers(order: OrderRow): string[] {
     })
     addEvent('work', w.name, `Started work on order ${order.id.slice(0, 8)} (${product.name})`, order.id)
   }
-  return ids
+  return available
 }
 
 async function generateWithModel(order: OrderRow): Promise<string> {
@@ -83,6 +95,7 @@ ${product.deliverable}
 Write the full deliverable now.`
 
   if (!client) {
+    await sleep(STAGE_MS)
     return fallbackDeliverable(order, product.name, product.deliverable)
   }
 
@@ -152,37 +165,75 @@ export async function fulfillOrder(orderId: string): Promise<void> {
   }
 
   try {
-    db.prepare(
-      `UPDATE orders SET status = 'in_progress', started_at = COALESCE(started_at, ?) WHERE id = ?`,
-    ).run(new Date().toISOString(), orderId)
+    const claimed = db
+      .prepare(
+        `UPDATE orders
+         SET status = 'in_progress', started_at = COALESCE(started_at, ?)
+         WHERE id = ? AND status IN ('paid', 'queued', 'failed')`,
+      )
+      .run(new Date().toISOString(), orderId)
+    if (claimed.changes === 0) return
 
-    const workerIds = assignWorkers(order)
+    // Support cast visible on the floor while the job runs
+    setWorkerStatus('ceo-01', 'meeting', `Sponsoring delivery of ${product.name}`, orderId, 'Stakeholder commitment check')
+    setWorkerStatus('it-01', 'working', `Provisioning delivery sandbox for ${orderId.slice(0, 8)}`, orderId, 'Sandbox up')
+    setWorkerStatus('sec-01', 'working', `PII / outbound scrub on ${product.name}`, orderId, 'Security scrub in progress')
+    await sleep(STAGE_MS)
+
+    const assigned = assignWorkers(order)
+    const workerIds = assigned.map((w) => w.id)
     const share =
       workerIds.length > 0 ? Math.floor(order.amount_cents / workerIds.length) : order.amount_cents
+    await sleep(STAGE_MS)
 
-    // Production pass
-    const floor = db
-      .prepare(`SELECT id, name, role FROM workers WHERE id = ?`)
-      .get(workerIds[0] ?? 'prod-01') as { id: string; name: string; role: string } | undefined
-    if (floor) {
+    const lead = assigned[0]
+    if (lead) {
+      setWorkerStatus(
+        lead.id,
+        'working',
+        `Drafting ${product.name} pack for ${order.customer_name}`,
+        orderId,
+        'Drafting client deliverable',
+      )
       appendLog(order, {
-        workerId: floor.id,
-        workerName: floor.name,
-        role: floor.role,
+        workerId: lead.id,
+        workerName: lead.name,
+        role: lead.role,
         action: 'Drafting client deliverable',
+      })
+    }
+    if (assigned[1]) {
+      setWorkerStatus(
+        assigned[1].id,
+        'working',
+        `Researching inputs for ${product.name}`,
+        orderId,
+        'Gathering source material',
+      )
+      appendLog(order, {
+        workerId: assigned[1].id,
+        workerName: assigned[1].name,
+        role: assigned[1].role,
+        action: 'Gathering source material',
       })
     }
 
     let markdown = await generateWithModel(order)
+    await sleep(STAGE_MS)
 
-    // Legal counsel pass (compliance kits + any pack that names counsel in roles)
     const counsel = db
       .prepare(`SELECT id, name, role FROM workers WHERE role = 'General Counsel' LIMIT 1`)
       .get() as { id: string; name: string; role: string } | undefined
     const needsCounsel =
       product.id === 'compliance-factory' || product.workerRoles.includes('General Counsel')
     if (counsel && needsCounsel) {
-      setWorkerStatus(counsel.id, 'reviewing', `Legal review on ${product.name}`, orderId)
+      setWorkerStatus(
+        counsel.id,
+        'reviewing',
+        `Legal review on ${product.name}`,
+        orderId,
+        'Counsel review in progress',
+      )
       appendLog(order, {
         workerId: counsel.id,
         workerName: counsel.name,
@@ -198,15 +249,17 @@ export async function fulfillOrder(orderId: string): Promise<void> {
       if (!markdown.includes('General Counsel')) {
         markdown += `\n\n---\n\n## General Counsel notes (Morgan Vale, Esq.)\n- Pack reviewed for structure, disclaimer clarity, and obvious risk gaps.\n- This is a business draft from HELIX counsel bots — obtain licensed attorney sign-off for your jurisdiction before relying on it in production.\n`
       }
+      await sleep(STAGE_MS)
     }
 
-    // QA pass
     db.prepare(`UPDATE orders SET status = 'qa_review' WHERE id = ?`).run(orderId)
     const qa = db
-      .prepare(`SELECT id, name, role FROM workers WHERE role LIKE 'QA%' OR role LIKE 'Quality%' LIMIT 1`)
+      .prepare(
+        `SELECT id, name, role FROM workers WHERE role LIKE 'QA%' OR role LIKE 'Quality%' LIMIT 1`,
+      )
       .get() as { id: string; name: string; role: string } | undefined
     if (qa) {
-      setWorkerStatus(qa.id, 'reviewing', `QA on ${product.name}`, orderId)
+      setWorkerStatus(qa.id, 'reviewing', `QA on ${product.name}`, orderId, 'Quality gate review')
       appendLog(order, {
         workerId: qa.id,
         workerName: qa.name,
@@ -214,7 +267,12 @@ export async function fulfillOrder(orderId: string): Promise<void> {
         action: 'Quality review passed — packaging for delivery',
       })
       addEvent('quality', qa.name, `QA cleared order ${orderId.slice(0, 8)}`, orderId)
+      await sleep(STAGE_MS)
     }
+
+    setWorkerStatus('prod-02', 'working', `Packaging deliverable ${orderId.slice(0, 8)}`, orderId, 'Packaging handoff')
+    setWorkerStatus('it-01', 'working', `Writing deliverable to storage`, orderId, 'Persisting pack')
+    await sleep(Math.floor(STAGE_MS / 2))
 
     const filePath = path.join(deliverablesDir, `${orderId}.md`)
     fs.writeFileSync(filePath, markdown, 'utf8')
@@ -229,27 +287,34 @@ export async function fulfillOrder(orderId: string): Promise<void> {
        WHERE id = ?`,
     ).run(markdown, filePath, new Date().toISOString(), orderId)
 
-    for (const id of workerIds) creditWorker(id, share)
-    if (qa && !workerIds.includes(qa.id)) creditWorker(qa.id, Math.floor(share / 2))
-    if (counsel && needsCounsel && !workerIds.includes(counsel.id)) {
-      creditWorker(counsel.id, Math.floor(share / 2))
+    for (const id of workerIds) {
+      creditWorker(id, share, `Delivered ${product.name}`)
     }
+    if (qa && !workerIds.includes(qa.id)) creditWorker(qa.id, Math.floor(share / 2), 'QA cleared pack')
+    if (counsel && needsCounsel && !workerIds.includes(counsel.id)) {
+      creditWorker(counsel.id, Math.floor(share / 2), 'Counsel cleared pack')
+    }
+
+    setWorkerStatus('ceo-01', 'idle', 'Monitoring pipeline', null, `Sponsored ${product.name} delivery`)
+    setWorkerStatus('it-01', 'idle', 'Cluster healthy', null, 'Delivery storage complete')
+    setWorkerStatus('sec-01', 'idle', 'Watching outbound channels', null, 'Outbound pack scrub complete')
+    setWorkerStatus('prod-02', 'idle', 'Line ready', null, 'Packaging complete')
 
     addEvent(
       'revenue',
       'HELIX Floor',
-      `Delivered ${product.name} ($${ (order.amount_cents / 100).toFixed(0) }) to ${order.customer_email}`,
+      `Delivered ${product.name} ($${(order.amount_cents / 100).toFixed(0)}) to ${order.customer_email}`,
       orderId,
     )
-
-    // Security scrub note
-    setWorkerStatus('sec-01', 'idle', 'Outbound pack scrub complete')
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
     db.prepare(`UPDATE orders SET status = 'failed', error = ? WHERE id = ?`).run(message, orderId)
     addEvent('ops', 'CTO', `Fulfillment failed for ${orderId.slice(0, 8)}: ${message}`, orderId)
     const ids = parseJson<string[]>(order.assigned_workers, [])
-    for (const id of ids) setWorkerStatus(id, 'idle', 'Recovering from failed job')
+    for (const id of ids) setWorkerStatus(id, 'idle', 'Recovering from failed job', null, 'Job failed')
+    setWorkerStatus('ceo-01', 'idle', 'Monitoring pipeline', null)
+    setWorkerStatus('it-01', 'idle', 'Cluster healthy', null)
+    setWorkerStatus('sec-01', 'idle', 'Watching outbound channels', null)
   }
 }
 

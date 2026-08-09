@@ -72,6 +72,9 @@ export function Ops() {
           <p className="lede">Real orders, real revenue attribution, live bot floor.</p>
         </div>
         <div className="ops-actions">
+          <Link className="btn" to="/floor">
+            Live floor
+          </Link>
           <Link className="btn" to="/">
             Storefront
           </Link>

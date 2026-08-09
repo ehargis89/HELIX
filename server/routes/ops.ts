@@ -1,9 +1,30 @@
 import { Router } from 'express'
 import { db, parseJson } from '../db.js'
+import { getFloorSnapshot } from '../floor.js'
 import { formatUsd, PRODUCTS } from '../products.js'
 import { listWorkers } from '../workers/roster.js'
 
 export const opsRouter = Router()
+
+opsRouter.get('/floor', (_req, res) => {
+  res.json(getFloorSnapshot())
+})
+
+opsRouter.get('/floor/stream', (req, res) => {
+  res.setHeader('Content-Type', 'text/event-stream')
+  res.setHeader('Cache-Control', 'no-cache')
+  res.setHeader('Connection', 'keep-alive')
+  res.flushHeaders?.()
+
+  const send = () => {
+    res.write(`data: ${JSON.stringify(getFloorSnapshot())}\n\n`)
+  }
+  send()
+  const timer = setInterval(send, 1000)
+  req.on('close', () => {
+    clearInterval(timer)
+  })
+})
 
 opsRouter.get('/summary', (_req, res) => {
   const orders = db

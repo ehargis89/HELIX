@@ -1,0 +1,174 @@
+import { db, parseJson } from './db.js'
+import { formatUsd, getProduct } from './products.js'
+import { listWorkers } from './workers/roster.js'
+
+export const DEPARTMENT_META: Record<
+  string,
+  { name: string; color: string; x: number; y: number; w: number; h: number }
+> = {
+  executive: { name: 'Executive Bridge', color: '#c8a45a', x: 2, y: 3, w: 28, h: 26 },
+  finance: { name: 'Finance Cell', color: '#4a8f6a', x: 2, y: 32, w: 16, h: 18 },
+  legal: { name: 'Legal Chamber', color: '#b08d57', x: 20, y: 32, w: 18, h: 18 },
+  people: { name: 'People Ops', color: '#b8734a', x: 2, y: 54, w: 18, h: 18 },
+  production: { name: 'Production Floor', color: '#3d8b7a', x: 2, y: 75, w: 32, h: 22 },
+  growth: { name: 'Growth Desk', color: '#c4783a', x: 32, y: 3, w: 20, h: 26 },
+  rnd: { name: 'R&D Lab', color: '#5b7fd6', x: 40, y: 32, w: 22, h: 28 },
+  quality: { name: 'Quality Gate', color: '#8a6bb5', x: 54, y: 3, w: 18, h: 26 },
+  engineering: { name: 'Engineering Bay', color: '#2f6f8f', x: 64, y: 32, w: 20, h: 30 },
+  security: { name: 'Security Wing', color: '#d45d4c', x: 74, y: 3, w: 24, h: 26 },
+  it: { name: 'IT Ops', color: '#6a7a4e', x: 86, y: 32, w: 12, h: 30 },
+}
+
+function hashOffset(id: string, salt: number): number {
+  let h = salt
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0
+  return (h % 1000) / 1000
+}
+
+export function getFloorSnapshot() {
+  const workers = listWorkers() as {
+    id: string
+    name: string
+    role: string
+    department: string
+    status: string
+    currentOrderId: string | null
+    focus: string
+    lastAction: string | null
+    updatedAt: string | null
+    jobsCompleted: number
+    revenueAttributedCents: number
+  }[]
+
+  const byDept: Record<string, typeof workers> = {}
+  for (const w of workers) {
+    ;(byDept[w.department] ??= []).push(w)
+  }
+
+  const activeOrderIds = [
+    ...new Set(workers.map((w) => w.currentOrderId).filter(Boolean) as string[]),
+  ]
+  const orderMap = new Map<
+    string,
+    {
+      id: string
+      productName: string
+      customerName: string
+      status: string
+      amountDisplay: string
+    }
+  >()
+
+  if (activeOrderIds.length) {
+    const placeholders = activeOrderIds.map(() => '?').join(',')
+    const rows = db
+      .prepare(
+        `SELECT id, product_id, customer_name, status, amount_cents
+         FROM orders WHERE id IN (${placeholders})`,
+      )
+      .all(...activeOrderIds) as {
+      id: string
+      product_id: string
+      customer_name: string
+      status: string
+      amount_cents: number
+    }[]
+    for (const r of rows) {
+      orderMap.set(r.id, {
+        id: r.id,
+        productName: getProduct(r.product_id)?.name ?? r.product_id,
+        customerName: r.customer_name,
+        status: r.status,
+        amountDisplay: formatUsd(r.amount_cents),
+      })
+    }
+  }
+
+  const inFlight = db
+    .prepare(
+      `SELECT id, product_id as productId, customer_name as customerName, status,
+              amount_cents as amountCents, assigned_workers as assignedWorkers, work_log as workLog
+       FROM orders
+       WHERE status IN ('paid', 'queued', 'in_progress', 'qa_review')
+       ORDER BY COALESCE(paid_at, created_at) ASC`,
+    )
+    .all()
+    .map((o: Record<string, unknown>) => ({
+      id: o.id as string,
+      productName: getProduct(String(o.productId))?.name,
+      customerName: o.customerName as string,
+      status: o.status as string,
+      amountDisplay: formatUsd(Number(o.amountCents)),
+      assignedWorkers: parseJson<string[]>(String(o.assignedWorkers || '[]'), []),
+      recentActions: parseJson<{ workerName: string; action: string; ts: string }[]>(
+        String(o.workLog || '[]'),
+        [],
+      ).slice(-4),
+    }))
+
+  const events = db
+    .prepare(
+      `SELECT id, ts, kind, actor, message, order_id as orderId
+       FROM events ORDER BY ts DESC LIMIT 40`,
+    )
+    .all()
+
+  const agents = workers.map((w, idx) => {
+    const zone = DEPARTMENT_META[w.department] ?? {
+      name: w.department,
+      color: '#888',
+      x: 40,
+      y: 40,
+      w: 20,
+      h: 20,
+    }
+    const peers = byDept[w.department] ?? [w]
+    const peerIndex = peers.findIndex((p) => p.id === w.id)
+    const cols = Math.max(2, Math.ceil(Math.sqrt(peers.length)))
+    const row = Math.floor(peerIndex / cols)
+    const col = peerIndex % cols
+    const jitterX = hashOffset(w.id, 3) * 4 - 2
+    const jitterY = hashOffset(w.id, 7) * 4 - 2
+    const x = zone.x + 8 + (col / Math.max(cols - 1, 1)) * (zone.w - 16) + jitterX
+    const y = zone.y + 10 + (row / Math.max(Math.ceil(peers.length / cols) - 1, 1)) * (zone.h - 16) + jitterY
+    const order = w.currentOrderId ? orderMap.get(w.currentOrderId) : null
+
+    return {
+      ...w,
+      departmentName: zone.name,
+      color: zone.color,
+      x: Math.min(96, Math.max(3, x)),
+      y: Math.min(94, Math.max(5, y)),
+      revenueDisplay: formatUsd(w.revenueAttributedCents),
+      currentOrder: order,
+      activity:
+        w.status === 'idle'
+          ? w.lastAction || w.focus
+          : w.focus || w.lastAction || 'Working',
+      pulse: ['working', 'reviewing', 'hiring', 'meeting'].includes(w.status),
+      sortKey: `${w.department}-${idx}`,
+    }
+  })
+
+  const departments = Object.entries(DEPARTMENT_META).map(([id, meta]) => ({
+    id,
+    ...meta,
+    headcount: (byDept[id] ?? []).length,
+    active: (byDept[id] ?? []).filter((w) => w.status !== 'idle').length,
+  }))
+
+  return {
+    ts: new Date().toISOString(),
+    company: 'HELIX',
+    stakeholder: 'Erik',
+    metrics: {
+      headcount: agents.length,
+      activeAgents: agents.filter((a) => a.status !== 'idle').length,
+      inFlightOrders: inFlight.length,
+    },
+    departments,
+    agents,
+    inFlight,
+    events,
+  }
+}

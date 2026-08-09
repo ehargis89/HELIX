@@ -94,3 +94,71 @@ export interface OpsSummary {
   stripeConfigured: boolean
   openaiConfigured: boolean
 }
+
+export interface FloorAgent {
+  id: string
+  name: string
+  role: string
+  department: string
+  departmentName: string
+  status: string
+  currentOrderId: string | null
+  focus: string
+  lastAction: string | null
+  updatedAt: string | null
+  jobsCompleted: number
+  revenueAttributedCents: number
+  revenueDisplay: string
+  color: string
+  x: number
+  y: number
+  activity: string
+  pulse: boolean
+  currentOrder: {
+    id: string
+    productName: string
+    customerName: string
+    status: string
+    amountDisplay: string
+  } | null
+}
+
+export interface FloorSnapshot {
+  ts: string
+  company: string
+  stakeholder: string
+  metrics: {
+    headcount: number
+    activeAgents: number
+    inFlightOrders: number
+  }
+  departments: {
+    id: string
+    name: string
+    color: string
+    x: number
+    y: number
+    w: number
+    h: number
+    headcount: number
+    active: number
+  }[]
+  agents: FloorAgent[]
+  inFlight: {
+    id: string
+    productName?: string
+    customerName: string
+    status: string
+    amountDisplay: string
+    assignedWorkers: string[]
+    recentActions: { workerName: string; action: string; ts: string }[]
+  }[]
+  events: {
+    id: string
+    ts: string
+    kind: string
+    actor: string
+    message: string
+    orderId: string | null
+  }[]
+}

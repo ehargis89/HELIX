@@ -72,7 +72,8 @@ export function listWorkers() {
   return db
     .prepare(
       `SELECT id, name, role, department, status, current_order_id as currentOrderId, focus,
-              jobs_completed as jobsCompleted, revenue_attributed_cents as revenueAttributedCents
+              jobs_completed as jobsCompleted, revenue_attributed_cents as revenueAttributedCents,
+              last_action as lastAction, updated_at as updatedAt
        FROM workers ORDER BY department, name`,
     )
     .all()
@@ -83,20 +84,29 @@ export function setWorkerStatus(
   status: string,
   focus: string,
   orderId: string | null = null,
+  lastAction?: string,
 ) {
   db.prepare(
-    `UPDATE workers SET status = ?, focus = ?, current_order_id = ? WHERE id = ?`,
-  ).run(status, focus, orderId, id)
+    `UPDATE workers
+     SET status = ?,
+         focus = ?,
+         current_order_id = ?,
+         last_action = COALESCE(?, last_action),
+         updated_at = ?
+     WHERE id = ?`,
+  ).run(status, focus, orderId, lastAction ?? focus, new Date().toISOString(), id)
 }
 
-export function creditWorker(id: string, amountCents: number) {
+export function creditWorker(id: string, amountCents: number, lastAction?: string) {
   db.prepare(
     `UPDATE workers
      SET jobs_completed = jobs_completed + 1,
          revenue_attributed_cents = revenue_attributed_cents + ?,
          status = 'idle',
          current_order_id = NULL,
-         focus = 'Awaiting next paid order'
+         focus = 'Standing by for next paid order',
+         last_action = COALESCE(?, last_action),
+         updated_at = ?
      WHERE id = ?`,
-  ).run(amountCents, id)
+  ).run(amountCents, lastAction ?? null, new Date().toISOString(), id)
 }
