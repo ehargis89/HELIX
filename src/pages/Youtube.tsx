@@ -120,6 +120,25 @@ interface Dash {
       createdAt: string
     }[]
   }
+  rnd?: {
+    summary: {
+      total: number
+      avgImpact: number
+      byKind: Record<string, number>
+    }
+    developments: {
+      id: string
+      kind: string
+      title: string
+      problem: string
+      approach: string
+      outcome: string
+      nextStep: string
+      impactScore: number
+      developerName: string | null
+      createdAt: string
+    }[]
+  }
 }
 
 function money(cents: number) {
@@ -205,14 +224,28 @@ export function Youtube() {
     setBusy(true)
     setPublishMsg(
       kind === 'audience'
-        ? 'R&D researching what the public wants for max views…'
-        : 'R&D running market research…',
+        ? 'Marketing researching what the public wants for max views…'
+        : 'Marketing running market research…',
     )
     try {
       await api(`/api/youtube/research/${kind}`, { method: 'POST', body: JSON.stringify({}) })
       setPublishMsg(
         kind === 'audience' ? 'Audience research filed.' : 'Market research filed.',
       )
+      await refresh()
+    } catch (e) {
+      setPublishMsg(e instanceof Error ? e.message : String(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function runRnd() {
+    setBusy(true)
+    setPublishMsg('R&D researching & developing…')
+    try {
+      await api('/api/youtube/rnd/develop', { method: 'POST', body: JSON.stringify({}) })
+      setPublishMsg('R&D development filed.')
       await refresh()
     } catch (e) {
       setPublishMsg(e instanceof Error ? e.message : String(e))
@@ -235,7 +268,7 @@ export function Youtube() {
       <header className="yt-hero">
         <div>
           <p className="eyebrow">
-            Phase 1 · Grow subscribers · R&D researches demand → Growth + Media lock the slate
+            Phase 1 · Grow subscribers · Marketing researches demand → Growth + Media lock the slate
           </p>
           <h1>{ch.name}</h1>
           <p className="lede">
@@ -327,7 +360,7 @@ export function Youtube() {
 
       <section className="panel">
         <header className="panel-head">
-          <h2>R&D research desk</h2>
+          <h2>Marketing research desk</h2>
           <span>
             {dash.research
               ? `${dash.research.summary.total} findings · avg view potential ${dash.research.summary.avgViewPotential}`
@@ -335,7 +368,7 @@ export function Youtube() {
           </span>
         </header>
         <p className="muted">
-          Dr. Lina Park researches what the public wants for max views. Hypothesis runs market
+          Vera Cole (Marketing) researches what the public wants for max views and runs market
           research (demand vs saturation). Growth + Media use those briefs when queueing the slate.
         </p>
         <div className="yt-kit-actions">
@@ -358,7 +391,7 @@ export function Youtube() {
         </div>
         {dash.research?.summary.topTitles?.length ? (
           <div className="yt-research-tops">
-            <h3>Top R&D title ideas</h3>
+            <h3>Top Marketing title ideas</h3>
             <ul>
               {dash.research.summary.topTitles.map((t) => (
                 <li key={t}>{t}</li>
@@ -388,6 +421,46 @@ export function Youtube() {
                   ))}
                 </ul>
               ) : null}
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="panel">
+        <header className="panel-head">
+          <h2>R&D lab</h2>
+          <span>
+            {dash.rnd
+              ? `${dash.rnd.summary.total} developments · avg impact ${dash.rnd.summary.avgImpact}`
+              : 'Bootstrapping'}
+          </span>
+        </header>
+        <p className="muted">
+          Dr. Lina Park + Hypothesis research and develop formats, pipelines, prototypes, and
+          tooling — they invent better ways to make videos, not pick topics.
+        </p>
+        <div className="yt-kit-actions">
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={busy}
+            onClick={() => void runRnd()}
+          >
+            Run R&D development
+          </button>
+        </div>
+        <div className="yt-research-list">
+          {(dash.rnd?.developments || []).slice(0, 4).map((d) => (
+            <article key={d.id} className="yt-research-card">
+              <header>
+                <span className="status status-scripting">{d.kind}</span>
+                <strong>{d.title}</strong>
+              </header>
+              <p className="muted">{d.approach}</p>
+              <p className="muted">
+                Impact {d.impactScore}
+                {d.developerName ? ` · ${d.developerName}` : ''} · Next: {d.nextStep}
+              </p>
             </article>
           ))}
         </div>
