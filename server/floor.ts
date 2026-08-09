@@ -685,8 +685,9 @@ export function getFloorSnapshot() {
     // Zone-stage layout (% inside the stage under the title chrome).
     const padL = 14
     const padR = 14
-    const padT = 16
-    const padB = 16
+    // Extra top pad keeps speech bubbles under the department title chrome
+    const padT = 28
+    const padB = 14
     const innerW = 100 - padL - padR
     const innerH = 100 - padT - padB
 
