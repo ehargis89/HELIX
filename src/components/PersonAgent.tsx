@@ -20,7 +20,7 @@ function idlePrompt(agent: FloorAgent): string {
   if (role.includes('marketing') || dept === 'marketing') return 'Campaign desk open…'
   if (role.includes('program')) return 'Portfolio steady…'
   if (role.includes('project') || dept === 'pmo') return 'Ready for next job…'
-  if (role.includes('lean') || dept === 'lean') return 'Gemba walk queued…'
+  if (role.includes('lean') || dept === 'lean') return 'Kaizen ready — next bottleneck…'
   if (role.includes('qa') || role.includes('quality') || dept === 'quality') return 'Gate idle…'
   if (role.includes('growth') || dept === 'growth') return 'Hunting the next lead…'
   if (dept === 'editing' || role.includes('edit')) return 'NLE idle — waiting on a cut…'

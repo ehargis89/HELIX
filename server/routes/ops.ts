@@ -2,7 +2,7 @@ import { Router } from 'express'
 import { db, parseJson } from '../db.js'
 import { getFloorSnapshot } from '../floor.js'
 import { formatUsd, PRODUCTS } from '../products.js'
-import { listRecentLeanImprovements } from '../workers/lean.js'
+import { getLeanSnapshot, listRecentLeanImprovements } from '../workers/lean.js'
 import { listWorkers } from '../workers/roster.js'
 import { listRecentCodeImprovements } from '../workers/software.js'
 
@@ -115,6 +115,7 @@ opsRouter.get('/summary', (_req, res) => {
 opsRouter.get('/lean', (_req, res) => {
   res.json({
     bot: listWorkers().find((w) => w.id === 'lean-01') ?? null,
+    line: getLeanSnapshot(),
     improvements: listRecentLeanImprovements(40),
   })
 })

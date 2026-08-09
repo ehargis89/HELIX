@@ -1,5 +1,6 @@
 import { db, parseJson } from './db.js'
 import { formatUsd, getProduct } from './products.js'
+import { getLeanSnapshot } from './workers/lean.js'
 import { listWorkers, WORKER_SEEDS } from './workers/roster.js'
 
 const OUTFIT_BY_ID = new Map(
@@ -866,6 +867,8 @@ export function getFloorSnapshot() {
     }
   })
 
+  const lean = getLeanSnapshot()
+
   return {
     ts: new Date().toISOString(),
     company: 'HELIX',
@@ -878,7 +881,10 @@ export function getFloorSnapshot() {
       activeFlows: flows.filter((f) => f.active).length,
       bottlenecks: bottlenecks.length,
       criticalBottlenecks: bottlenecks.filter((b) => b.severity === 'critical').length,
+      leanSpeedGainPct: lean.speedGainPct,
+      leanLevel: lean.level,
     },
+    lean,
     departments,
     bottlenecks,
     flows,

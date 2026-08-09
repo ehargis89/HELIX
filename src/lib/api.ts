@@ -185,6 +185,21 @@ export interface FloorSnapshot {
     activeFlows?: number
     bottlenecks?: number
     criticalBottlenecks?: number
+    leanSpeedGainPct?: number
+    leanLevel?: number
+  }
+  lean?: {
+    stageMsFactor: number
+    qaMsFactor: number
+    level: number
+    speedGainPct: number
+    stageMs: number
+    qaMs: number
+    lastFiveS: string | null
+    lastMudaCut: string | null
+    lastTargetDept: string | null
+    lastSpeedGainPct: number
+    updatedAt: string | null
   }
   departments: {
     id: string

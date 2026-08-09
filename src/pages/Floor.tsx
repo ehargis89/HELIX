@@ -135,6 +135,10 @@ export function Floor() {
           <span>Bottlenecks</span>
           <strong>{snap.metrics.bottlenecks ?? snap.bottlenecks?.length ?? 0}</strong>
         </div>
+        <div className={`metric ${(snap.metrics.leanSpeedGainPct ?? 0) > 0 ? 'metric--lean' : ''}`}>
+          <span>Lean speed</span>
+          <strong>+{snap.metrics.leanSpeedGainPct ?? snap.lean?.speedGainPct ?? 0}%</strong>
+        </div>
         <div className="metric">
           <span>Updated</span>
           <strong>{new Date(snap.ts).toLocaleTimeString()}</strong>
@@ -254,6 +258,43 @@ export function Floor() {
 
         <aside className="floor-side">
           <AgentPanel agent={selected} />
+
+          <section className="panel lean-panel">
+            <header className="panel-head">
+              <h2>Lean & 5S</h2>
+              <span>L{snap.lean?.level ?? 0}</span>
+            </header>
+            {!snap.lean || snap.lean.level === 0 ? (
+              <p className="muted">Sora will kaizen the bottleneck stage on the next live job.</p>
+            ) : (
+              <dl className="detail-grid">
+                <div>
+                  <dt>Line speed</dt>
+                  <dd>+{snap.lean.speedGainPct}%</dd>
+                </div>
+                <div>
+                  <dt>Target</dt>
+                  <dd style={{ textTransform: 'capitalize' }}>{snap.lean.lastTargetDept || '—'}</dd>
+                </div>
+                <div>
+                  <dt>Stage wait</dt>
+                  <dd>{snap.lean.stageMs}ms</dd>
+                </div>
+                <div>
+                  <dt>QA wait</dt>
+                  <dd>{snap.lean.qaMs}ms</dd>
+                </div>
+                <div>
+                  <dt>Last 5S</dt>
+                  <dd>{snap.lean.lastFiveS?.split('—')[0]?.trim() || '—'}</dd>
+                </div>
+                <div>
+                  <dt>Last muda cut</dt>
+                  <dd>{snap.lean.lastMudaCut?.split(':')[0] || '—'}</dd>
+                </div>
+              </dl>
+            )}
+          </section>
 
           <section className="panel bottleneck-panel">
             <header className="panel-head">

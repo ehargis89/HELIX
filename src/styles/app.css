@@ -627,9 +627,17 @@ td {
 
 .floor-metrics {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 0.55rem;
   margin-bottom: 0.85rem;
+}
+
+.metric--lean {
+  border-top-color: #7a9e6a;
+}
+
+.metric--lean strong {
+  color: #9ec48a;
 }
 
 .dept-chips {

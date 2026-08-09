@@ -10,7 +10,12 @@ import {
   editingOrderBrief,
   editingOrderClose,
 } from './editing.js'
-import { runLeanFiveSPass } from './lean.js'
+import {
+  getEffectiveQaMs,
+  getEffectiveStageMs,
+  leanOptimizeWorkflow,
+  runLeanFiveSPass,
+} from './lean.js'
 import {
   maintenanceCloseout,
   maintenanceIdleRecover,
@@ -27,10 +32,17 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const deliverablesDir = path.resolve(__dirname, '../../data/deliverables')
 fs.mkdirSync(deliverablesDir, { recursive: true })
 
-const STAGE_MS = Number(process.env.FULFILL_STAGE_MS || 1200)
-
 function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+/** Lean-tuned stage wait — shrinks as Sora's kaizens land. */
+function stageMs() {
+  return getEffectiveStageMs(Number(process.env.FULFILL_STAGE_MS || 1200))
+}
+
+function qaMs() {
+  return getEffectiveQaMs(Number(process.env.FULFILL_STAGE_MS || 1200))
 }
 
 function openaiClient(): OpenAI | null {
@@ -130,7 +142,7 @@ ${product.deliverable}
 Write the full deliverable now.`
 
   if (!client) {
-    await sleep(STAGE_MS)
+    await sleep(stageMs())
     return fallbackDeliverable(order, product.name, product.deliverable)
   }
 
@@ -261,14 +273,20 @@ export async function fulfillOrder(orderId: string): Promise<void> {
     if (product.id === 'yt-faceless-pack' || product.id === 'social-syndicate') {
       editingOrderBrief(order, product.name)
     }
-    await sleep(STAGE_MS)
+    await leanOptimizeWorkflow({
+      orderId,
+      productId: product.id,
+      productName: product.name,
+      phase: 'kickoff',
+    })
+    await sleep(stageMs())
 
     const assigned = assignWorkers(order)
     const workerIds = assigned.map((w) => w.id)
     const share =
       workerIds.length > 0 ? Math.floor(order.amount_cents / workerIds.length) : order.amount_cents
     mfgLineSetup(order, product.name)
-    await sleep(STAGE_MS)
+    await sleep(stageMs())
 
     const lead = assigned[0]
     if (lead) {
@@ -309,7 +327,13 @@ export async function fulfillOrder(orderId: string): Promise<void> {
       markdown = editingOrderClose(order, product.name, markdown, share)
     }
     markdown = mfgCloseout(order, product.name, markdown, share)
-    await sleep(STAGE_MS)
+    await leanOptimizeWorkflow({
+      orderId,
+      productId: product.id,
+      productName: product.name,
+      phase: 'midline',
+    })
+    await sleep(stageMs())
 
     const counsel = db
       .prepare(`SELECT id, name, role FROM workers WHERE role = 'General Counsel' LIMIT 1`)
@@ -339,7 +363,7 @@ export async function fulfillOrder(orderId: string): Promise<void> {
       if (!markdown.includes('General Counsel')) {
         markdown += `\n\n---\n\n## General Counsel notes (Morgan Vale, Esq.)\n- Pack reviewed for structure, disclaimer clarity, and obvious risk gaps.\n- This is a business draft from HELIX counsel bots — obtain licensed attorney sign-off for your jurisdiction before relying on it in production.\n`
       }
-      await sleep(STAGE_MS)
+      await sleep(stageMs())
     }
 
     db.prepare(`UPDATE orders SET status = 'qa_review' WHERE id = ?`).run(orderId)
@@ -357,14 +381,14 @@ export async function fulfillOrder(orderId: string): Promise<void> {
         action: 'Quality review passed — packaging for delivery',
       })
       addEvent('quality', qa.name, `QA cleared order ${orderId.slice(0, 8)}`, orderId)
-      await sleep(STAGE_MS)
+      await sleep(qaMs())
     }
 
     markdown = cyberClear(order, product.name, markdown, share)
 
     setWorkerStatus('prod-02', 'working', `Packaging deliverable ${orderId.slice(0, 8)}`, orderId, 'Packaging handoff')
     setWorkerStatus('it-01', 'working', `Writing deliverable to storage`, orderId, 'Persisting pack')
-    await sleep(Math.floor(STAGE_MS / 2))
+    await sleep(Math.floor(stageMs() / 2))
 
     const filePath = path.join(deliverablesDir, `${orderId}.md`)
     fs.writeFileSync(filePath, markdown, 'utf8')
