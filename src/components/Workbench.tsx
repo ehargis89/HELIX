@@ -1,0 +1,108 @@
+export type BenchStyle =
+  | 'production'
+  | 'lab'
+  | 'code'
+  | 'qa'
+  | 'legal'
+  | 'finance'
+  | 'security'
+  | 'growth'
+  | 'desk'
+
+export function Workbench({
+  x,
+  y,
+  color,
+  style,
+  occupied,
+  label,
+  hidden,
+}: {
+  x: number
+  y: number
+  color: string
+  style: BenchStyle
+  occupied: boolean
+  label: string
+  hidden?: boolean
+}) {
+  return (
+    <div
+      className={`bench bench--${style} ${occupied ? 'bench--hot' : ''} ${hidden ? 'bench--hidden' : ''}`}
+      style={{
+        left: `${x}%`,
+        top: `${y}%`,
+        ['--bench' as string]: color,
+      }}
+      aria-hidden
+    >
+      <svg className="bench__svg" viewBox="0 0 120 70" aria-hidden>
+        {/* floor shadow */}
+        <ellipse cx="60" cy="64" rx="48" ry="5" fill="rgba(0,0,0,0.35)" />
+        {/* table top */}
+        <rect x="8" y="34" width="104" height="12" rx="2" className="bench__top" />
+        {/* legs */}
+        <rect x="14" y="46" width="6" height="16" className="bench__leg" />
+        <rect x="100" y="46" width="6" height="16" className="bench__leg" />
+        {/* monitor / gear by style */}
+        {style === 'code' || style === 'security' || style === 'growth' ? (
+          <>
+            <rect x="28" y="8" width="40" height="26" rx="2" className="bench__screen" />
+            <rect x="42" y="30" width="12" height="4" className="bench__leg" />
+            <rect x="72" y="12" width="28" height="20" rx="2" className="bench__screen bench__screen--2" />
+          </>
+        ) : null}
+        {style === 'production' ? (
+          <>
+            <rect x="20" y="14" width="50" height="20" rx="2" className="bench__screen" />
+            <rect x="78" y="18" width="22" height="14" rx="2" className="bench__tool" />
+            <circle cx="89" cy="25" r="4" fill="rgba(200,164,90,0.7)" />
+          </>
+        ) : null}
+        {style === 'lab' ? (
+          <>
+            <rect x="24" y="10" width="36" height="24" rx="2" className="bench__screen" />
+            <path d="M70 30c0-8 6-14 12-14s12 6 12 14v4H70z" className="bench__tool" />
+            <circle cx="82" cy="18" r="5" fill="none" stroke="rgba(158,182,224,0.9)" strokeWidth="2" />
+          </>
+        ) : null}
+        {style === 'qa' ? (
+          <>
+            <rect x="26" y="12" width="44" height="22" rx="2" className="bench__screen" />
+            <path d="M80 16h16v18H80z" className="bench__tool" />
+            <path d="M84 24l4 4 8-8" fill="none" stroke="#6dcaa8" strokeWidth="2" />
+          </>
+        ) : null}
+        {style === 'legal' || style === 'finance' || style === 'desk' ? (
+          <>
+            <rect x="22" y="12" width="38" height="22" rx="2" className="bench__screen" />
+            <path d="M68 14h28v24H68z" className="bench__tool" />
+            <path d="M74 22h16M74 28h12M74 34h14" stroke="rgba(238,243,241,0.45)" strokeWidth="1.2" />
+          </>
+        ) : null}
+        {/* keyboard / surface detail */}
+        <rect x="30" y="38" width="36" height="5" rx="1" fill="rgba(0,0,0,0.35)" />
+        {occupied && (
+          <rect x="18" y="10" width="8" height="3" rx="1" fill="#6dcaa8">
+            <animate attributeName="opacity" values="0.35;1;0.35" dur="1.4s" repeatCount="indefinite" />
+          </rect>
+        )}
+      </svg>
+      <span className="bench__label">{label}</span>
+    </div>
+  )
+}
+
+export function benchStyleFor(department: string, role: string): BenchStyle {
+  const r = role.toLowerCase()
+  if (department === 'production' || r.includes('production') || r.includes('floor')) return 'production'
+  if (department === 'rnd' || r.includes('research')) return 'lab'
+  if (department === 'engineering' || department === 'it' || r.includes('engineer') || r.includes('systems'))
+    return 'code'
+  if (department === 'quality' || r.includes('qa') || r.includes('quality')) return 'qa'
+  if (department === 'legal' || r.includes('counsel')) return 'legal'
+  if (department === 'finance' || r.includes('cfo') || r.includes('finance')) return 'finance'
+  if (department === 'security' || r.includes('security') || r.includes('ciso')) return 'security'
+  if (department === 'growth') return 'growth'
+  return 'desk'
+}

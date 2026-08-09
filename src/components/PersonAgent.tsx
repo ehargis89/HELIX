@@ -11,7 +11,8 @@ type PersonAgentProps = {
 export function PersonAgent({ agent, selected, hidden, onSelect }: PersonAgentProps) {
   const facing = agent.facing === 'left' ? 'left' : 'right'
   const skin = agent.skinTone || '#e8c4a8'
-  const moving = Boolean(agent.moving ?? agent.pulse)
+  const atBench = Boolean(agent.atWorkbench)
+  const moving = !atBench && Boolean(agent.moving ?? agent.pulse)
   const kind = (agent.workKind as WorkKind) ||
     inferWorkKind({
       department: agent.department,
@@ -33,9 +34,9 @@ export function PersonAgent({ agent, selected, hidden, onSelect }: PersonAgentPr
         `person--${agent.status}`,
         `person--face-${facing}`,
         selected ? 'selected' : '',
-        moving ? 'walking' : 'idle',
+        atBench ? 'at-bench' : moving ? 'walking' : 'idle',
         hidden ? 'hidden' : '',
-        kind !== 'idle' || selected ? 'has-work' : '',
+        kind !== 'idle' || selected || atBench ? 'has-work' : '',
       ]
         .filter(Boolean)
         .join(' ')}
@@ -46,7 +47,7 @@ export function PersonAgent({ agent, selected, hidden, onSelect }: PersonAgentPr
         ['--skin' as string]: skin,
       }}
       onClick={() => onSelect(agent.id)}
-      title={`${agent.name}: ${agent.activity}`}
+      title={`${agent.name}: ${agent.activity}${atBench ? ' · at workbench' : ''}`}
     >
       <WorkPreview kind={kind} title={workTitle} accent={agent.color} />
       <svg className="person__svg" viewBox="0 0 40 64" aria-hidden>
@@ -73,7 +74,7 @@ export function PersonAgent({ agent, selected, hidden, onSelect }: PersonAgentPr
       </svg>
       <span className="person__label">
         <strong>{agent.name.split(/[,\s]/)[0]}</strong>
-        <small>{agent.status}</small>
+        <small>{atBench ? 'at bench' : agent.status}</small>
       </span>
       {moving && <span className="person__shadow" />}
     </button>

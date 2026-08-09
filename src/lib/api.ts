@@ -98,6 +98,18 @@ export interface OpsSummary {
   openaiConfigured: boolean
 }
 
+export interface FloorBench {
+  id: string
+  agentId: string
+  department: string
+  style: string
+  color: string
+  label: string
+  x: number
+  y: number
+  occupied: boolean
+}
+
 export interface FloorAgent {
   id: string
   name: string
@@ -118,6 +130,9 @@ export interface FloorAgent {
   facing?: 'left' | 'right'
   skinTone?: string
   moving?: boolean
+  atWorkbench?: boolean
+  needsWorkbench?: boolean
+  benchStyle?: string
   activity: string
   workKind?: string
   workTitle?: string
@@ -139,6 +154,7 @@ export interface FloorSnapshot {
     headcount: number
     activeAgents: number
     inFlightOrders: number
+    workbenches?: number
   }
   departments: {
     id: string
@@ -151,6 +167,7 @@ export interface FloorSnapshot {
     headcount: number
     active: number
   }[]
+  benches?: FloorBench[]
   agents: FloorAgent[]
   inFlight: {
     id: string

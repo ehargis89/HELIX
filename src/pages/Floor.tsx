@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { PersonAgent } from '../components/PersonAgent'
+import { Workbench, type BenchStyle } from '../components/Workbench'
 import { api, type FloorAgent, type FloorSnapshot } from '../lib/api'
 
 export function Floor() {
@@ -77,7 +78,7 @@ export function Floor() {
           </p>
           <h1>HELIX Floor</h1>
           <p className="lede">
-            Staff walk the campus with a live image of what each person is working on above their head.
+            Desk roles dock at workbenches; walkers still roam. Live work previews sit above each person.
           </p>
         </div>
         <div className="floor-top__actions">
@@ -111,6 +112,10 @@ export function Floor() {
         <div className="metric">
           <span>Jobs in flight</span>
           <strong>{snap.metrics.inFlightOrders}</strong>
+        </div>
+        <div className="metric">
+          <span>Workbenches</span>
+          <strong>{snap.metrics.workbenches ?? snap.benches?.length ?? 0}</strong>
         </div>
         <div className="metric">
           <span>Updated</span>
@@ -160,6 +165,18 @@ export function Floor() {
                   {d.active > 0 ? ` · ${d.active} live` : ''}
                 </span>
               </div>
+            ))}
+            {(snap.benches ?? []).map((bench) => (
+              <Workbench
+                key={bench.id}
+                x={bench.x}
+                y={bench.y}
+                color={bench.color}
+                style={(bench.style as BenchStyle) || 'desk'}
+                occupied={bench.occupied}
+                label={bench.label}
+                hidden={filterDept !== 'all' && bench.department !== filterDept}
+              />
             ))}
             {snap.agents.map((agent) => (
               <PersonAgent
@@ -302,6 +319,16 @@ function AgentPanel({ agent }: { agent: FloorAgent | null }) {
         <div>
           <dt>Department</dt>
           <dd style={{ color: agent.color }}>{agent.departmentName}</dd>
+        </div>
+        <div>
+          <dt>Station</dt>
+          <dd>
+            {agent.needsWorkbench
+              ? agent.atWorkbench
+                ? `At ${agent.benchStyle || 'desk'} workbench`
+                : `${agent.benchStyle || 'desk'} workbench (away)`
+              : 'Open floor'}
+          </dd>
         </div>
         <div>
           <dt>Doing now</dt>

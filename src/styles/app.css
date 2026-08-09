@@ -611,7 +611,7 @@ td {
 
 .floor-metrics {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.55rem;
   margin-bottom: 0.85rem;
 }
@@ -695,6 +695,91 @@ td {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: color-mix(in srgb, var(--zone) 85%, white);
+}
+
+/* Workbenches — stations for desk roles */
+.bench {
+  position: absolute;
+  width: 72px;
+  height: 48px;
+  margin: -40px 0 0 -36px;
+  z-index: 3;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.bench--hidden {
+  opacity: 0.1;
+}
+
+.bench__svg {
+  width: 72px;
+  height: 42px;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+}
+
+.bench__top {
+  fill: color-mix(in srgb, var(--bench) 42%, #1a2228);
+  stroke: color-mix(in srgb, var(--bench) 70%, #0a1014);
+  stroke-width: 1;
+}
+
+.bench__leg {
+  fill: color-mix(in srgb, var(--bench) 28%, #0d1216);
+}
+
+.bench__screen {
+  fill: #0a1218;
+  stroke: color-mix(in srgb, var(--bench) 65%, #6dcaa8);
+  stroke-width: 1.2;
+}
+
+.bench__screen--2 {
+  stroke: color-mix(in srgb, var(--bench) 45%, #8ab4d4);
+}
+
+.bench__tool {
+  fill: color-mix(in srgb, var(--bench) 35%, #243038);
+  stroke: color-mix(in srgb, var(--bench) 55%, transparent);
+  stroke-width: 1;
+}
+
+.bench--hot .bench__screen {
+  fill: #102028;
+  stroke: #6dcaa8;
+}
+
+.bench--hot .bench__top {
+  fill: color-mix(in srgb, var(--bench) 55%, #243038);
+}
+
+.bench__label {
+  display: block;
+  text-align: center;
+  font-size: 0.48rem;
+  letter-spacing: 0.03em;
+  color: color-mix(in srgb, var(--bench) 75%, #c8d4ce);
+  text-shadow: 0 1px 2px #000;
+  margin-top: -2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 72px;
+}
+
+.bench--production .bench__tool {
+  fill: color-mix(in srgb, var(--bench) 40%, #3a2a18);
+}
+
+.bench--lab .bench__tool {
+  fill: color-mix(in srgb, var(--bench) 30%, #1a2438);
+}
+
+.bench--code .bench__screen,
+.bench--security .bench__screen {
+  stroke: #6dcaa8;
 }
 
 /* People on the campus */
@@ -793,6 +878,43 @@ td {
 
 .person.idle:not(.selected) {
   animation: idle-breathe 2.4s ease-in-out infinite;
+}
+
+.person.at-bench {
+  z-index: 6;
+  animation: bench-sway 2.8s ease-in-out infinite;
+}
+
+.person.at-bench .person__leg--l {
+  transform: rotate(82deg) translate(2px, -4px);
+}
+
+.person.at-bench .person__leg--r {
+  transform: rotate(98deg) translate(-2px, -4px);
+}
+
+.person.at-bench .person__arm--l {
+  animation: type-l 0.7s ease-in-out infinite alternate;
+}
+
+.person.at-bench .person__arm--r {
+  animation: type-r 0.7s ease-in-out infinite alternate-reverse;
+}
+
+.person.at-bench .person__shoe {
+  opacity: 0.55;
+}
+
+.person.at-bench .work-preview {
+  left: 62%;
+  bottom: calc(100% + 2px);
+  width: 96px;
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(0.95);
+}
+
+.person.at-bench.selected .work-preview {
+  transform: translateX(-50%) translateY(0) scale(1);
 }
 
 .person__label {
@@ -905,6 +1027,34 @@ td {
   }
   to {
     transform: rotate(-18deg);
+  }
+}
+
+@keyframes type-l {
+  from {
+    transform: rotate(28deg);
+  }
+  to {
+    transform: rotate(48deg);
+  }
+}
+
+@keyframes type-r {
+  from {
+    transform: rotate(-48deg);
+  }
+  to {
+    transform: rotate(-28deg);
+  }
+}
+
+@keyframes bench-sway {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(1px);
   }
 }
 

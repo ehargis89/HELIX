@@ -25,6 +25,53 @@ function hashOffset(id: string, salt: number): number {
   return (h % 1000) / 1000
 }
 
+/** Roles that work at a station instead of open-floor wandering while on task. */
+function needsWorkbench(role: string, department: string): boolean {
+  const r = role.toLowerCase()
+  if (r === 'ceo' || r.includes('cho')) return false
+  if (
+    department === 'production' ||
+    department === 'engineering' ||
+    department === 'it' ||
+    department === 'quality' ||
+    department === 'rnd' ||
+    department === 'legal' ||
+    department === 'finance' ||
+    department === 'security' ||
+    department === 'growth' ||
+    department === 'people'
+  )
+    return true
+  return (
+    r.includes('engineer') ||
+    r.includes('worker') ||
+    r.includes('analyst') ||
+    r.includes('inspector') ||
+    r.includes('research') ||
+    r.includes('counsel') ||
+    r.includes('admin') ||
+    r.includes('lead') ||
+    r.includes('manager') ||
+    r.includes('ciso') ||
+    r.includes('cto') ||
+    r.includes('cfo')
+  )
+}
+
+function benchStyleFor(department: string, role: string): string {
+  const r = role.toLowerCase()
+  if (department === 'production' || r.includes('production') || r.includes('floor')) return 'production'
+  if (department === 'rnd' || r.includes('research')) return 'lab'
+  if (department === 'engineering' || department === 'it' || r.includes('engineer') || r.includes('systems'))
+    return 'code'
+  if (department === 'quality' || r.includes('qa') || r.includes('quality')) return 'qa'
+  if (department === 'legal' || r.includes('counsel')) return 'legal'
+  if (department === 'finance' || r.includes('cfo') || r.includes('finance')) return 'finance'
+  if (department === 'security' || r.includes('security') || r.includes('ciso')) return 'security'
+  if (department === 'growth') return 'growth'
+  return 'desk'
+}
+
 function inferWorkVisual(input: {
   department: string
   role: string
@@ -169,6 +216,20 @@ export function getFloorSnapshot() {
     .all()
 
   const now = Date.now() / 1000
+  const benches: {
+    id: string
+    agentId: string
+    department: string
+    style: string
+    color: string
+    label: string
+    x: number
+    y: number
+    occupied: boolean
+  }[] = []
+
+  // Stable bench slots per department for anyone who needs a station
+  const benchIndexByDept: Record<string, number> = {}
 
   const agents = workers.map((w, idx) => {
     const zone = DEPARTMENT_META[w.department] ?? {
@@ -181,6 +242,36 @@ export function getFloorSnapshot() {
     }
     const peers = byDept[w.department] ?? [w]
     const peerIndex = peers.findIndex((p) => p.id === w.id)
+    const wantsBench = needsWorkbench(w.role, w.department)
+    const atBenchStatuses = ['working', 'reviewing', 'producing', 'scripting', 'hiring', 'idle']
+    const seated = wantsBench && atBenchStatuses.includes(w.status)
+    const meeting = w.status === 'meeting'
+
+    let benchX = 0
+    let benchY = 0
+    let benchStyle = 'desk'
+    if (wantsBench) {
+      const slot = benchIndexByDept[w.department] ?? 0
+      benchIndexByDept[w.department] = slot + 1
+      const cols = Math.max(2, Math.min(3, Math.ceil(Math.sqrt(peers.filter((p) => needsWorkbench(p.role, p.department)).length || 1))))
+      const row = Math.floor(slot / cols)
+      const col = slot % cols
+      benchX = zone.x + 6 + (col / Math.max(cols - 1, 1)) * (zone.w - 12)
+      benchY = zone.y + 10 + (row / Math.max(2, 1)) * Math.min(zone.h - 14, 12)
+      benchStyle = benchStyleFor(w.department, w.role)
+      benches.push({
+        id: `bench-${w.id}`,
+        agentId: w.id,
+        department: w.department,
+        style: benchStyle,
+        color: zone.color,
+        label: `${w.name.split(/[,\s]/)[0]}'s bench`,
+        x: benchX,
+        y: benchY,
+        occupied: seated && !meeting,
+      })
+    }
+
     const cols = Math.max(2, Math.ceil(Math.sqrt(peers.length)))
     const row = Math.floor(peerIndex / cols)
     const col = peerIndex % cols
@@ -190,16 +281,31 @@ export function getFloorSnapshot() {
     const active = ['working', 'reviewing', 'hiring', 'meeting', 'producing', 'scripting'].includes(
       w.status,
     )
-    // Active people walk larger loops; idle people shift slightly
     const phase = hashOffset(w.id, 11) * Math.PI * 2
-    const speed = active ? 0.55 + hashOffset(w.id, 13) * 0.45 : 0.12 + hashOffset(w.id, 17) * 0.1
-    const ampX = active ? Math.min(zone.w * 0.28, 7) : 1.2
-    const ampY = active ? Math.min(zone.h * 0.28, 5.5) : 0.9
-    const wanderX = Math.sin(now * speed + phase) * ampX
-    const wanderY = Math.cos(now * speed * 0.85 + phase * 1.3) * ampY
-    const x = Math.min(zone.x + zone.w - 3, Math.max(zone.x + 3, homeX + wanderX))
-    const y = Math.min(zone.y + zone.h - 3, Math.max(zone.y + 6, homeY + wanderY))
-    const facing = Math.cos(now * speed + phase) >= 0 ? 'right' : 'left'
+    let x: number
+    let y: number
+    let facing: 'left' | 'right'
+    let moving: boolean
+
+    if (seated && !meeting) {
+      // Dock in front of their workbench — light lean/sway only
+      const sway = Math.sin(now * 0.9 + phase) * 0.35
+      x = Math.min(96, Math.max(3, benchX + sway))
+      y = Math.min(94, Math.max(5, benchY + 4.2))
+      facing = 'right'
+      moving = false
+    } else {
+      const speed = active ? 0.55 + hashOffset(w.id, 13) * 0.45 : 0.12 + hashOffset(w.id, 17) * 0.1
+      const ampX = active ? Math.min(zone.w * 0.28, 7) : 1.2
+      const ampY = active ? Math.min(zone.h * 0.28, 5.5) : 0.9
+      const wanderX = Math.sin(now * speed + phase) * ampX
+      const wanderY = Math.cos(now * speed * 0.85 + phase * 1.3) * ampY
+      x = Math.min(zone.x + zone.w - 3, Math.max(zone.x + 3, homeX + wanderX))
+      y = Math.min(zone.y + zone.h - 3, Math.max(zone.y + 6, homeY + wanderY))
+      facing = Math.cos(now * speed + phase) >= 0 ? 'right' : 'left'
+      moving = active
+    }
+
     const order = w.currentOrderId ? orderMap.get(w.currentOrderId) : null
     const skinTone = ['#e8c4a8', '#d4a574', '#c68642', '#8d5524', '#f1c27d', '#ffdbac'][
       Math.floor(hashOffset(w.id, 19) * 6)
@@ -222,7 +328,10 @@ export function getFloorSnapshot() {
       y,
       facing,
       skinTone,
-      moving: active,
+      moving,
+      atWorkbench: seated && !meeting,
+      needsWorkbench: wantsBench,
+      benchStyle,
       revenueDisplay: formatUsd(w.revenueAttributedCents),
       currentOrder: order,
       activity,
@@ -248,8 +357,10 @@ export function getFloorSnapshot() {
       headcount: agents.length,
       activeAgents: agents.filter((a) => a.status !== 'idle').length,
       inFlightOrders: inFlight.length,
+      workbenches: benches.length,
     },
     departments,
+    benches,
     agents,
     inFlight,
     events,
