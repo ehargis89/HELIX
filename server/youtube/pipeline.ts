@@ -28,6 +28,7 @@ export type YtStatus =
   | 'scripting'
   | 'voice_brief'
   | 'visual_brief'
+  | 'editing'
   | 'qa'
   | 'ready'
   | 'failed'
