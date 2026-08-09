@@ -33,10 +33,13 @@ export function youtubeClientConfigured() {
 }
 
 export function youtubeRedirectUri() {
-  return (
-    process.env.YOUTUBE_REDIRECT_URI?.trim() ||
-    `http://127.0.0.1:${process.env.PORT || 8787}/api/youtube/oauth/callback`
-  )
+  // Prefer the Vite/public URL so browser OAuth callbacks hit the same origin
+  // Erik already has open (port-forwarded 5173), which proxies /api → 8787.
+  if (process.env.YOUTUBE_REDIRECT_URI?.trim()) {
+    return process.env.YOUTUBE_REDIRECT_URI.trim()
+  }
+  const publicUrl = (process.env.PUBLIC_URL || 'http://127.0.0.1:5173').replace(/\/$/, '')
+  return `${publicUrl}/api/youtube/oauth/callback`
 }
 
 export function youtubePrivacy(): YoutubePrivacy {
