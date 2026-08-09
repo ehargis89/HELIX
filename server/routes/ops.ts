@@ -10,6 +10,7 @@ import {
 } from '../workers/promotions.js'
 import { listWorkers } from '../workers/roster.js'
 import { listRecentCodeImprovements } from '../workers/software.js'
+import { getTrainingBoard, listRecentTrainingSessions } from '../workers/training.js'
 
 export const opsRouter = Router()
 
@@ -113,6 +114,7 @@ opsRouter.get('/summary', (_req, res) => {
     leanImprovements: listRecentLeanImprovements(8),
     codeImprovements: listRecentCodeImprovements(8),
     promotions: getPromotionBoard(12),
+    training: getTrainingBoard(12),
     stripeConfigured: Boolean(process.env.STRIPE_SECRET_KEY),
     openaiConfigured: Boolean(process.env.OPENAI_API_KEY),
   })
@@ -147,6 +149,15 @@ opsRouter.post('/promotions/review', (_req, res) => {
     offered: offers.length,
     offers,
     board: getPromotionBoard(12),
+  })
+})
+
+opsRouter.get('/training', (_req, res) => {
+  res.json({
+    lead: listWorkers().find((w) => w.id === 'train-01') ?? null,
+    trainer: listWorkers().find((w) => w.id === 'train-02') ?? null,
+    board: getTrainingBoard(40),
+    recent: listRecentTrainingSessions(40),
   })
 })
 

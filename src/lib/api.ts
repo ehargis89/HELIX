@@ -193,6 +193,7 @@ export interface FloorSnapshot {
     leanLevel?: number
     promotions?: number
     promotedHeadcount?: number
+    trainingSessions?: number
   }
   lean?: {
     stageMsFactor: number
@@ -234,6 +235,30 @@ export interface FloorSnapshot {
       score: number
       bonusCents: number
       reason: string
+    }[]
+  }
+  training?: {
+    academyLabel: string
+    cohort: {
+      id: string
+      name: string
+      role: string
+      department: string
+      jobsCompleted: number
+      level: number
+      reason: string
+    }[]
+    recent: {
+      id: string
+      ts: string
+      orderId: string | null
+      trainerId: string
+      trainerName: string
+      traineeId: string
+      traineeName: string
+      department: string
+      drill: string
+      note: string
     }[]
   }
   departments: {

@@ -145,6 +145,12 @@ export function Floor() {
           <span>Promoted</span>
           <strong>{snap.metrics.promotedHeadcount ?? 0}</strong>
         </div>
+        <div
+          className={`metric ${(snap.metrics.trainingSessions ?? 0) > 0 ? 'metric--train' : ''}`}
+        >
+          <span>Trained</span>
+          <strong>{snap.metrics.trainingSessions ?? snap.training?.recent?.length ?? 0}</strong>
+        </div>
         <div className="metric">
           <span>Updated</span>
           <strong>{new Date(snap.ts).toLocaleTimeString()}</strong>
@@ -337,6 +343,46 @@ export function Floor() {
                         </span>
                         <em>
                           {p.jobsCompleted} jobs · {p.revenueDisplay}
+                        </em>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>
+            )}
+          </section>
+
+          <section className="panel train-panel">
+            <header className="panel-head">
+              <h2>Training</h2>
+              <span>{snap.training?.recent?.length ?? 0}</span>
+            </header>
+            {!snap.training?.recent?.length && !snap.training?.cohort?.length ? (
+              <p className="muted">Academy coaches the floor after each delivery.</p>
+            ) : (
+              <>
+                {snap.training?.recent?.length ? (
+                  <ul className="promo-list">
+                    {snap.training.recent.slice(0, 4).map((s) => (
+                      <li key={s.id}>
+                        <strong>
+                          {s.trainerName} → {s.traineeName}
+                        </strong>
+                        <span>{s.drill.split('—')[0]?.trim() || s.drill}</span>
+                        <em style={{ textTransform: 'capitalize' }}>{s.department}</em>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <ul className="promo-list">
+                    {snap.training?.cohort?.slice(0, 4).map((c) => (
+                      <li key={c.id}>
+                        <strong>{c.name}</strong>
+                        <span>
+                          {c.role} · {c.reason}
+                        </span>
+                        <em>
+                          {c.jobsCompleted} jobs · L{c.level}
                         </em>
                       </li>
                     ))}

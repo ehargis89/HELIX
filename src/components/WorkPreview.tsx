@@ -16,6 +16,7 @@ export type WorkKind =
   | 'maintenance'
   | 'shipping'
   | 'waste'
+  | 'training'
   | 'meeting'
   | 'idle'
 
@@ -37,6 +38,7 @@ const TITLES: Record<WorkKind, string> = {
   maintenance: 'Line preflight',
   shipping: 'Dispatch pack',
   waste: 'Waste sweep',
+  training: 'Coaching session',
   meeting: 'Team sync',
   idle: 'Standby desk',
 }
@@ -83,6 +85,7 @@ export function WorkPreview({
         {kind === 'maintenance' && <MaintenanceArt />}
         {kind === 'shipping' && <ShippingArt />}
         {kind === 'waste' && <WasteArt />}
+        {kind === 'training' && <TrainingArt />}
         {kind === 'meeting' && <MeetingArt />}
         {kind === 'idle' && <IdleArt />}
       </svg>
@@ -291,6 +294,20 @@ function WasteArt() {
   )
 }
 
+function TrainingArt() {
+  return (
+    <g>
+      <rect x="14" y="12" width="68" height="40" rx="4" fill="rgba(0,0,0,0.3)" stroke="#c49a6c" strokeWidth="1.2" />
+      <circle cx="34" cy="28" r="10" fill="rgba(154,107,74,0.4)" stroke="#9a6b4a" strokeWidth="1.3" />
+      <circle cx="34" cy="24" r="3.5" fill="rgba(238,243,241,0.25)" stroke="#eef3f1" strokeWidth="1.1" />
+      <path d="M26 36c2-5 6-7 8-7s6 2 8 7" fill="none" stroke="#eef3f1" strokeWidth="1.2" />
+      <path d="M52 20h22M52 28h18M52 36h20" stroke="rgba(238,243,241,0.5)" strokeWidth="1.2" />
+      <circle cx="70" cy="44" r="5" fill="none" stroke="#c8a45a" strokeWidth="1.3" />
+      <path d="M70 41v3l2 1.5" stroke="#c8a45a" strokeWidth="1.2" fill="none" />
+    </g>
+  )
+}
+
 function MeetingArt() {
   return (
     <g fill="rgba(255,255,255,0.12)" stroke="#eef3f1" strokeWidth="1.2">
@@ -343,6 +360,15 @@ export function inferWorkKind(input: {
   )
     return 'security'
   if (hay.includes('qa') || hay.includes('quality') || hay.includes('inspect')) return 'qa'
+  if (
+    hay.includes('training') ||
+    hay.includes('coach') ||
+    hay.includes('drill') ||
+    hay.includes('academy') ||
+    hay.includes('curriculum') ||
+    input.department === 'training'
+  )
+    return 'training'
   if (
     hay.includes('lean') ||
     hay.includes('5s') ||
@@ -446,6 +472,7 @@ export function inferWorkKind(input: {
   if (input.department === 'maintenance') return 'maintenance'
   if (input.department === 'shipping') return 'shipping'
   if (input.department === 'waste') return 'waste'
+  if (input.department === 'training') return 'training'
   if (input.department === 'rnd') return 'research'
   if (input.department === 'finance') return 'finance'
   return 'idle'

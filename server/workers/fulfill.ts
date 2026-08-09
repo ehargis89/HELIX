@@ -29,6 +29,7 @@ import { creditWorker, setWorkerStatus } from './roster.js'
 import { offerPerformancePromotions } from './promotions.js'
 import { shippingDispatch, shippingIdleRecover } from './shipping.js'
 import { runCodeImprovePass, softwareIdleRecover } from './software.js'
+import { runTrainingSessions, trainingIdleRecover } from './training.js'
 import { wasteIdleRecover, wasteSweep } from './waste.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -441,6 +442,14 @@ export async function fulfillOrder(orderId: string): Promise<void> {
     // CHO offers promotions to top performers after a successful ship
     offerPerformancePromotions({ orderId, maxOffers: 2 })
 
+    // Training Academy coaches low-rep / recovering / freshly promoted bots
+    runTrainingSessions({
+      orderId,
+      productName: product.name,
+      shareCents: Math.round(share * 0.6),
+      maxSessions: 2,
+    })
+
     await runLeanFiveSPass({
       orderId,
       productId: product.id,
@@ -476,6 +485,7 @@ export async function fulfillOrder(orderId: string): Promise<void> {
     softwareIdleRecover()
     shippingIdleRecover()
     wasteIdleRecover()
+    trainingIdleRecover()
   }
 }
 

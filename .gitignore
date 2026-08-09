@@ -23,6 +23,7 @@ data/eng/
 data/shipping/
 data/media/
 data/promotions/
+data/training/
 data/*.sqlite
 data/*.sqlite-*
 

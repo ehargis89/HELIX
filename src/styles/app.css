@@ -648,6 +648,14 @@ td {
   color: #e0c27a;
 }
 
+.metric--train {
+  border-top-color: #9a6b4a;
+}
+
+.metric--train strong {
+  color: #c49a6c;
+}
+
 .dept-chips {
   display: flex;
   flex-wrap: wrap;
@@ -1164,6 +1172,14 @@ td {
 
 .bench--shipping .bench__tool {
   fill: color-mix(in srgb, var(--bench) 42%, #182430);
+}
+
+.bench--training .bench__screen {
+  fill: rgba(154, 107, 74, 0.55);
+}
+
+.bench--training .bench__tool {
+  fill: rgba(196, 154, 108, 0.55);
 }
 
 .bench--waste .bench__screen {

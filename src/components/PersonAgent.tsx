@@ -42,6 +42,10 @@ function idlePrompt(agent: FloorAgent): string {
   if (dept === 'it') return 'Cluster healthy…'
   if (dept === 'rnd' || role.includes('research')) return 'Lab on standby…'
   if (role.includes('cho') || dept === 'people') return 'Capacity open…'
+  if (dept === 'training' || role.includes('train') || role.includes('coach'))
+    return role.includes('lead') || agent.id === 'train-01'
+      ? 'Academy open — next cohort…'
+      : 'Drills stocked — waiting on enroll…'
   return 'Standing by for work…'
 }
 

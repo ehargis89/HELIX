@@ -3,6 +3,7 @@ import { formatUsd, getProduct } from './products.js'
 import { getLeanSnapshot } from './workers/lean.js'
 import { getPromotionBoard, listRecentPromotions } from './workers/promotions.js'
 import { listWorkers, WORKER_SEEDS } from './workers/roster.js'
+import { getTrainingBoard } from './workers/training.js'
 
 const OUTFIT_BY_ID = new Map(
   WORKER_SEEDS.filter((w) => w.outfitColor).map((w) => [w.id, w.outfitColor as string]),
@@ -20,12 +21,13 @@ export const DEPARTMENT_META: Record<
   quality: { name: 'Quality Gate', color: '#8a6bb5', x: 60, y: 2, w: 12, h: 28 },
   security: { name: 'Security Wing', color: '#d45d4c', x: 73, y: 2, w: 13, h: 28 },
   pmo: { name: 'PMO Office', color: '#6b8f9e', x: 87, y: 2, w: 12, h: 28 },
-  finance: { name: 'Finance Cell', color: '#4a8f6a', x: 1, y: 32, w: 15, h: 28 },
-  legal: { name: 'Legal Chamber', color: '#b08d57', x: 17, y: 32, w: 15, h: 28 },
-  people: { name: 'People Ops', color: '#b8734a', x: 33, y: 32, w: 15, h: 28 },
-  rnd: { name: 'R&D Lab', color: '#5b7fd6', x: 49, y: 32, w: 16, h: 28 },
-  engineering: { name: 'Engineering Bay', color: '#2f6f8f', x: 66, y: 32, w: 17, h: 28 },
-  it: { name: 'IT Ops', color: '#6a7a4e', x: 84, y: 32, w: 15, h: 28 },
+  finance: { name: 'Finance Cell', color: '#4a8f6a', x: 1, y: 32, w: 13, h: 28 },
+  legal: { name: 'Legal Chamber', color: '#b08d57', x: 15, y: 32, w: 13, h: 28 },
+  people: { name: 'People Ops', color: '#b8734a', x: 29, y: 32, w: 12, h: 28 },
+  training: { name: 'Training Academy', color: '#9a6b4a', x: 42, y: 32, w: 13, h: 28 },
+  rnd: { name: 'R&D Lab', color: '#5b7fd6', x: 56, y: 32, w: 13, h: 28 },
+  engineering: { name: 'Engineering Bay', color: '#2f6f8f', x: 70, y: 32, w: 14, h: 28 },
+  it: { name: 'IT Ops', color: '#6a7a4e', x: 85, y: 32, w: 14, h: 28 },
   production: { name: 'Production Floor', color: '#3d8b7a', x: 1, y: 62, w: 26, h: 36 },
   editing: { name: 'Video Edit Bay', color: '#8b5a9e', x: 28, y: 62, w: 12, h: 36 },
   maintenance: { name: 'Maintenance Bay', color: '#9a7a4a', x: 41, y: 62, w: 12, h: 36 },
@@ -53,6 +55,11 @@ const WORKFLOW_EDGES: {
   { id: 'intake', from: 'executive', to: 'pmo', label: 'Intake', kind: 'main', whenStatuses: ['paid', 'queued', 'in_progress'] },
   { id: 'fund', from: 'finance', to: 'people', label: 'Fund capacity', kind: 'main', whenStatuses: ['paid', 'queued', 'in_progress'] },
   { id: 'staff', from: 'people', to: 'production', label: 'Staff line', kind: 'main', whenStatuses: ['queued', 'in_progress'] },
+  { id: 'enroll', from: 'people', to: 'training', label: 'Enroll', kind: 'main', whenStatuses: ['queued', 'in_progress', 'qa_review'], whenDeptsActive: true },
+  { id: 'coach', from: 'training', to: 'production', label: 'Coach line', kind: 'main', whenStatuses: ['in_progress', 'qa_review'], whenDeptsActive: true },
+  { id: 'promo-ramp', from: 'training', to: 'people', label: 'Promo ramp', kind: 'support', whenStatuses: [], whenDeptsActive: true },
+  { id: 'skill-up', from: 'training', to: 'engineering', label: 'Skill-up', kind: 'support', whenStatuses: [], whenDeptsActive: true },
+  { id: 'edit-drill', from: 'training', to: 'editing', label: 'Edit drill', kind: 'support', whenStatuses: ['in_progress'], whenDeptsActive: true },
   { id: 'plan', from: 'pmo', to: 'production', label: 'Run job', kind: 'main', whenStatuses: ['queued', 'in_progress'] },
   { id: 'creative', from: 'marketing', to: 'production', label: 'Creative', kind: 'support', whenStatuses: ['in_progress'], whenDeptsActive: true },
   { id: 'media-brief', from: 'marketing', to: 'media', label: 'Media brief', kind: 'main', whenStatuses: ['paid', 'queued', 'in_progress'], whenDeptsActive: true },
@@ -319,6 +326,7 @@ function needsWorkbench(role: string, department: string): boolean {
     department === 'waste' ||
     department === 'shipping' ||
     department === 'people' ||
+    department === 'training' ||
     department === 'lean' ||
     department === 'pmo'
   )
@@ -331,6 +339,7 @@ function needsWorkbench(role: string, department: string): boolean {
     r.includes('research') ||
     r.includes('shipping') ||
     r.includes('media') ||
+    r.includes('train') ||
     r.includes('counsel') ||
     r.includes('admin') ||
     r.includes('lead') ||
@@ -374,6 +383,8 @@ function benchStyleFor(department: string, role: string): string {
   if (department === 'security' || r.includes('security') || r.includes('ciso')) return 'security'
   if (department === 'marketing' || r.includes('marketing')) return 'marketing'
   if (department === 'media' || r.includes('media')) return 'media'
+  if (department === 'training' || r.includes('train') || r.includes('coach') || r.includes('academy'))
+    return 'training'
   if (department === 'editing' || r.includes('edit')) return 'editing'
   if (department === 'growth') return 'growth'
   if (department === 'lean' || r.includes('lean') || r.includes('5s') || r.includes('kaizen')) return 'lean'
@@ -420,9 +431,16 @@ function inferMood(input: {
     hay.includes('delivered') ||
     hay.includes('sponsored') ||
     hay.includes('cleared') ||
-    hay.includes('shipped')
+    hay.includes('shipped') ||
+    hay.includes('coached') ||
+    hay.includes('trained')
   ) {
-    return input.jobsCompleted > 0 || hay.includes('promoted') ? 'proud' : 'happy'
+    return input.jobsCompleted > 0 || hay.includes('promoted') || hay.includes('coached')
+      ? 'proud'
+      : 'happy'
+  }
+  if (hay.includes('coaching') || hay.includes('training') || hay.includes('drill')) {
+    return 'curious'
   }
   if (status === 'idle' && !input.currentOrderId) {
     // Long-tenured idle bots look a touch tired; fresh ones stay calm.
@@ -486,6 +504,18 @@ function inferWorkVisual(input: {
     return { kind: 'security', title: hay.includes('cyber') ? 'Cyber clearance' : 'Outbound security scrub' }
   if (hay.includes('qa') || hay.includes('quality') || hay.includes('inspect'))
     return { kind: 'qa', title: product ? `QA: ${product}` : 'Quality gate' }
+  if (
+    hay.includes('training') ||
+    hay.includes('coach') ||
+    hay.includes('drill') ||
+    hay.includes('academy') ||
+    hay.includes('curriculum') ||
+    input.department === 'training'
+  )
+    return {
+      kind: 'training',
+      title: hay.includes('drill') ? 'Drill block' : product ? `Coach: ${product}` : 'Coaching session',
+    }
   if (
     hay.includes('lean') ||
     hay.includes('5s') ||
@@ -598,6 +628,7 @@ function inferWorkVisual(input: {
   if (input.department === 'maintenance') return { kind: 'maintenance', title: 'Preventive ready' }
   if (input.department === 'shipping') return { kind: 'shipping', title: 'Dock standby' }
   if (input.department === 'waste') return { kind: 'waste', title: 'Muda watch' }
+  if (input.department === 'training') return { kind: 'training', title: 'Academy standby' }
   if (input.department === 'production' || input.department === 'growth')
     return { kind: 'content', title: product || 'Content work' }
   return { kind: 'idle', title: input.activity.slice(0, 42) || 'Standing by' }
@@ -919,6 +950,7 @@ export function getFloorSnapshot() {
   const lean = getLeanSnapshot()
   const promotions = getPromotionBoard(8)
   const recentPromos = listRecentPromotions(8)
+  const training = getTrainingBoard(8)
 
   return {
     ts: new Date().toISOString(),
@@ -936,9 +968,11 @@ export function getFloorSnapshot() {
       leanLevel: lean.level,
       promotions: recentPromos.length,
       promotedHeadcount: agents.filter((a) => (a.level ?? 0) > 0).length,
+      trainingSessions: training.recent.length,
     },
     lean,
     promotions,
+    training,
     departments,
     bottlenecks,
     flows,

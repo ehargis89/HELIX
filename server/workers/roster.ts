@@ -16,6 +16,21 @@ export const WORKER_SEEDS: WorkerSeed[] = [
   { id: 'cfo-01', name: 'Miles Chen', role: 'CFO', department: 'finance', focus: 'Cash, margins, payout readiness' },
   { id: 'cto-01', name: 'Nova Okonkwo', role: 'CTO', department: 'engineering', focus: 'Delivery systems & model routing' },
   { id: 'cho-01', name: 'Reed Alcott', role: 'CHO', department: 'people', focus: 'Staffing fulfillment capacity' },
+  {
+    id: 'train-01',
+    name: 'Mara Ellison',
+    role: 'Training Lead',
+    department: 'training',
+    focus: 'HELIX Academy — drills, promotion ramps, and floor skill-ups after every ship',
+    outfitColor: '#c49a6c',
+  },
+  {
+    id: 'train-02',
+    name: 'Drill',
+    role: 'Trainer',
+    department: 'training',
+    focus: 'Run hands-on coaching blocks for low-rep and recovering bots',
+  },
   { id: 'ciso-01', name: 'Kade Mercer', role: 'CISO', department: 'security', focus: 'Client data handling controls' },
   { id: 'sec-01', name: 'Sentry-7', role: 'Security Analyst', department: 'security', focus: 'PII scrub on outbound packs' },
   {
