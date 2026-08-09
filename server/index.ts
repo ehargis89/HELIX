@@ -13,6 +13,7 @@ import { handleGithubWebhook } from './routes/githubWebhook.js'
 import { youtubeRouter } from './routes/youtube.js'
 import { pumpDistributeQueue } from './distribute/pipeline.js'
 import { pumpQueue } from './workers/fulfill.js'
+import { runIdleWorkPump } from './workers/idleWork.js'
 import { ensureWorkersSeeded } from './workers/roster.js'
 import { ensureChannelSeeded } from './youtube/channel.js'
 import { pumpYoutubeQueue } from './youtube/pipeline.js'
@@ -110,3 +111,8 @@ setInterval(() => {
 setInterval(() => {
   void pumpDistributeQueue()
 }, 3000)
+
+/** If someone is idle, find subscribe-growth / desk work for them. */
+setInterval(() => {
+  void runIdleWorkPump()
+}, 12000)
