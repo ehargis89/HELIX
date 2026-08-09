@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { PersonAgent } from '../components/PersonAgent'
 import { Workbench, type BenchStyle } from '../components/Workbench'
 import { WorkflowArrows } from '../components/WorkflowArrows'
+import { ZoneWorkBoard } from '../components/ZoneWorkBoard'
 import { api, type FloorAgent, type FloorSnapshot } from '../lib/api'
 
 export function Floor() {
@@ -79,7 +80,7 @@ export function Floor() {
           </p>
           <h1>HELIX Floor</h1>
           <p className="lede">
-            Desk roles dock at workbenches. Arrows show the live fulfillment pipeline across the campus.
+            Work images sit in each department board. Arrows show the live fulfillment pipeline.
           </p>
         </div>
         <div className="floor-top__actions">
@@ -169,6 +170,13 @@ export function Floor() {
                   {d.name}
                   {d.active > 0 ? ` · ${d.active} live` : ''}
                 </span>
+                <ZoneWorkBoard
+                  agents={snap.agents.filter((a) => a.department === d.id)}
+                  color={d.color}
+                  selectedId={selectedId}
+                  hidden={filterDept !== 'all' && filterDept !== d.id}
+                  onSelect={setSelectedId}
+                />
               </div>
             ))}
             <WorkflowArrows

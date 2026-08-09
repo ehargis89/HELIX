@@ -1,5 +1,4 @@
 import type { FloorAgent } from '../lib/api'
-import { inferWorkKind, WorkPreview, type WorkKind } from './WorkPreview'
 
 type PersonAgentProps = {
   agent: FloorAgent & { facing?: string; skinTone?: string; moving?: boolean }
@@ -13,18 +12,6 @@ export function PersonAgent({ agent, selected, hidden, onSelect }: PersonAgentPr
   const skin = agent.skinTone || '#e8c4a8'
   const atBench = Boolean(agent.atWorkbench)
   const moving = !atBench && Boolean(agent.moving ?? agent.pulse)
-  const kind = (agent.workKind as WorkKind) ||
-    inferWorkKind({
-      department: agent.department,
-      role: agent.role,
-      status: agent.status,
-      activity: agent.activity,
-      productName: agent.currentOrder?.productName,
-    })
-  const workTitle =
-    agent.workTitle ||
-    agent.currentOrder?.productName ||
-    (agent.status === 'idle' ? 'Standing by' : agent.activity)
 
   return (
     <button
@@ -36,7 +23,6 @@ export function PersonAgent({ agent, selected, hidden, onSelect }: PersonAgentPr
         selected ? 'selected' : '',
         atBench ? 'at-bench' : moving ? 'walking' : 'idle',
         hidden ? 'hidden' : '',
-        kind !== 'idle' || selected || atBench ? 'has-work' : '',
       ]
         .filter(Boolean)
         .join(' ')}
@@ -49,7 +35,6 @@ export function PersonAgent({ agent, selected, hidden, onSelect }: PersonAgentPr
       onClick={() => onSelect(agent.id)}
       title={`${agent.name}: ${agent.activity}${atBench ? ' · at workbench' : ''}`}
     >
-      <WorkPreview kind={kind} title={workTitle} accent={agent.color} />
       <svg className="person__svg" viewBox="0 0 40 64" aria-hidden>
         <circle className="person__head" cx="20" cy="10" r="7" />
         <path

@@ -29,14 +29,19 @@ export function WorkPreview({
   kind,
   title,
   accent,
+  compact = false,
 }: {
   kind: WorkKind
   title?: string
   accent: string
+  compact?: boolean
 }) {
   const label = title || TITLES[kind]
   return (
-    <span className={`work-preview work-preview--${kind}`} style={{ ['--wp' as string]: accent }}>
+    <span
+      className={`work-preview work-preview--${kind} ${compact ? 'work-preview--compact' : ''}`}
+      style={{ ['--wp' as string]: accent }}
+    >
       <svg className="work-preview__art" viewBox="0 0 96 64" aria-hidden>
         <defs>
           <linearGradient id={`g-${kind}`} x1="0" y1="0" x2="1" y2="1">
