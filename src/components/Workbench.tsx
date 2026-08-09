@@ -8,6 +8,7 @@ export type BenchStyle =
   | 'marketing'
   | 'editing'
   | 'maintenance'
+  | 'waste'
   | 'legal'
   | 'finance'
   | 'security'
@@ -124,6 +125,15 @@ export function Workbench({
             <path d="M74 40h24" stroke="rgba(238,243,241,0.35)" strokeWidth="1.1" />
           </>
         ) : null}
+        {style === 'waste' ? (
+          <>
+            <rect x="24" y="12" width="36" height="22" rx="2" className="bench__screen" />
+            <path d="M32 16h16l2 14H30z" className="bench__tool" />
+            <path d="M30 16h20" stroke="rgba(168,184,146,0.8)" strokeWidth="1.2" />
+            <rect x="70" y="14" width="24" height="20" rx="2" className="bench__tool" />
+            <path d="M74 20h16M74 26h12M74 32h14" stroke="rgba(238,243,241,0.4)" strokeWidth="1.1" />
+          </>
+        ) : null}
         {style === 'legal' || style === 'finance' || style === 'desk' ? (
           <>
             <rect x="22" y="12" width="38" height="22" rx="2" className="bench__screen" />
@@ -157,6 +167,8 @@ export function benchStyleFor(department: string, role: string): BenchStyle {
   if (department === 'marketing' || r.includes('marketing')) return 'marketing'
   if (department === 'editing' || r.includes('edit')) return 'editing'
   if (department === 'maintenance' || r.includes('maintenance') || r.includes('maint')) return 'maintenance'
+  if (department === 'waste' || r.includes('waste') || r.includes('scrap') || r.includes('recycle'))
+    return 'waste'
   if (department === 'growth') return 'growth'
   if (department === 'lean' || r.includes('lean') || r.includes('5s') || r.includes('kaizen')) return 'lean'
   if (department === 'pmo' || r.includes('project') || r.includes('program')) return 'pmo'

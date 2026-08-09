@@ -13,6 +13,7 @@ export type WorkKind =
   | 'marketing'
   | 'edit'
   | 'maintenance'
+  | 'waste'
   | 'meeting'
   | 'idle'
 
@@ -31,6 +32,7 @@ const TITLES: Record<WorkKind, string> = {
   marketing: 'Campaign creative',
   edit: 'Timeline edit',
   maintenance: 'Line preflight',
+  waste: 'Waste sweep',
   meeting: 'Team sync',
   idle: 'Standby desk',
 }
@@ -74,6 +76,7 @@ export function WorkPreview({
         {kind === 'marketing' && <MarketingArt />}
         {kind === 'edit' && <EditArt />}
         {kind === 'maintenance' && <MaintenanceArt />}
+        {kind === 'waste' && <WasteArt />}
         {kind === 'meeting' && <MeetingArt />}
         {kind === 'idle' && <IdleArt />}
       </svg>
@@ -242,6 +245,18 @@ function MaintenanceArt() {
   )
 }
 
+function WasteArt() {
+  return (
+    <g>
+      <rect x="14" y="12" width="68" height="40" rx="4" fill="rgba(0,0,0,0.3)" stroke="#a8b892" strokeWidth="1.2" />
+      <path d="M30 20h20l3 24H27z" fill="rgba(107,122,82,0.45)" stroke="#6b7a52" strokeWidth="1.3" />
+      <path d="M28 20h24M36 16h8" stroke="#a8b892" strokeWidth="1.4" />
+      <path d="M58 22h18v24H58z" fill="rgba(255,255,255,0.05)" stroke="#eef3f1" strokeWidth="1.1" />
+      <path d="M62 28h10M62 34h8M62 40h12" stroke="rgba(238,243,241,0.45)" strokeWidth="1.1" />
+    </g>
+  )
+}
+
 function MeetingArt() {
   return (
     <g fill="rgba(255,255,255,0.12)" stroke="#eef3f1" strokeWidth="1.2">
@@ -338,6 +353,15 @@ export function inferWorkKind(input: {
     hay.includes('tooling check')
   )
     return 'maintenance'
+  if (
+    hay.includes('waste') ||
+    hay.includes('scrap') ||
+    hay.includes('purge') ||
+    hay.includes('recycle') ||
+    hay.includes('compost') ||
+    (hay.includes('muda') && hay.includes('sweep'))
+  )
+    return 'waste'
   if (hay.includes('research') || hay.includes('r&d') || hay.includes('hypothesis')) return 'research'
   if (hay.includes('finance') || hay.includes('cash') || hay.includes('cfo') || hay.includes('ledger'))
     return 'finance'
@@ -368,6 +392,7 @@ export function inferWorkKind(input: {
   if (input.department === 'marketing') return 'marketing'
   if (input.department === 'editing') return 'edit'
   if (input.department === 'maintenance') return 'maintenance'
+  if (input.department === 'waste') return 'waste'
   if (input.department === 'rnd') return 'research'
   if (input.department === 'finance') return 'finance'
   return 'idle'

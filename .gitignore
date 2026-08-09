@@ -18,6 +18,7 @@ data/deliverables/
 data/youtube/
 data/distribute/
 data/lean/
+data/waste/
 data/*.sqlite
 data/*.sqlite-*
 

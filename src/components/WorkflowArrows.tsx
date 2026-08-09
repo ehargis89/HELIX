@@ -34,6 +34,7 @@ function packetKind(flow: FloorFlow): PacketKind {
   const id = flow.id
   if (id === 'cash' || id === 'fund' || id === 'win') return 'coin'
   if (id === 'scrub' || id === 'kaizen' || id === 'legal-qa') return 'shield'
+  if (id === 'muda' || id === 'scrub-waste' || id === 'recycle') return 'box'
   if (id === 'qa' || id === 'pm-gate' || id === 'clear') return 'check'
   if (id === 'ship' || id === 'pack' || id === 'plan' || id === 'staff') return 'box'
   if (id === 'creative' || id === 'demand' || id === 'portfolio' || id === 'research') return 'spark'

@@ -1013,6 +1013,14 @@ td {
   fill: color-mix(in srgb, var(--bench) 45%, #2a2218);
 }
 
+.bench--waste .bench__screen {
+  stroke: #a8b892;
+}
+
+.bench--waste .bench__tool {
+  fill: color-mix(in srgb, var(--bench) 40%, #1e2418);
+}
+
 .status-editing {
   color: #c9a0d8;
 }

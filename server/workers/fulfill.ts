@@ -20,6 +20,7 @@ import { mfgCloseout, mfgIdleRecover, mfgLineSetup } from './manufacturing.js'
 import { marketingBrief, marketingCloseout, marketingIdleRecover } from './marketing.js'
 import { pmoCheckpoint, pmoCloseout, pmoKickoff } from './pmo.js'
 import { creditWorker, setWorkerStatus } from './roster.js'
+import { wasteIdleRecover, wasteSweep } from './waste.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const deliverablesDir = path.resolve(__dirname, '../../data/deliverables')
@@ -406,6 +407,8 @@ export async function fulfillOrder(orderId: string): Promise<void> {
       productName: product.name,
       shareCents: share,
     })
+
+    wasteSweep(order, product.name, share)
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
     db.prepare(`UPDATE orders SET status = 'failed', error = ? WHERE id = ?`).run(message, orderId)
@@ -422,6 +425,7 @@ export async function fulfillOrder(orderId: string): Promise<void> {
     editingIdleRecover()
     mfgIdleRecover()
     maintenanceIdleRecover()
+    wasteIdleRecover()
   }
 }
 

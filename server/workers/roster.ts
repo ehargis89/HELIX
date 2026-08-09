@@ -92,6 +92,20 @@ export const WORKER_SEEDS: WorkerSeed[] = [
     focus: 'Gemba walks, muda cuts, and standard-work upgrades after every delivery',
   },
   {
+    id: 'waste-01',
+    name: 'Dana Moss',
+    role: 'Waste Lead',
+    department: 'waste',
+    focus: 'Purge muda: scrap drafts, stale sandboxes, and dead prompt branches',
+  },
+  {
+    id: 'waste-02',
+    name: 'Bin',
+    role: 'Waste Tech',
+    department: 'waste',
+    focus: 'Haul staging leftovers and recycle usable fragments into backlog',
+  },
+  {
     id: 'pm-01',
     name: 'Casey Mendez',
     role: 'Project Manager',

@@ -19,10 +19,11 @@ export const DEPARTMENT_META: Record<
   rnd: { name: 'R&D Lab', color: '#5b7fd6', x: 49, y: 32, w: 16, h: 28 },
   engineering: { name: 'Engineering Bay', color: '#2f6f8f', x: 66, y: 32, w: 17, h: 28 },
   it: { name: 'IT Ops', color: '#6a7a4e', x: 84, y: 32, w: 15, h: 28 },
-  production: { name: 'Production Floor', color: '#3d8b7a', x: 1, y: 62, w: 36, h: 36 },
-  editing: { name: 'Video Edit Bay', color: '#8b5a9e', x: 38, y: 62, w: 18, h: 36 },
-  maintenance: { name: 'Maintenance Bay', color: '#9a7a4a', x: 57, y: 62, w: 20, h: 36 },
-  lean: { name: 'Lean & 5S Cell', color: '#7a9e6a', x: 78, y: 62, w: 21, h: 36 },
+  production: { name: 'Production Floor', color: '#3d8b7a', x: 1, y: 62, w: 30, h: 36 },
+  editing: { name: 'Video Edit Bay', color: '#8b5a9e', x: 32, y: 62, w: 15, h: 36 },
+  maintenance: { name: 'Maintenance Bay', color: '#9a7a4a', x: 48, y: 62, w: 16, h: 36 },
+  waste: { name: 'Waste Management', color: '#6b7a52', x: 65, y: 62, w: 16, h: 36 },
+  lean: { name: 'Lean & 5S Cell', color: '#7a9e6a', x: 82, y: 62, w: 17, h: 36 },
 }
 
 /** Fulfillment pipeline edges drawn on the campus (percent coords via zone centers). */
@@ -64,6 +65,9 @@ const WORKFLOW_EDGES: {
   { id: 'legal-qa', from: 'legal', to: 'quality', label: 'Clear', kind: 'support', whenStatuses: ['qa_review'], whenDeptsActive: true },
   { id: 'ship', from: 'quality', to: 'it', label: 'Ship', kind: 'main', whenStatuses: ['qa_review'] },
   { id: 'kaizen', from: 'quality', to: 'lean', label: 'Kaizen', kind: 'support', whenStatuses: ['qa_review'], whenDeptsActive: true },
+  { id: 'muda', from: 'lean', to: 'waste', label: 'Muda out', kind: 'support', whenStatuses: ['qa_review'], whenDeptsActive: true },
+  { id: 'scrub-waste', from: 'production', to: 'waste', label: 'Scrap', kind: 'support', whenStatuses: ['in_progress', 'qa_review'], whenDeptsActive: true },
+  { id: 'recycle', from: 'waste', to: 'rnd', label: 'Recycle', kind: 'support', whenStatuses: [], whenDeptsActive: true },
   { id: 'standard', from: 'lean', to: 'production', label: 'Standard work', kind: 'support', whenStatuses: [], whenDeptsActive: true },
   { id: 'pm-loop', from: 'lean', to: 'maintenance', label: 'PM loop', kind: 'support', whenStatuses: [], whenDeptsActive: true },
   { id: 'playbook', from: 'lean', to: 'engineering', label: 'Playbook', kind: 'support', whenStatuses: [], whenDeptsActive: true },
@@ -161,6 +165,7 @@ function needsWorkbench(role: string, department: string): boolean {
     department === 'marketing' ||
     department === 'editing' ||
     department === 'maintenance' ||
+    department === 'waste' ||
     department === 'people' ||
     department === 'lean' ||
     department === 'pmo'
@@ -187,12 +192,15 @@ function needsWorkbench(role: string, department: string): boolean {
     r.includes('cyber') ||
     r.includes('edit') ||
     r.includes('maintenance') ||
-    r.includes('maint')
+    r.includes('maint') ||
+    r.includes('waste')
   )
 }
 
 function benchStyleFor(department: string, role: string): string {
   const r = role.toLowerCase()
+  if (department === 'waste' || r.includes('waste') || r.includes('scrap') || r.includes('recycle'))
+    return 'waste'
   if (department === 'maintenance' || r.includes('maintenance') || r.includes('maint')) return 'maintenance'
   if (
     department === 'production' ||
@@ -312,6 +320,16 @@ function inferWorkVisual(input: {
   )
     return { kind: 'code', title: product || 'Systems / tooling' }
   if (
+    hay.includes('waste') ||
+    hay.includes('muda') ||
+    hay.includes('scrap') ||
+    hay.includes('purge') ||
+    hay.includes('recycle') ||
+    hay.includes('compost') ||
+    input.department === 'waste'
+  )
+    return { kind: 'waste', title: product ? `Sweep: ${product}` : 'Waste sweep' }
+  if (
     hay.includes('maintenance') ||
     hay.includes('preflight') ||
     hay.includes('preventive') ||
@@ -342,6 +360,7 @@ function inferWorkVisual(input: {
   if (input.department === 'marketing') return { kind: 'marketing', title: 'Campaign studio' }
   if (input.department === 'editing') return { kind: 'edit', title: 'Edit bay standby' }
   if (input.department === 'maintenance') return { kind: 'maintenance', title: 'Preventive ready' }
+  if (input.department === 'waste') return { kind: 'waste', title: 'Muda watch' }
   if (input.department === 'production' || input.department === 'growth')
     return { kind: 'content', title: product || 'Content work' }
   return { kind: 'idle', title: input.activity.slice(0, 42) || 'Standing by' }
