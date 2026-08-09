@@ -18,7 +18,7 @@ export function Shop() {
   } | null>(null)
 
   useEffect(() => {
-    void api<{ products: Product[] }>('/api/products').then((d) => {
+    void api<{ products: Product[] }>('/api/products?all=1').then((d) => {
       setProduct(d.products.find((p) => p.id === productId) ?? null)
     })
   }, [productId])
@@ -133,7 +133,11 @@ export function Shop() {
                   required
                   minLength={20}
                   rows={7}
-                  placeholder="ICP, market, brand voice, constraints, links, what success looks like…"
+                  placeholder={
+                    product.category === 'content' || product.id.startsWith('content')
+                      ? 'Who is the reader? What do you sell? Tone (e.g. direct, expert)? Topic or keyword? Any must-mention offers/links? Words to avoid?'
+                      : 'ICP, market, brand voice, constraints, links, what success looks like…'
+                  }
                 />
               </label>
               {error && <p className="error">{error}</p>}

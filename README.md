@@ -6,15 +6,16 @@ Customers buy productized services. Paid orders enter a fulfillment queue. Depar
 
 This is **not** a simulation loop. Orders, payments, workers, and deliverables persist in SQLite.
 
-## Products (income streams)
+## Go-to-market (start here)
 
-| SKU | Product | Price |
-|-----|---------|-------|
-| HLX-LEAD-50 | Lead Qualification Engine | $497 |
-| HLX-CONTENT-4 | Content Production Line | $797 |
-| HLX-COMPLY-KIT | Compliance Document Factory | $899 |
-| HLX-SUPPORT-SETUP | Support Desk Autopilot | $1,499 |
-| HLX-RADAR-WEEK | Market Research Radar | $399 |
+Content first — simplest deliverable, fastest path to cash.
+
+| SKU | Product | Price | Status |
+|-----|---------|-------|--------|
+| HLX-CONTENT-SPRINT | Authority Content Sprint (1 article + 5 posts) | $249 | **Live** |
+| HLX-CONTENT-4 | Content Production Line (4 articles) | $697 | **Live** |
+
+Queued next: leads, compliance, support autopilot, research radar.
 
 ## Run locally
 

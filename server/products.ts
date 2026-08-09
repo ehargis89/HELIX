@@ -1,6 +1,7 @@
 export type ProductId =
-  | 'lead-engine'
+  | 'content-sprint'
   | 'content-line'
+  | 'lead-engine'
   | 'compliance-factory'
   | 'support-autopilot'
   | 'research-radar'
@@ -19,10 +20,57 @@ export interface Product {
   turnaroundHours: number
   incomeModel: string
   stripePriceEnv: string
+  /** First go-to-market offers */
+  featured: boolean
+  /** Shown on storefront; false = pipeline / later */
+  active: boolean
+  category: 'content' | 'pipeline'
 }
 
-/** Five revenue products staff selected for full automation. */
+/**
+ * Go-to-market: start with content (simplest deliverable, fastest cash).
+ * Better than raw "blog posts": sell an Authority Content Sprint —
+ * one pillar article + social atoms a buyer can publish this week.
+ */
 export const PRODUCTS: Product[] = [
+  {
+    id: 'content-sprint',
+    sku: 'HLX-CONTENT-SPRINT',
+    name: 'Authority Content Sprint',
+    tagline: '1 SEO pillar article + 5 social posts, ready to publish this week.',
+    problem: 'You need visible content now, not a messy freelance back-and-forth.',
+    deliverable:
+      'One 1,200–1,600 word SEO article (title options, meta description, H2 outline), plus 5 platform-ready social posts derived from it, and a 3-bullet CTA suggestion block.',
+    priceCents: 24900,
+    currency: 'usd',
+    ownerDept: 'production',
+    workerRoles: ['Floor Lead', 'Production Worker', 'Quality Inspector'],
+    turnaroundHours: 24,
+    incomeModel: 'Entry productized service',
+    stripePriceEnv: 'STRIPE_PRICE_CONTENT_SPRINT',
+    featured: true,
+    active: true,
+    category: 'content',
+  },
+  {
+    id: 'content-line',
+    sku: 'HLX-CONTENT-4',
+    name: 'Content Production Line',
+    tagline: 'Four publish-ready SEO articles in your voice.',
+    problem: 'Content cadence stalls without a full editorial team.',
+    deliverable:
+      '4 long-form articles (1,200–1,800 words each), titles, metas, internal link suggestions, and a social blurb pack (3 posts per article).',
+    priceCents: 69700,
+    currency: 'usd',
+    ownerDept: 'production',
+    workerRoles: ['Floor Lead', 'Production Worker', 'Quality Inspector'],
+    turnaroundHours: 48,
+    incomeModel: 'Productized content pack',
+    stripePriceEnv: 'STRIPE_PRICE_CONTENT_LINE',
+    featured: true,
+    active: true,
+    category: 'content',
+  },
   {
     id: 'lead-engine',
     sku: 'HLX-LEAD-50',
@@ -38,22 +86,9 @@ export const PRODUCTS: Product[] = [
     turnaroundHours: 24,
     incomeModel: 'Per-pack productized service',
     stripePriceEnv: 'STRIPE_PRICE_LEAD_ENGINE',
-  },
-  {
-    id: 'content-line',
-    sku: 'HLX-CONTENT-4',
-    name: 'Content Production Line',
-    tagline: 'Four publish-ready SEO articles in your voice.',
-    problem: 'Content cadence stalls without a full editorial team.',
-    deliverable:
-      '4 long-form articles (1,200–1,800 words), titles, metas, internal link suggestions, and social blurb pack.',
-    priceCents: 79700,
-    currency: 'usd',
-    ownerDept: 'production',
-    workerRoles: ['Floor Lead', 'Production Worker', 'Quality Inspector'],
-    turnaroundHours: 48,
-    incomeModel: 'Per-pack productized service',
-    stripePriceEnv: 'STRIPE_PRICE_CONTENT_LINE',
+    featured: false,
+    active: false,
+    category: 'pipeline',
   },
   {
     id: 'compliance-factory',
@@ -70,6 +105,9 @@ export const PRODUCTS: Product[] = [
     turnaroundHours: 36,
     incomeModel: 'Per-kit productized service',
     stripePriceEnv: 'STRIPE_PRICE_COMPLIANCE',
+    featured: false,
+    active: false,
+    category: 'pipeline',
   },
   {
     id: 'support-autopilot',
@@ -86,6 +124,9 @@ export const PRODUCTS: Product[] = [
     turnaroundHours: 72,
     incomeModel: 'Setup fee (SaaS retainers later)',
     stripePriceEnv: 'STRIPE_PRICE_SUPPORT',
+    featured: false,
+    active: false,
+    category: 'pipeline',
   },
   {
     id: 'research-radar',
@@ -102,11 +143,18 @@ export const PRODUCTS: Product[] = [
     turnaroundHours: 24,
     incomeModel: 'Per-report productized service',
     stripePriceEnv: 'STRIPE_PRICE_RESEARCH',
+    featured: false,
+    active: false,
+    category: 'pipeline',
   },
 ]
 
 export function getProduct(id: string): Product | undefined {
   return PRODUCTS.find((p) => p.id === id)
+}
+
+export function getStorefrontProducts(): Product[] {
+  return PRODUCTS.filter((p) => p.active)
 }
 
 export function formatUsd(cents: number): string {

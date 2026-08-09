@@ -82,9 +82,9 @@ export function Ops() {
             type="button"
             className="btn btn-primary"
             disabled={busy !== null}
-            onClick={() => void seedDemo('research-radar')}
+            onClick={() => void seedDemo('content-sprint')}
           >
-            Seed paid research order
+            Seed content sprint
           </button>
         </div>
       </header>

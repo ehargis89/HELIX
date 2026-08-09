@@ -86,8 +86,8 @@ export function Floor() {
           <Link className="btn" to="/">
             Storefront
           </Link>
-          <button type="button" className="btn btn-primary" onClick={() => void runJob('research-radar')}>
-            Run live job
+          <button type="button" className="btn btn-primary" onClick={() => void runJob('content-sprint')}>
+            Run content job
           </button>
         </div>
       </header>

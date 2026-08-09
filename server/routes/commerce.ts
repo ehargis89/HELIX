@@ -2,7 +2,7 @@ import { Router } from 'express'
 import { z } from 'zod'
 import { addEvent, db, type OrderRow } from '../db.js'
 import { markPaid, stripeClient } from '../payments.js'
-import { formatUsd, getProduct, PRODUCTS } from '../products.js'
+import { formatUsd, getProduct, getStorefrontProducts, PRODUCTS } from '../products.js'
 import { fulfillOrder, pumpQueue } from '../workers/fulfill.js'
 
 export const commerceRouter = Router()
@@ -15,11 +15,21 @@ const orderInput = z.object({
   brief: z.string().min(20).max(8000),
 })
 
-commerceRouter.get('/products', (_req, res) => {
+commerceRouter.get('/products', (req, res) => {
+  const all = req.query.all === '1'
+  const list = all ? PRODUCTS : getStorefrontProducts()
   res.json({
-    products: PRODUCTS.map((p) => ({
+    focus: 'content',
+    products: list.map((p) => ({
       ...p,
       priceDisplay: formatUsd(p.priceCents),
+    })),
+    pipeline: PRODUCTS.filter((p) => !p.active).map((p) => ({
+      id: p.id,
+      name: p.name,
+      tagline: p.tagline,
+      priceDisplay: formatUsd(p.priceCents),
+      category: p.category,
     })),
   })
 })
@@ -180,7 +190,7 @@ commerceRouter.post('/ops/mark-paid/:orderId', (req, res) => {
 })
 
 commerceRouter.post('/ops/seed-demo-order', async (req, res) => {
-  const productId = (req.body?.productId as string) || 'research-radar'
+  const productId = (req.body?.productId as string) || 'content-sprint'
   const product = getProduct(productId)
   if (!product) {
     res.status(404).json({ error: 'Unknown product' })

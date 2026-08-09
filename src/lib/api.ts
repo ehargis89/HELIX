@@ -23,6 +23,9 @@ export interface Product {
   workerRoles: string[]
   turnaroundHours: number
   incomeModel: string
+  featured?: boolean
+  active?: boolean
+  category?: 'content' | 'pipeline'
 }
 
 export interface LaunchStatus {
