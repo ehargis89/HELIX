@@ -20,6 +20,7 @@ import { mfgCloseout, mfgIdleRecover, mfgLineSetup } from './manufacturing.js'
 import { marketingBrief, marketingCloseout, marketingIdleRecover } from './marketing.js'
 import { pmoCheckpoint, pmoCloseout, pmoKickoff } from './pmo.js'
 import { creditWorker, setWorkerStatus } from './roster.js'
+import { runCodeImprovePass, softwareIdleRecover } from './software.js'
 import { wasteIdleRecover, wasteSweep } from './waste.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -408,6 +409,13 @@ export async function fulfillOrder(orderId: string): Promise<void> {
       shareCents: share,
     })
 
+    await runCodeImprovePass({
+      orderId,
+      productId: product.id,
+      productName: product.name,
+      shareCents: share,
+    })
+
     wasteSweep(order, product.name, share)
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
@@ -425,6 +433,7 @@ export async function fulfillOrder(orderId: string): Promise<void> {
     editingIdleRecover()
     mfgIdleRecover()
     maintenanceIdleRecover()
+    softwareIdleRecover()
     wasteIdleRecover()
   }
 }

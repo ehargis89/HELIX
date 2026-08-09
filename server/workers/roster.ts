@@ -63,6 +63,14 @@ export const WORKER_SEEDS: WorkerSeed[] = [
   { id: 'qa-02', name: 'Caliper', role: 'Quality Inspector', department: 'quality', focus: 'Defect & claim checks' },
   { id: 'eng-01', name: 'Theo Marquez', role: 'Eng Manager', department: 'engineering', focus: 'Support Autopilot builds' },
   { id: 'eng-02', name: 'Bolt', role: 'Software Engineer', department: 'engineering', focus: 'Playbook & prompt engineering' },
+  {
+    id: 'eng-03',
+    name: 'Ada Finch',
+    role: 'Software Engineer',
+    department: 'engineering',
+    focus: 'Improve HELIX fulfillment code: refactors, reliability, and tech-debt burn-down',
+    outfitColor: '#3db8c9',
+  },
   { id: 'it-01', name: 'Samir Ortiz', role: 'IT Lead', department: 'it', focus: 'Uptime & delivery storage' },
   {
     id: 'maint-01',

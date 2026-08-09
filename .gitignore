@@ -19,6 +19,7 @@ data/youtube/
 data/distribute/
 data/lean/
 data/waste/
+data/eng/
 data/*.sqlite
 data/*.sqlite-*
 

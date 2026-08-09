@@ -4,6 +4,7 @@ import { getFloorSnapshot } from '../floor.js'
 import { formatUsd, PRODUCTS } from '../products.js'
 import { listRecentLeanImprovements } from '../workers/lean.js'
 import { listWorkers } from '../workers/roster.js'
+import { listRecentCodeImprovements } from '../workers/software.js'
 
 export const opsRouter = Router()
 
@@ -105,6 +106,7 @@ opsRouter.get('/summary', (_req, res) => {
     events,
     recentOrders,
     leanImprovements: listRecentLeanImprovements(8),
+    codeImprovements: listRecentCodeImprovements(8),
     stripeConfigured: Boolean(process.env.STRIPE_SECRET_KEY),
     openaiConfigured: Boolean(process.env.OPENAI_API_KEY),
   })
@@ -114,6 +116,13 @@ opsRouter.get('/lean', (_req, res) => {
   res.json({
     bot: listWorkers().find((w) => w.id === 'lean-01') ?? null,
     improvements: listRecentLeanImprovements(40),
+  })
+})
+
+opsRouter.get('/eng', (_req, res) => {
+  res.json({
+    bot: listWorkers().find((w) => w.id === 'eng-03') ?? null,
+    improvements: listRecentCodeImprovements(40),
   })
 })
 

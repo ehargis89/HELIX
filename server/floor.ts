@@ -364,6 +364,14 @@ function inferWorkVisual(input: {
   if (hay.includes('finance') || hay.includes('cash') || hay.includes('cfo') || hay.includes('ledger'))
     return { kind: 'finance', title: 'Unit economics' }
   if (
+    hay.includes('refactor') ||
+    hay.includes('improving helix') ||
+    hay.includes('code improve') ||
+    hay.includes('tech-debt') ||
+    hay.includes('hardening')
+  )
+    return { kind: 'code', title: product ? `Refactor: ${product}` : 'Code improve pass' }
+  if (
     hay.includes('engineer') ||
     hay.includes('api') ||
     hay.includes('code') ||

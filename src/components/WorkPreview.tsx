@@ -22,7 +22,7 @@ const TITLES: Record<WorkKind, string> = {
   youtube: 'Video pack',
   social: 'Social cut',
   legal: 'Legal review',
-  code: 'Building system',
+  code: 'Improving code',
   security: 'Security scan',
   finance: 'Cash model',
   research: 'Research brief',
