@@ -113,6 +113,8 @@ export function getFloorSnapshot() {
     )
     .all()
 
+  const now = Date.now() / 1000
+
   const agents = workers.map((w, idx) => {
     const zone = DEPARTMENT_META[w.department] ?? {
       name: w.department,
@@ -127,25 +129,43 @@ export function getFloorSnapshot() {
     const cols = Math.max(2, Math.ceil(Math.sqrt(peers.length)))
     const row = Math.floor(peerIndex / cols)
     const col = peerIndex % cols
-    const jitterX = hashOffset(w.id, 3) * 4 - 2
-    const jitterY = hashOffset(w.id, 7) * 4 - 2
-    const x = zone.x + 8 + (col / Math.max(cols - 1, 1)) * (zone.w - 16) + jitterX
-    const y = zone.y + 10 + (row / Math.max(Math.ceil(peers.length / cols) - 1, 1)) * (zone.h - 16) + jitterY
+    const homeX = zone.x + 8 + (col / Math.max(cols - 1, 1)) * (zone.w - 16)
+    const homeY = zone.y + 12 + (row / Math.max(Math.ceil(peers.length / cols) - 1, 1)) * (zone.h - 18)
+
+    const active = ['working', 'reviewing', 'hiring', 'meeting', 'producing', 'scripting'].includes(
+      w.status,
+    )
+    // Active people walk larger loops; idle people shift slightly
+    const phase = hashOffset(w.id, 11) * Math.PI * 2
+    const speed = active ? 0.55 + hashOffset(w.id, 13) * 0.45 : 0.12 + hashOffset(w.id, 17) * 0.1
+    const ampX = active ? Math.min(zone.w * 0.28, 7) : 1.2
+    const ampY = active ? Math.min(zone.h * 0.28, 5.5) : 0.9
+    const wanderX = Math.sin(now * speed + phase) * ampX
+    const wanderY = Math.cos(now * speed * 0.85 + phase * 1.3) * ampY
+    const x = Math.min(zone.x + zone.w - 3, Math.max(zone.x + 3, homeX + wanderX))
+    const y = Math.min(zone.y + zone.h - 3, Math.max(zone.y + 6, homeY + wanderY))
+    const facing = Math.cos(now * speed + phase) >= 0 ? 'right' : 'left'
     const order = w.currentOrderId ? orderMap.get(w.currentOrderId) : null
+    const skinTone = ['#e8c4a8', '#d4a574', '#c68642', '#8d5524', '#f1c27d', '#ffdbac'][
+      Math.floor(hashOffset(w.id, 19) * 6)
+    ]
 
     return {
       ...w,
       departmentName: zone.name,
       color: zone.color,
-      x: Math.min(96, Math.max(3, x)),
-      y: Math.min(94, Math.max(5, y)),
+      x,
+      y,
+      facing,
+      skinTone,
+      moving: active,
       revenueDisplay: formatUsd(w.revenueAttributedCents),
       currentOrder: order,
       activity:
         w.status === 'idle'
           ? w.lastAction || w.focus
           : w.focus || w.lastAction || 'Working',
-      pulse: ['working', 'reviewing', 'hiring', 'meeting'].includes(w.status),
+      pulse: active,
       sortKey: `${w.department}-${idx}`,
     }
   })

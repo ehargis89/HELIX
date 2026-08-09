@@ -115,6 +115,9 @@ export interface FloorAgent {
   color: string
   x: number
   y: number
+  facing?: 'left' | 'right'
+  skinTone?: string
+  moving?: boolean
   activity: string
   pulse: boolean
   currentOrder: {

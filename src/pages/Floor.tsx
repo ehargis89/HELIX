@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { PersonAgent } from '../components/PersonAgent'
 import { api, type FloorAgent, type FloorSnapshot } from '../lib/api'
 
 export function Floor() {
@@ -76,7 +77,7 @@ export function Floor() {
           </p>
           <h1>HELIX Floor</h1>
           <p className="lede">
-            Every agent, every department — what they are doing right now on paid work.
+            Watch your staff walk the campus in real time — each person shows live work status.
           </p>
         </div>
         <div className="floor-top__actions">
@@ -160,38 +161,15 @@ export function Floor() {
                 </span>
               </div>
             ))}
-            {snap.agents.map((agent) => {
-              const hidden = filterDept !== 'all' && agent.department !== filterDept
-              return (
-                <button
-                  key={agent.id}
-                  type="button"
-                  className={[
-                    'agent-node',
-                    `agent-node--${agent.status}`,
-                    selectedId === agent.id ? 'selected' : '',
-                    agent.pulse ? 'pulse' : '',
-                    hidden ? 'hidden' : '',
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
-                  style={{
-                    left: `${agent.x}%`,
-                    top: `${agent.y}%`,
-                    ['--bot' as string]: agent.color,
-                  }}
-                  onClick={() => setSelectedId(agent.id)}
-                  title={`${agent.name}: ${agent.activity}`}
-                >
-                  <span className="agent-node__ring" />
-                  <span className="agent-node__initial">{agent.name.slice(0, 1)}</span>
-                  <span className="agent-node__label">
-                    <strong>{agent.name.split(' ')[0]}</strong>
-                    <small>{agent.status}</small>
-                  </span>
-                </button>
-              )
-            })}
+            {snap.agents.map((agent) => (
+              <PersonAgent
+                key={agent.id}
+                agent={agent}
+                selected={selectedId === agent.id}
+                hidden={filterDept !== 'all' && agent.department !== filterDept}
+                onSelect={setSelectedId}
+              />
+            ))}
           </div>
         </div>
 

@@ -20,7 +20,7 @@ opsRouter.get('/floor/stream', (req, res) => {
     res.write(`data: ${JSON.stringify(getFloorSnapshot())}\n\n`)
   }
   send()
-  const timer = setInterval(send, 1000)
+  const timer = setInterval(send, 700)
   req.on('close', () => {
     clearInterval(timer)
   })

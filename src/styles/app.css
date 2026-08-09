@@ -697,88 +697,216 @@ td {
   color: color-mix(in srgb, var(--zone) 85%, white);
 }
 
-.agent-node {
+/* People on the campus */
+.person {
   position: absolute;
-  width: 2.35rem;
-  height: 2.35rem;
-  margin: -1.15rem 0 0 -1.15rem;
+  width: 44px;
+  height: 72px;
+  margin: -64px 0 0 -22px;
   border: none;
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--bot) 72%, #0a1014);
-  color: #f5f7f6;
+  background: transparent;
+  padding: 0;
   cursor: pointer;
-  z-index: 4;
-  transition: transform 0.35s ease, box-shadow 0.2s, opacity 0.25s;
+  z-index: 5;
+  color: var(--ink);
+  transition:
+    left 0.75s linear,
+    top 0.75s linear,
+    transform 0.2s ease,
+    opacity 0.25s;
 }
 
-.agent-node__initial {
-  position: relative;
-  z-index: 1;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 0.95rem;
-}
-
-.agent-node__ring {
-  position: absolute;
-  inset: -4px;
-  border: 1px solid var(--bot);
-  opacity: 0;
-}
-
-.agent-node.pulse .agent-node__ring {
-  animation: pulse-ring 1.5s ease-out infinite;
-  opacity: 0.85;
-}
-
-.agent-node__label {
-  position: absolute;
-  left: 50%;
-  top: calc(100% + 4px);
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: 110px;
-  text-align: center;
+.person.hidden {
+  opacity: 0.08;
   pointer-events: none;
 }
 
-.agent-node__label strong {
+.person.selected {
+  z-index: 12;
+  transform: scale(1.12);
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--outfit) 70%, white));
+}
+
+.person__svg {
+  width: 44px;
+  height: 70px;
+  display: block;
+  overflow: visible;
+}
+
+.person--face-left .person__svg {
+  transform: scaleX(-1);
+}
+
+.person__head {
+  fill: var(--skin);
+}
+
+.person__hair {
+  fill: color-mix(in srgb, var(--outfit) 35%, #1a1512);
+}
+
+.person__torso,
+.person__arm rect {
+  fill: var(--outfit);
+}
+
+.person__leg rect {
+  fill: color-mix(in srgb, var(--outfit) 55%, #0d1418);
+}
+
+.person__shoe {
+  fill: #1a1f22;
+}
+
+.person__arm--l {
+  transform-origin: 10px 20px;
+}
+
+.person__arm--r {
+  transform-origin: 30px 20px;
+}
+
+.person__leg--l {
+  transform-origin: 15px 36px;
+}
+
+.person__leg--r {
+  transform-origin: 25px 36px;
+}
+
+.person.walking .person__arm--l {
+  animation: arm-swing 0.55s ease-in-out infinite alternate;
+}
+
+.person.walking .person__arm--r {
+  animation: arm-swing 0.55s ease-in-out infinite alternate-reverse;
+}
+
+.person.walking .person__leg--l {
+  animation: leg-swing 0.55s ease-in-out infinite alternate;
+}
+
+.person.walking .person__leg--r {
+  animation: leg-swing 0.55s ease-in-out infinite alternate-reverse;
+}
+
+.person.idle:not(.selected) {
+  animation: idle-breathe 2.4s ease-in-out infinite;
+}
+
+.person__label {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 96px;
+  text-align: center;
+  pointer-events: none;
+  margin-top: 1px;
+}
+
+.person__label strong {
   display: block;
   font-size: 0.62rem;
   line-height: 1.1;
+  text-shadow: 0 1px 2px #000;
 }
 
-.agent-node__label small {
+.person__label small {
   display: block;
-  font-size: 0.55rem;
+  font-size: 0.52rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--amber);
 }
 
-.agent-node.selected {
-  transform: scale(1.18);
-  z-index: 8;
-  box-shadow: 0 0 0 2px #f4f7f6, 0 0 18px color-mix(in srgb, var(--bot) 55%, transparent);
-}
-
-.agent-node.hidden {
-  opacity: 0.08;
+.person__bubble {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 2px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 140px;
+  padding: 0.25rem 0.4rem;
+  background: rgba(8, 14, 18, 0.92);
+  border: 1px solid var(--line);
+  font-size: 0.58rem;
+  line-height: 1.25;
+  color: #d7e0dc;
+  opacity: 0;
   pointer-events: none;
+  transition: opacity 0.15s;
+  z-index: 3;
 }
 
-.agent-node--blocked,
-.agent-node--failed {
-  outline: 2px solid #e07a6a;
+.person:hover .person__bubble,
+.person.selected .person__bubble,
+.person.walking .person__bubble {
+  opacity: 1;
 }
 
-.agent-node--reviewing {
-  outline: 1px solid #9eb6e0;
+.person.walking .person__bubble {
+  border-color: color-mix(in srgb, var(--outfit) 55%, transparent);
 }
 
-.agent-node--hiring,
-.agent-node--meeting {
-  outline: 1px solid var(--amber);
+.person__shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 22px;
+  height: 6px;
+  margin-left: -11px;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.45), transparent 70%);
+  animation: shadow-bob 0.55s ease-in-out infinite alternate;
+}
+
+.person--reviewing .person__torso {
+  filter: brightness(1.15);
+}
+
+.person--meeting .person__hair {
+  fill: var(--amber);
+}
+
+@keyframes arm-swing {
+  from {
+    transform: rotate(18deg);
+  }
+  to {
+    transform: rotate(-18deg);
+  }
+}
+
+@keyframes leg-swing {
+  from {
+    transform: rotate(16deg);
+  }
+  to {
+    transform: rotate(-16deg);
+  }
+}
+
+@keyframes idle-breathe {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-1.5px);
+  }
+}
+
+@keyframes shadow-bob {
+  from {
+    transform: scaleX(1);
+    opacity: 0.7;
+  }
+  to {
+    transform: scaleX(0.85);
+    opacity: 0.45;
+  }
 }
 
 .floor-side {
