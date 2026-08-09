@@ -7,7 +7,9 @@ import { addEvent, db } from './db.js'
 import { handleStripeWebhook } from './payments.js'
 import { commerceRouter } from './routes/commerce.js'
 import { opsRouter } from './routes/ops.js'
+import { distributeRouter } from './routes/distribute.js'
 import { youtubeRouter } from './routes/youtube.js'
+import { pumpDistributeQueue } from './distribute/pipeline.js'
 import { pumpQueue } from './workers/fulfill.js'
 import { ensureWorkersSeeded } from './workers/roster.js'
 import { ensureChannelSeeded } from './youtube/channel.js'
@@ -49,6 +51,7 @@ app.get('/api/health', (_req, res) => {
 app.use('/api', commerceRouter)
 app.use('/api/ops', opsRouter)
 app.use('/api/youtube', youtubeRouter)
+app.use('/api/distribute', distributeRouter)
 
 const dist = path.resolve(__dirname, '../dist')
 app.use(express.static(dist))
@@ -76,3 +79,7 @@ setInterval(() => {
 setInterval(() => {
   void pumpYoutubeQueue()
 }, 3500)
+
+setInterval(() => {
+  void pumpDistributeQueue()
+}, 3000)

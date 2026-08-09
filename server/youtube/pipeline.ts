@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import OpenAI from 'openai'
 import { addEvent, db, parseJson, type WorkLogEntry } from '../db.js'
 import { creditWorker, setWorkerStatus } from '../workers/roster.js'
+import { syndicateFromVideo } from '../distribute/pipeline.js'
 import { DEFAULT_CHANNEL, TOPIC_BANK } from './channel.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -343,6 +344,19 @@ export async function produceVideo(videoId: string) {
       `Episode ${video.episode} publish kit ready — est. ${estimatedViews.toLocaleString()} views`,
       videoId,
     )
+
+    // Push cut-downs to every other platform that pays
+    try {
+      const syndicated = syndicateFromVideo(videoId)
+      addEvent(
+        'growth',
+        'Distribution Desk',
+        `Auto-queued ${syndicated.length} native packs from ep.${video.episode}`,
+        videoId,
+      )
+    } catch {
+      /* syndication is best-effort */
+    }
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
     db.prepare(`UPDATE yt_videos SET status = 'failed', error = ? WHERE id = ?`).run(message, videoId)

@@ -128,6 +128,9 @@ export function Youtube() {
           <p className="muted">{ch.positioning}</p>
         </div>
         <div className="yt-hero__actions">
+          <Link className="btn" to="/distribute">
+            All paying platforms
+          </Link>
           <Link className="btn" to="/floor">
             Live floor
           </Link>

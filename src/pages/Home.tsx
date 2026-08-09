@@ -26,19 +26,19 @@ export function Home() {
         <p className="eyebrow">HELIX · Stakeholder Erik</p>
         <h1>HELIX</h1>
         <p className="lede">
-          Flagship venture: <strong>Autonomy Desk</strong> — a faceless YouTube channel engineered
-          as a $1M+/year stack (ads + affiliates + our products + sponsors). Bots produce the publish
-          kits; you own the upside.
+          Flagship venture: <strong>Autonomy Desk</strong> — faceless content syndicated to every
+          platform that pays (YouTube, TikTok, Reels, Shorts, X, Spotlight, LinkedIn, newsletter).
+          Bots cut native kits; you own the upside.
         </p>
         <div className="hero-actions">
-          <Link className="btn btn-primary" to="/youtube">
-            Open YouTube engine
+          <Link className="btn btn-primary" to="/distribute">
+            Paying platforms
+          </Link>
+          <Link className="btn" to="/youtube">
+            YouTube engine
           </Link>
           <Link className="btn" to="/floor">
             Live floor
-          </Link>
-          <Link className="btn" to="/shop/content-sprint">
-            Sell $249 sprint
           </Link>
         </div>
         {launch && (
@@ -51,16 +51,20 @@ export function Home() {
 
       <section className="panel yt-home-callout">
         <header className="panel-head">
-          <h2>Why faceless YouTube beats “just blog posts”</h2>
+          <h2>Don’t leave money on one app</h2>
         </header>
         <p className="muted">
-          Same content floor — bigger distribution. Autonomy Desk turns scripts into a media asset
-          that can sell HELIX packs on autopilot. The $1M model is explicit on the YouTube dashboard
-          (not vibes).
+          Creator funds are unstable. We stack native pay + affiliates + HELIX product CTAs across
+          every network that can cash out. Produce on YouTube, syndicate everywhere else.
         </p>
-        <Link className="btn btn-primary" to="/youtube">
-          Queue this week’s 5 videos
-        </Link>
+        <div className="hero-actions">
+          <Link className="btn btn-primary" to="/distribute">
+            Open distribution desk
+          </Link>
+          <Link className="btn" to="/youtube">
+            Queue YouTube episodes
+          </Link>
+        </div>
       </section>
 
       <section id="products" className="products">

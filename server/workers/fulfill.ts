@@ -74,11 +74,16 @@ async function generateWithModel(order: OrderRow): Promise<string> {
   const specialty =
     product.id === 'compliance-factory'
       ? `\nFor legal/compliance packs: write as HELIX General Counsel (Morgan Vale, Esq.). Include clear "not a substitute for jurisdiction-specific licensed counsel" disclaimers, flag high-risk clauses, and list open questions for the client.`
-      : product.id === 'yt-faceless-pack'
-        ? `\nYou are producing a FACELESS YouTube publish kit (no on-camera host).
+      : product.id === 'social-syndicate'
+        ? `\nProduce a MULTI-PLATFORM syndicate pack for paying social networks.
+Include separate native sections for: YouTube Shorts, TikTok, Instagram Reels, Facebook Reels, X, Snapchat Spotlight, LinkedIn, and Newsletter.
+Each section: hook, caption/script, CTA to HELIX Content Sprint, monetization note.
+Faceless only.`
+        : product.id === 'yt-faceless-pack'
+          ? `\nYou are producing a FACELESS YouTube publish kit (no on-camera host).
 Include: 5 titles, thumbnail brief, 15s hook, full VO script for ~10 minutes, B-roll/shot list, description, tags, end screen CTA, affiliate/product insert points, retention notes.
 Tone: documentary, anti-hype, operator-sharp.`
-        : product.category === 'content'
+          : product.category === 'content'
           ? `\nYou are the HELIX Content Production Line. Write publish-ready copy in the client's voice.
 Rules:
 - No fluff intros. Lead with a concrete promise.

@@ -80,6 +80,9 @@ export function Floor() {
           </p>
         </div>
         <div className="floor-top__actions">
+          <Link className="btn" to="/distribute">
+            Platforms
+          </Link>
           <Link className="btn" to="/youtube">
             YouTube
           </Link>

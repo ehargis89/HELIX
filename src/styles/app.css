@@ -997,6 +997,76 @@ td {
   margin-bottom: 1.5rem;
 }
 
+.thesis {
+  margin: 0 0 0.85rem;
+  padding-left: 1.1rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.platform-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.platform-card {
+  background: rgba(8, 14, 18, 0.72);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--teal);
+  padding: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.platform-card__top {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  align-items: start;
+}
+
+.platform-card h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+}
+
+.fit {
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid var(--line);
+  padding: 0.15rem 0.35rem;
+}
+
+.fit-excellent {
+  color: #6dcaa8;
+  border-color: #3d8b7a;
+}
+
+.fit-good {
+  color: #7eb0d0;
+  border-color: #2f6f8f;
+}
+
+.fit-fair {
+  color: var(--amber);
+  border-color: var(--amber);
+}
+
+.platform-card .btn {
+  margin-top: auto;
+}
+
+.status-producing {
+  color: #7eb0d0;
+  border-color: #2f6f8f;
+}
+
 .yt-home-callout .btn {
   margin-top: 0.75rem;
 }

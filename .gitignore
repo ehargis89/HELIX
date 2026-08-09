@@ -16,6 +16,7 @@ data/*.sqlite
 data/*.sqlite-*
 data/deliverables/
 data/youtube/
+data/distribute/
 data/*.sqlite
 data/*.sqlite-*
 

@@ -6,19 +6,20 @@ Customers buy productized services. Paid orders enter a fulfillment queue. Depar
 
 This is **not** a simulation loop. Orders, payments, workers, and deliverables persist in SQLite.
 
-## Flagship venture: Autonomy Desk (faceless YouTube)
+## Flagship venture: Autonomy Desk (multi-platform)
 
-HELIX-owned faceless channel aimed at a **$1M+/year revenue stack** (ads + affiliates + HELIX products + sponsorships). Bots produce publish kits on `/youtube`.
+Faceless content engine syndicated to **every platform that pays**:
+YouTube, Shorts, TikTok, Instagram Reels, Facebook Reels, X, Snapchat Spotlight, LinkedIn, newsletter.
 
-| SKU | Product | Price | Status |
-|-----|---------|-------|--------|
-| HLX-CONTENT-SPRINT | Authority Content Sprint | $249 | **Live** |
-| HLX-CONTENT-4 | Content Production Line | $697 | **Live** |
-| HLX-YT-FACELESS | Faceless YouTube Publish Kit | $349 | **Live** |
+- YouTube long-form: `/youtube`
+- All paying platforms: `/distribute`
 
-Open the engine: http://localhost:5173/youtube  
-
-Queued later: leads, compliance, support, research.
+| SKU | Product | Price |
+|-----|---------|-------|
+| HLX-CONTENT-SPRINT | Authority Content Sprint | $249 |
+| HLX-CONTENT-4 | Content Production Line | $697 |
+| HLX-YT-FACELESS | Faceless YouTube Publish Kit | $349 |
+| HLX-SOCIAL-SYNDICATE | Multi-Platform Paying Social Kit | $499 |
 
 ## Run locally
 

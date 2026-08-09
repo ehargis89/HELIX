@@ -93,6 +93,24 @@ db.exec(`
     completed_at TEXT,
     publish_at TEXT
   );
+
+  CREATE TABLE IF NOT EXISTS dist_posts (
+    id TEXT PRIMARY KEY,
+    platform_id TEXT NOT NULL,
+    source_video_id TEXT,
+    title TEXT NOT NULL,
+    status TEXT NOT NULL,
+    assigned_workers TEXT NOT NULL DEFAULT '[]',
+    work_log TEXT NOT NULL DEFAULT '[]',
+    pack_markdown TEXT,
+    pack_path TEXT,
+    estimated_views INTEGER NOT NULL DEFAULT 0,
+    estimated_revenue_cents INTEGER NOT NULL DEFAULT 0,
+    error TEXT,
+    created_at TEXT NOT NULL,
+    started_at TEXT,
+    completed_at TEXT
+  );
 `)
 
 // Migrations for existing DBs

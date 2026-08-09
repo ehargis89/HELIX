@@ -2,6 +2,7 @@ export type ProductId =
   | 'content-sprint'
   | 'content-line'
   | 'yt-faceless-pack'
+  | 'social-syndicate'
   | 'lead-engine'
   | 'compliance-factory'
   | 'support-autopilot'
@@ -87,6 +88,25 @@ export const PRODUCTS: Product[] = [
     turnaroundHours: 24,
     incomeModel: 'Productized YouTube kit (also powers HELIX channel)',
     stripePriceEnv: 'STRIPE_PRICE_YT_FACELESS',
+    featured: true,
+    active: true,
+    category: 'content',
+  },
+  {
+    id: 'social-syndicate',
+    sku: 'HLX-SOCIAL-SYNDICATE',
+    name: 'Multi-Platform Paying Social Kit',
+    tagline: 'One idea → TikTok, Reels, Shorts, X, LinkedIn, Newsletter packs.',
+    problem: 'Creators leave money on the table by posting to one platform.',
+    deliverable:
+      'Native publish kits for YouTube Shorts, TikTok, Instagram Reels, Facebook Reels, X, Snapchat Spotlight, LinkedIn, and a newsletter issue — captions, hooks, CTAs, monetization notes.',
+    priceCents: 49900,
+    currency: 'usd',
+    ownerDept: 'growth',
+    workerRoles: ['Growth Lead', 'Production Worker', 'Quality Inspector'],
+    turnaroundHours: 36,
+    incomeModel: 'Productized distribution pack',
+    stripePriceEnv: 'STRIPE_PRICE_SOCIAL_SYNDICATE',
     featured: true,
     active: true,
     category: 'content',
