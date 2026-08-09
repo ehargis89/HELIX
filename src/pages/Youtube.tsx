@@ -123,7 +123,7 @@ export function Youtube() {
     <div className="page yt-page">
       <header className="yt-hero">
         <div>
-          <p className="eyebrow">Erik’s YouTube channel · operated by HELIX</p>
+          <p className="eyebrow">Erik’s YouTube channel · Growth + Media pick what ships</p>
           <h1>{ch.name}</h1>
           <p className="lede">
             {ch.handle} — {ch.niche}. Built as a revenue stack toward{' '}
@@ -155,7 +155,7 @@ export function Youtube() {
             disabled={busy}
             onClick={() => void queue(1)}
           >
-            Produce 1 video
+            Produce 1 (team picks)
           </button>
           <button
             type="button"
@@ -163,7 +163,7 @@ export function Youtube() {
             disabled={busy}
             onClick={() => void queue(5)}
           >
-            Queue 5 / week
+            Queue 5 — editorial slate
           </button>
         </div>
       </header>

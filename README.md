@@ -9,7 +9,8 @@ This is **not** a simulation loop. Orders, payments, workers, and deliverables p
 ## Flagship venture: @ssportsfreak18 (multi-platform)
 
 Erik’s YouTube channel (`ssportsfreak18-7264@pages.plusgoogle.com`) operated by HELIX bots.
-Sports content kits syndicated to **every platform that pays**:
+**Growth + Media own the editorial slate** — they decide niche and titles from retention/revenue, not a fixed sports mandate.
+Kits syndicate to **every platform that pays**:
 YouTube, Shorts, TikTok, Instagram Reels, Facebook Reels, X, Snapchat Spotlight, LinkedIn, newsletter.
 
 - Channel: https://www.youtube.com/@ssportsfreak18

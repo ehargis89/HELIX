@@ -1,17 +1,17 @@
 import { addEvent, db } from '../db.js'
 
-/** Erik's real YouTube channel — HELIX produces publish kits for this account. */
+/** Erik's real YouTube channel — HELIX bots decide what to post. */
 export const DEFAULT_CHANNEL = {
   id: 'yt-ssportsfreak18',
   name: 'ssportsfreak18',
   handle: '@ssportsfreak18',
   googleAccountEmail: 'ssportsfreak18-7264@pages.plusgoogle.com',
   channelUrl: 'https://www.youtube.com/@ssportsfreak18',
-  niche: 'Sports highlights, rankings, and fan culture',
+  niche: 'Team-led (Growth + Media pick the slate)',
   positioning:
-    'Erik’s YouTube channel operated by HELIX bots — sports breakdowns, rankings, and highlight-style faceless packs that stack AdSense, affiliates, merch/CTAs, and sponsorships toward a $1M/year run-rate.',
+    'Erik’s YouTube channel operated by HELIX. Growth and Media decide niche, titles, and formats from retention + revenue data — not a fixed sports mandate. Faceless-capable packs stack AdSense, affiliates, HELIX product CTAs, and sponsorships toward a $1M/year run-rate.',
   avatarStyle:
-    'Faceless-capable sports aesthetic: game footage fair-use style B-roll, bold lower-thirds, motion graphics, AI voiceover. High-energy, scoreboard-clean, no on-camera host required.',
+    'Faceless-capable: B-roll, screen recordings, motion graphics, AI voiceover. Visual system adapts to whatever niche the editorial board picks.',
   cadencePerWeek: 5,
   status: 'building',
 }
@@ -29,14 +29,13 @@ export function millionPathModel(input?: {
   productAovCents?: number
   sponsorMonthlyCents?: number
 }) {
-  // At-scale assumptions (not day-one). Tuned to clear ~$1M with a stacked model.
   const videosPerWeek = input?.videosPerWeek ?? 5
-  const avgViewsPerVideo = input?.avgViewsPerVideo ?? 45000
-  const rpmCents = input?.rpmCents ?? 650 // sports RPM often mid-pack; stack fills the gap
-  const affiliatePerViewCents = input?.affiliatePerViewCents ?? 1.2
-  const productConversionRate = input?.productConversionRate ?? 0.00035
+  const avgViewsPerVideo = input?.avgViewsPerVideo ?? 40000
+  const rpmCents = input?.rpmCents ?? 700
+  const affiliatePerViewCents = input?.affiliatePerViewCents ?? 1.4
+  const productConversionRate = input?.productConversionRate ?? 0.0004
   const productAovCents = input?.productAovCents ?? 24900
-  const sponsorMonthlyCents = input?.sponsorMonthlyCents ?? 180000 // sports brand deals
+  const sponsorMonthlyCents = input?.sponsorMonthlyCents ?? 150000
 
   const videosPerYear = videosPerWeek * 52
   const viewsPerYear = videosPerYear * avgViewsPerVideo
@@ -77,7 +76,7 @@ export function millionPathModel(input?: {
       {
         name: 'Foundation',
         target: '0–50 videos, 1k subs, RPM unlocked',
-        monthlyBurnFocus: 'Script → voice → edit system reliability on sports formats',
+        monthlyBurnFocus: 'Let Growth/Media find winning formats fast',
       },
       {
         name: 'Distribution',
@@ -86,20 +85,20 @@ export function millionPathModel(input?: {
       },
       {
         name: 'Monetization stack',
-        target: 'Ads + sports affiliates + HELIX Content Sprint CTA + brand deals',
-        monthlyBurnFocus: 'Own product + merch/affiliate attached to every CTA',
+        target: 'Ads + affiliates + HELIX Content Sprint CTA + brand deals',
+        monthlyBurnFocus: 'Own product attached to every CTA',
       },
       {
         name: '$1M run-rate',
-        target: '~45k views/video × 5/week + affiliates + product + sponsors',
-        monthlyBurnFocus: 'Scale cadence / clone winning sports formats',
+        target: '~40k+ views/video × 5/week + affiliates + product + sponsors',
+        monthlyBurnFocus: 'Scale cadence / clone winning formats the team discovered',
       },
     ],
     whyThisNiche: [
-      'Sports has endless timely hooks — rankings, trades, “what if” matchups, season recaps.',
-      'Faceless format is repeatable by bots (script, VO brief, B-roll, thumb).',
-      'Erik already owns @ssportsfreak18 — HELIX just needs to produce and publish.',
-      'Affiliate + sponsorship stack compounds beyond AdSense RPM.',
+      'Editorial is bot-owned — Growth + Media pick what ships based on what retains and converts.',
+      'Faceless format stays repeatable regardless of topic.',
+      'Erik owns @ssportsfreak18; HELIX runs the publishing machine on that account.',
+      'Revenue stack (ads + affiliates + product + sponsors) beats betting on one niche forever.',
     ],
   }
 }
@@ -110,28 +109,28 @@ function usd(cents: number) {
   )
 }
 
+/** Seed ideas only — editorial board may ignore these. */
 export const TOPIC_BANK = [
-  'Ranking the most overrated trades of the last decade',
-  'What if this draft class replayed with today’s analytics?',
-  'The quietest roster move that changed a championship run',
-  'Top 10 clutch performances fans still argue about',
-  'Why this underdog formula keeps winning in the playoffs',
-  'Stats that look fake — until you watch the tape',
-  'The most disrespectful sports rivalries ranked',
-  'One rule change that would break the league overnight',
-  'Breakout stars nobody drafted high enough',
-  'Championship DNA: what contenders share on film',
-  'The worst contract decisions of the modern era',
-  'Highlight-channel secrets: hooks that stop the scroll',
-  'Season preview: bold predictions with receipts',
-  'Underrated role players who actually win titles',
-  'From highlight to checkout — sports CTAs that don’t kill trust',
+  'I replaced a 5-person content team with a bot floor — here’s the exact stack',
+  'The $249 content machine that funds a YouTube channel',
+  'Faceless channels that print money in 2026 (and the ones that die)',
+  'Why AdSense alone won’t make you rich — build the stack instead',
+  'One video format that compounds for 12 months',
+  'How to brief AI so scripts don’t sound like AI',
+  'The operator’s thumbnail system (no designer on payroll)',
+  'Turn every video into a product checkout — without being salesy',
+  'Automation vs agency: real unit economics',
+  'The 5-video/week cadence without burnout (bot edition)',
+  'Affiliate offers that don’t destroy trust',
+  'From 0 to monetization: the first 30 uploads plan',
+  'Kill vanity metrics — track revenue per upload',
+  'Documentary B-roll that looks expensive on a $0 face budget',
+  'SEO titles that win vs titles that get ignored',
 ]
 
 const LEGACY_CHANNEL_ID = 'yt-autonomy-desk'
 
 export function ensureChannelSeeded() {
-  // Move any Autonomy Desk rows onto Erik's real channel id
   const legacy = db.prepare(`SELECT id FROM yt_channels WHERE id = ?`).get(LEGACY_CHANNEL_ID)
   if (legacy) {
     db.prepare(`UPDATE yt_videos SET channel_id = ? WHERE channel_id = ?`).run(
@@ -176,8 +175,8 @@ export function ensureChannelSeeded() {
       'decision',
       'CEO',
       legacy
-        ? `Migrated YouTube engine to Erik’s channel ${DEFAULT_CHANNEL.handle} (${DEFAULT_CHANNEL.googleAccountEmail}).`
-        : `Bound HELIX YouTube engine to Erik’s channel ${DEFAULT_CHANNEL.handle} (${DEFAULT_CHANNEL.googleAccountEmail}).`,
+        ? `Migrated YouTube engine to ${DEFAULT_CHANNEL.handle} — Growth/Media own the editorial slate.`
+        : `Bound HELIX YouTube engine to ${DEFAULT_CHANNEL.handle}; editorial owned by Growth + Media.`,
     )
   }
 }
