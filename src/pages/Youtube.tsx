@@ -52,8 +52,12 @@ interface OauthStatus {
   privacy: string
   redirectUri: string
   channelTitle: string | null
+  channelCustomUrl?: string | null
   channelId: string | null
   connectedAt: string | null
+  expectedHandle?: string
+  channelMatchesExpected?: boolean
+  channelWarning?: string | null
 }
 
 interface Dash {
@@ -341,12 +345,21 @@ export function Youtube() {
           <h2>YouTube upload</h2>
           <span>
             {oauth?.connected
-              ? `Connected${oauth.channelTitle ? ` · ${oauth.channelTitle}` : ''} · ${oauth.privacy}`
+              ? `Connected · ${oauth.channelCustomUrl || oauth.channelTitle || 'channel'} · ${oauth.privacy}`
               : oauth?.clientConfigured
                 ? 'OAuth client ready — connect Google'
                 : 'Add YOUTUBE_CLIENT_ID + YOUTUBE_CLIENT_SECRET'}
           </span>
         </header>
+        {oauth?.connected && oauth.channelMatchesExpected === false ? (
+          <p className="muted" style={{ color: '#e07070' }}>
+            Wrong channel: uploads go to{' '}
+            <strong>{oauth.channelTitle}</strong> ({oauth.channelCustomUrl || 'no handle'}) instead of{' '}
+            <strong>{oauth.expectedHandle || '@ssportsfreak18'}</strong>. Click{' '}
+            <strong>Disconnect Google</strong>, then <strong>Connect Google</strong> again and choose
+            the ssportsfreak18 Brand Account / channel when Google asks.
+          </p>
+        ) : null}
         <p className="muted">
           Each publish builds a real video: <strong>narrator voice</strong>, stock/CC{' '}
           <strong>B-roll images</strong>, captions, and an <strong>AI host</strong> PiP. Default

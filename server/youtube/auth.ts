@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { google } from 'googleapis'
+import { DEFAULT_CHANNEL } from './channel.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const tokenPath = path.resolve(__dirname, '../../data/youtube/oauth-tokens.json')
@@ -22,10 +23,22 @@ interface StoredTokens {
   connected_at?: string
   channel_title?: string
   channel_id?: string
+  channel_custom_url?: string
 }
 
 function ensureTokenDir() {
   fs.mkdirSync(path.dirname(tokenPath), { recursive: true })
+}
+
+function normalizeHandle(raw?: string | null) {
+  if (!raw) return ''
+  const t = raw.trim()
+  if (!t) return ''
+  return t.startsWith('@') ? t.toLowerCase() : `@${t.toLowerCase()}`
+}
+
+export function expectedChannelHandle() {
+  return normalizeHandle(process.env.YOUTUBE_EXPECTED_HANDLE || DEFAULT_CHANNEL.handle)
 }
 
 export function youtubeClientConfigured() {
@@ -50,6 +63,10 @@ export function youtubePrivacy(): YoutubePrivacy {
 
 export function youtubeAutoPublish() {
   return /^(1|true|yes)$/i.test(process.env.YOUTUBE_AUTO_PUBLISH || '')
+}
+
+export function youtubeAllowChannelMismatch() {
+  return /^(1|true|yes)$/i.test(process.env.YOUTUBE_ALLOW_CHANNEL_MISMATCH || '')
 }
 
 function loadTokens(): StoredTokens {
@@ -100,10 +117,29 @@ export function getAuthUrl(state?: string) {
   const client = createOAuthClient()
   return client.generateAuthUrl({
     access_type: 'offline',
-    prompt: 'consent',
+    // Force account + consent so Erik can pick the @ssportsfreak18 Brand Account
+    prompt: 'consent select_account',
     scope: SCOPES,
     state: state || 'helix',
+    login_hint: process.env.YOUTUBE_LOGIN_HINT?.trim() || 'ssportsfreak18@yahoo.com',
   })
+}
+
+async function captureChannelIdentity(auth: InstanceType<typeof google.auth.OAuth2>) {
+  const youtube = google.youtube({ version: 'v3', auth })
+  const me = await youtube.channels.list({
+    part: ['snippet'],
+    mine: true,
+  })
+  const ch = me.data.items?.[0]
+  if (!ch) return null
+  const identity = {
+    channel_id: ch.id || undefined,
+    channel_title: ch.snippet?.title || undefined,
+    channel_custom_url: ch.snippet?.customUrl || undefined,
+  }
+  saveTokens(identity)
+  return identity
 }
 
 export async function exchangeCode(code: string) {
@@ -120,15 +156,7 @@ export async function exchangeCode(code: string) {
   })
 
   try {
-    const youtube = google.youtube({ version: 'v3', auth: client })
-    const me = await youtube.channels.list({ part: ['snippet'], mine: true })
-    const ch = me.data.items?.[0]
-    if (ch) {
-      saveTokens({
-        channel_id: ch.id || undefined,
-        channel_title: ch.snippet?.title || undefined,
-      })
-    }
+    await captureChannelIdentity(client)
   } catch {
     /* channel lookup is best-effort */
   }
@@ -161,8 +189,59 @@ export async function getAuthedYoutube() {
   return google.youtube({ version: 'v3', auth: client })
 }
 
+/** Refresh stored channel title/handle from the live API. */
+export async function refreshConnectedChannel() {
+  const youtube = await getAuthedYoutube()
+  const client = createOAuthClient()
+  const stored = loadTokens()
+  client.setCredentials({
+    refresh_token: stored.refresh_token,
+    access_token: stored.access_token,
+    expiry_date: stored.expiry_date,
+    token_type: stored.token_type,
+    scope: stored.scope,
+  })
+  // getAuthedYoutube already authed; reuse its underlying call via channels.list
+  const me = await youtube.channels.list({ part: ['snippet'], mine: true })
+  const ch = me.data.items?.[0]
+  if (!ch) throw new Error('No YouTube channel on this Google login')
+  saveTokens({
+    channel_id: ch.id || undefined,
+    channel_title: ch.snippet?.title || undefined,
+    channel_custom_url: ch.snippet?.customUrl || undefined,
+  })
+  return oauthStatus()
+}
+
+export function channelMatchStatus() {
+  const tokens = loadTokens()
+  const expected = expectedChannelHandle()
+  const connectedHandle = normalizeHandle(tokens.channel_custom_url)
+  const matches = Boolean(connectedHandle) && connectedHandle === expected
+  return {
+    expectedHandle: expected,
+    connectedHandle: connectedHandle || null,
+    connectedTitle: tokens.channel_title || null,
+    channelId: tokens.channel_id || null,
+    matches,
+    allowMismatch: youtubeAllowChannelMismatch(),
+    warning: matches
+      ? null
+      : connectedHandle
+        ? `Connected to ${tokens.channel_title || 'a channel'} (${connectedHandle}), not ${expected}. Disconnect and Connect Google again — when Google asks, pick the ${expected} Brand Account / channel.`
+        : `Could not read connected channel handle. Reconnect Google and choose ${expected}.`,
+  }
+}
+
+export function assertCorrectChannelForPublish() {
+  const match = channelMatchStatus()
+  if (match.matches || match.allowMismatch) return match
+  throw new Error(match.warning || `Wrong YouTube channel — expected ${match.expectedHandle}`)
+}
+
 export function oauthStatus() {
   const tokens = loadTokens()
+  const match = channelMatchStatus()
   return {
     clientConfigured: youtubeClientConfigured(),
     connected: youtubeConnected(),
@@ -170,8 +249,12 @@ export function oauthStatus() {
     privacy: youtubePrivacy(),
     redirectUri: youtubeRedirectUri(),
     channelTitle: tokens.channel_title || null,
+    channelCustomUrl: tokens.channel_custom_url || null,
     channelId: tokens.channel_id || null,
     connectedAt: tokens.connected_at || null,
+    expectedHandle: match.expectedHandle,
+    channelMatchesExpected: match.matches,
+    channelWarning: match.warning,
     scopes: SCOPES,
   }
 }

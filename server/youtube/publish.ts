@@ -7,6 +7,7 @@ import {
 } from '../legal/copyright.js'
 import { setWorkerStatus } from '../workers/roster.js'
 import {
+  assertCorrectChannelForPublish,
   getAuthedYoutube,
   youtubeAutoPublish,
   youtubeConnected,
@@ -113,6 +114,7 @@ export async function publishVideo(videoId: string, opts?: { force?: boolean }) 
   if (!youtubeConnected()) {
     throw new Error('YouTube OAuth not connected')
   }
+  assertCorrectChannelForPublish()
 
   const claimed = db
     .prepare(
