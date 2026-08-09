@@ -42,6 +42,20 @@ export const WORKER_SEEDS: WorkerSeed[] = [
     department: 'lean',
     focus: 'Gemba walks, muda cuts, and standard-work upgrades after every delivery',
   },
+  {
+    id: 'pm-01',
+    name: 'Casey Mendez',
+    role: 'Project Manager',
+    department: 'pmo',
+    focus: 'Own each paid job: scope, timeline, blockers, client handoff',
+  },
+  {
+    id: 'pgm-01',
+    name: 'Harper Quinn',
+    role: 'Program Manager',
+    department: 'pmo',
+    focus: 'Portfolio cadence across content, YouTube, and syndicate lines',
+  },
 ]
 
 export function ensureWorkersSeeded() {

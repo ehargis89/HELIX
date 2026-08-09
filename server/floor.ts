@@ -7,10 +7,11 @@ export const DEPARTMENT_META: Record<
   string,
   { name: string; color: string; x: number; y: number; w: number; h: number }
 > = {
-  executive: { name: 'Executive Bridge', color: '#c8a45a', x: 1, y: 2, w: 24, h: 28 },
-  growth: { name: 'Growth Desk', color: '#c4783a', x: 26, y: 2, w: 18, h: 28 },
-  quality: { name: 'Quality Gate', color: '#8a6bb5', x: 45, y: 2, w: 17, h: 28 },
-  security: { name: 'Security Wing', color: '#d45d4c', x: 63, y: 2, w: 36, h: 28 },
+  executive: { name: 'Executive Bridge', color: '#c8a45a', x: 1, y: 2, w: 22, h: 28 },
+  growth: { name: 'Growth Desk', color: '#c4783a', x: 24, y: 2, w: 16, h: 28 },
+  quality: { name: 'Quality Gate', color: '#8a6bb5', x: 41, y: 2, w: 15, h: 28 },
+  security: { name: 'Security Wing', color: '#d45d4c', x: 57, y: 2, w: 22, h: 28 },
+  pmo: { name: 'PMO Office', color: '#6b8f9e', x: 80, y: 2, w: 19, h: 28 },
   finance: { name: 'Finance Cell', color: '#4a8f6a', x: 1, y: 32, w: 15, h: 28 },
   legal: { name: 'Legal Chamber', color: '#b08d57', x: 17, y: 32, w: 15, h: 28 },
   people: { name: 'People Ops', color: '#b8734a', x: 33, y: 32, w: 15, h: 28 },
@@ -36,8 +37,10 @@ const WORKFLOW_EDGES: {
   // Left spine
   { id: 'win', from: 'growth', to: 'executive', label: 'Win & commit', kind: 'main', whenStatuses: ['paid', 'queued', 'in_progress', 'qa_review'] },
   { id: 'cash', from: 'executive', to: 'finance', label: 'Cash clear', kind: 'main', whenStatuses: ['paid', 'queued'] },
+  { id: 'intake', from: 'executive', to: 'pmo', label: 'Intake', kind: 'main', whenStatuses: ['paid', 'queued', 'in_progress'] },
   { id: 'fund', from: 'finance', to: 'people', label: 'Fund capacity', kind: 'main', whenStatuses: ['paid', 'queued', 'in_progress'] },
   { id: 'staff', from: 'people', to: 'production', label: 'Staff line', kind: 'main', whenStatuses: ['queued', 'in_progress'] },
+  { id: 'plan', from: 'pmo', to: 'production', label: 'Run job', kind: 'main', whenStatuses: ['queued', 'in_progress'] },
   // Right wing
   { id: 'provision', from: 'engineering', to: 'it', label: 'Provision', kind: 'main', whenStatuses: ['queued', 'in_progress'] },
   { id: 'scrub', from: 'it', to: 'security', label: 'Scrub', kind: 'main', whenStatuses: ['in_progress'] },
@@ -46,11 +49,13 @@ const WORKFLOW_EDGES: {
   { id: 'research', from: 'rnd', to: 'production', label: 'Research in', kind: 'support', whenStatuses: ['in_progress'], whenDeptsActive: true },
   { id: 'counsel', from: 'production', to: 'legal', label: 'Counsel', kind: 'support', whenStatuses: ['in_progress', 'qa_review'], whenDeptsActive: true },
   { id: 'qa', from: 'production', to: 'quality', label: 'QA gate', kind: 'main', whenStatuses: ['qa_review', 'in_progress'] },
+  { id: 'pm-gate', from: 'pmo', to: 'quality', label: 'PM gate', kind: 'support', whenStatuses: ['qa_review', 'in_progress'], whenDeptsActive: true },
   { id: 'legal-qa', from: 'legal', to: 'quality', label: 'Clear', kind: 'support', whenStatuses: ['qa_review'], whenDeptsActive: true },
   { id: 'ship', from: 'quality', to: 'it', label: 'Ship', kind: 'main', whenStatuses: ['qa_review'] },
   { id: 'kaizen', from: 'quality', to: 'lean', label: 'Kaizen', kind: 'support', whenStatuses: ['qa_review'], whenDeptsActive: true },
   { id: 'standard', from: 'lean', to: 'production', label: 'Standard work', kind: 'support', whenStatuses: [], whenDeptsActive: true },
   { id: 'playbook', from: 'lean', to: 'engineering', label: 'Playbook', kind: 'support', whenStatuses: [], whenDeptsActive: true },
+  { id: 'portfolio', from: 'pmo', to: 'growth', label: 'Portfolio', kind: 'support', whenStatuses: [], whenDeptsActive: true },
 ]
 
 function zoneCenter(id: string): { x: number; y: number; color: string } | null {
@@ -141,7 +146,8 @@ function needsWorkbench(role: string, department: string): boolean {
     department === 'security' ||
     department === 'growth' ||
     department === 'people' ||
-    department === 'lean'
+    department === 'lean' ||
+    department === 'pmo'
   )
     return true
   return (
@@ -158,7 +164,9 @@ function needsWorkbench(role: string, department: string): boolean {
     r.includes('cto') ||
     r.includes('cfo') ||
     r.includes('lean') ||
-    r.includes('5s')
+    r.includes('5s') ||
+    r.includes('program') ||
+    r.includes('project')
   )
 }
 
@@ -174,6 +182,7 @@ function benchStyleFor(department: string, role: string): string {
   if (department === 'security' || r.includes('security') || r.includes('ciso')) return 'security'
   if (department === 'growth') return 'growth'
   if (department === 'lean' || r.includes('lean') || r.includes('5s') || r.includes('kaizen')) return 'lean'
+  if (department === 'pmo' || r.includes('project') || r.includes('program')) return 'pmo'
   return 'desk'
 }
 
@@ -215,6 +224,24 @@ function inferWorkVisual(input: {
     input.department === 'lean'
   )
     return { kind: 'lean', title: product ? `5S: ${product}` : 'Lean / 5S audit' }
+  if (
+    hay.includes('project manager') ||
+    hay.includes('program manager') ||
+    hay.includes('portfolio') ||
+    hay.includes('timeline') ||
+    hay.includes('blocker') ||
+    hay.includes('kickoff') ||
+    hay.includes('intake') ||
+    input.department === 'pmo'
+  )
+    return {
+      kind: 'pmo',
+      title: hay.includes('program') || hay.includes('portfolio')
+        ? 'Program cadence'
+        : product
+          ? `PM: ${product}`
+          : 'Project plan',
+    }
   if (hay.includes('research') || hay.includes('hypothesis') || input.department === 'rnd')
     return { kind: 'research', title: product || 'Market research brief' }
   if (hay.includes('finance') || hay.includes('cash') || hay.includes('cfo') || hay.includes('ledger'))
@@ -238,6 +265,7 @@ function inferWorkVisual(input: {
     return { kind: 'content', title: product || 'Content draft' }
   if (input.status === 'idle') return { kind: 'idle', title: 'Standing by' }
   if (input.department === 'lean') return { kind: 'lean', title: 'Sustaining 5S' }
+  if (input.department === 'pmo') return { kind: 'pmo', title: 'Delivery office' }
   if (input.department === 'production' || input.department === 'growth')
     return { kind: 'content', title: product || 'Content work' }
   return { kind: 'idle', title: input.activity.slice(0, 42) || 'Standing by' }

@@ -4,6 +4,7 @@ export type BenchStyle =
   | 'code'
   | 'qa'
   | 'lean'
+  | 'pmo'
   | 'legal'
   | 'finance'
   | 'security'
@@ -83,6 +84,14 @@ export function Workbench({
             <path d="M70 40h24" stroke="rgba(238,243,241,0.4)" strokeWidth="1.2" />
           </>
         ) : null}
+        {style === 'pmo' ? (
+          <>
+            <rect x="20" y="10" width="48" height="24" rx="2" className="bench__screen" />
+            <path d="M28 16h32M28 22h24M28 28h28" stroke="rgba(238,243,241,0.45)" strokeWidth="1.2" />
+            <rect x="74" y="14" width="22" height="20" rx="2" className="bench__tool" />
+            <path d="M78 20h14M78 26h10" stroke="rgba(238,243,241,0.4)" strokeWidth="1.1" />
+          </>
+        ) : null}
         {style === 'legal' || style === 'finance' || style === 'desk' ? (
           <>
             <rect x="22" y="12" width="38" height="22" rx="2" className="bench__screen" />
@@ -115,5 +124,6 @@ export function benchStyleFor(department: string, role: string): BenchStyle {
   if (department === 'security' || r.includes('security') || r.includes('ciso')) return 'security'
   if (department === 'growth') return 'growth'
   if (department === 'lean' || r.includes('lean') || r.includes('5s') || r.includes('kaizen')) return 'lean'
+  if (department === 'pmo' || r.includes('project') || r.includes('program')) return 'pmo'
   return 'desk'
 }

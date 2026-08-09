@@ -962,6 +962,14 @@ td {
   stroke: #a8c49a;
 }
 
+.bench--pmo .bench__screen {
+  stroke: #9eb6c4;
+}
+
+.bench--pmo .bench__tool {
+  fill: color-mix(in srgb, var(--bench) 40%, #1a2830);
+}
+
 /* People — smaller sprites so they stay inside zone stages */
 .person {
   position: absolute;

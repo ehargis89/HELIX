@@ -9,6 +9,7 @@ export type WorkKind =
   | 'research'
   | 'qa'
   | 'lean'
+  | 'pmo'
   | 'meeting'
   | 'idle'
 
@@ -23,6 +24,7 @@ const TITLES: Record<WorkKind, string> = {
   research: 'Research brief',
   qa: 'QA checklist',
   lean: 'Lean / 5S',
+  pmo: 'Delivery plan',
   meeting: 'Team sync',
   idle: 'Standby desk',
 }
@@ -62,6 +64,7 @@ export function WorkPreview({
         {kind === 'research' && <ResearchArt />}
         {kind === 'qa' && <QaArt />}
         {kind === 'lean' && <LeanArt />}
+        {kind === 'pmo' && <PmoArt />}
         {kind === 'meeting' && <MeetingArt />}
         {kind === 'idle' && <IdleArt />}
       </svg>
@@ -181,6 +184,18 @@ function LeanArt() {
   )
 }
 
+function PmoArt() {
+  return (
+    <g>
+      <rect x="14" y="12" width="68" height="40" rx="4" fill="rgba(0,0,0,0.3)" stroke="#9eb6c4" strokeWidth="1.2" />
+      <path d="M22 22h52M22 32h52M22 42h36" stroke="rgba(238,243,241,0.35)" strokeWidth="1.2" />
+      <rect x="22" y="18" width="18" height="8" rx="1" fill="rgba(107,143,158,0.55)" stroke="#6b8f9e" />
+      <rect x="44" y="28" width="22" height="8" rx="1" fill="rgba(200,164,90,0.4)" stroke="#c8a45a" />
+      <rect x="28" y="38" width="14" height="8" rx="1" fill="rgba(109,202,168,0.4)" stroke="#6dcaa8" />
+    </g>
+  )
+}
+
 function MeetingArt() {
   return (
     <g fill="rgba(255,255,255,0.12)" stroke="#eef3f1" strokeWidth="1.2">
@@ -235,6 +250,16 @@ export function inferWorkKind(input: {
     hay.includes('standard work')
   )
     return 'lean'
+  if (
+    hay.includes('project manager') ||
+    hay.includes('program manager') ||
+    hay.includes('portfolio') ||
+    hay.includes('timeline') ||
+    hay.includes('blocker') ||
+    hay.includes('kickoff') ||
+    hay.includes('pmo')
+  )
+    return 'pmo'
   if (hay.includes('research') || hay.includes('r&d') || hay.includes('hypothesis')) return 'research'
   if (hay.includes('finance') || hay.includes('cash') || hay.includes('cfo') || hay.includes('ledger'))
     return 'finance'
@@ -261,6 +286,7 @@ export function inferWorkKind(input: {
   if (input.department === 'legal') return 'legal'
   if (input.department === 'quality') return 'qa'
   if (input.department === 'lean') return 'lean'
+  if (input.department === 'pmo') return 'pmo'
   if (input.department === 'rnd') return 'research'
   if (input.department === 'finance') return 'finance'
   return 'idle'
