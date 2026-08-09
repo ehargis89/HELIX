@@ -3,6 +3,11 @@ import { db, parseJson } from '../db.js'
 import { getFloorSnapshot } from '../floor.js'
 import { formatUsd, PRODUCTS } from '../products.js'
 import { getLeanSnapshot, listRecentLeanImprovements } from '../workers/lean.js'
+import {
+  getPromotionBoard,
+  listRecentPromotions,
+  offerPerformancePromotions,
+} from '../workers/promotions.js'
 import { listWorkers } from '../workers/roster.js'
 import { listRecentCodeImprovements } from '../workers/software.js'
 
@@ -107,6 +112,7 @@ opsRouter.get('/summary', (_req, res) => {
     recentOrders,
     leanImprovements: listRecentLeanImprovements(8),
     codeImprovements: listRecentCodeImprovements(8),
+    promotions: getPromotionBoard(12),
     stripeConfigured: Boolean(process.env.STRIPE_SECRET_KEY),
     openaiConfigured: Boolean(process.env.OPENAI_API_KEY),
   })
@@ -124,6 +130,23 @@ opsRouter.get('/eng', (_req, res) => {
   res.json({
     bot: listWorkers().find((w) => w.id === 'eng-03') ?? null,
     improvements: listRecentCodeImprovements(40),
+  })
+})
+
+opsRouter.get('/promotions', (_req, res) => {
+  res.json({
+    cho: listWorkers().find((w) => w.id === 'cho-01') ?? null,
+    board: getPromotionBoard(40),
+    recent: listRecentPromotions(40),
+  })
+})
+
+opsRouter.post('/promotions/review', (_req, res) => {
+  const offers = offerPerformancePromotions({ maxOffers: 3 })
+  res.json({
+    offered: offers.length,
+    offers,
+    board: getPromotionBoard(12),
   })
 })
 

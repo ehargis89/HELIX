@@ -164,14 +164,22 @@ export const WORKER_SEEDS: WorkerSeed[] = [
 
 export function ensureWorkersSeeded() {
   const insert = db.prepare(
-    `INSERT INTO workers (id, name, role, department, status, current_order_id, focus, jobs_completed, revenue_attributed_cents)
-     VALUES (@id, @name, @role, @department, 'idle', NULL, @focus, 0, 0)
+    `INSERT INTO workers (id, name, role, department, status, current_order_id, focus, jobs_completed, revenue_attributed_cents, base_role, level)
+     VALUES (@id, @name, @role, @department, 'idle', NULL, @focus, 0, 0, @role, 0)
      ON CONFLICT(id) DO UPDATE SET
        name = excluded.name,
-       role = excluded.role,
        department = excluded.department,
+       base_role = COALESCE(workers.base_role, excluded.role),
+       -- Keep promoted titles; only reset role when never promoted
+       role = CASE
+         WHEN COALESCE(workers.level, 0) > 0 THEN workers.role
+         ELSE excluded.role
+       END,
        focus = CASE
-         WHEN workers.status = 'idle' AND workers.current_order_id IS NULL THEN excluded.focus
+         WHEN workers.status = 'idle' AND workers.current_order_id IS NULL
+           AND COALESCE(workers.level, 0) = 0 THEN excluded.focus
+         WHEN workers.status = 'idle' AND workers.current_order_id IS NULL
+           AND COALESCE(workers.level, 0) > 0 THEN workers.focus
          ELSE workers.focus
        END`,
   )
@@ -194,7 +202,10 @@ export function listWorkers() {
     .prepare(
       `SELECT id, name, role, department, status, current_order_id as currentOrderId, focus,
               jobs_completed as jobsCompleted, revenue_attributed_cents as revenueAttributedCents,
-              last_action as lastAction, updated_at as updatedAt
+              last_action as lastAction, updated_at as updatedAt,
+              COALESCE(base_role, role) as baseRole,
+              COALESCE(level, 0) as level,
+              promoted_at as promotedAt
        FROM workers ORDER BY department, name`,
     )
     .all()

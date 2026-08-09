@@ -191,8 +191,11 @@ export function PersonAgent({ agent, selected, hidden, onSelect }: PersonAgentPr
         <rect className="person__shoe" x="21" y="52" width="7" height="3" rx="1.2" />
       </svg>
       <span className="person__label">
-        <strong>{agent.name.split(/[,\s]/)[0]}</strong>
-        <small>{mood}</small>
+        <strong>
+          {agent.name.split(/[,\s]/)[0]}
+          {(agent.level ?? 0) > 0 ? ` · L${agent.level}` : ''}
+        </strong>
+        <small>{(agent.level ?? 0) > 0 ? `${mood} · promoted` : mood}</small>
       </span>
       {moving && <span className="person__shadow" />}
     </button>

@@ -627,7 +627,7 @@ td {
 
 .floor-metrics {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(9, minmax(0, 1fr));
   gap: 0.55rem;
   margin-bottom: 0.85rem;
 }
@@ -638,6 +638,14 @@ td {
 
 .metric--lean strong {
   color: #9ec48a;
+}
+
+.metric--promo {
+  border-top-color: #c8a45a;
+}
+
+.metric--promo strong {
+  color: #e0c27a;
 }
 
 .dept-chips {
@@ -1577,6 +1585,46 @@ td {
   margin: 0.15rem 0 0;
   font-size: 0.86rem;
   line-height: 1.35;
+}
+
+.promo-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.promo-list li {
+  border: 1px solid color-mix(in srgb, #c8a45a 40%, transparent);
+  background: rgba(40, 32, 14, 0.45);
+  padding: 0.55rem 0.65rem;
+  display: grid;
+  gap: 0.2rem;
+}
+
+.promo-list strong {
+  font-size: 0.78rem;
+  color: #e8d19a;
+}
+
+.promo-list span {
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: #d7e0dc;
+}
+
+.promo-list em {
+  font-style: normal;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #c8a45a;
+}
+
+.agent-roster-panel tbody tr.is-promoted td:first-child::after {
+  content: ' ★';
+  color: #c8a45a;
 }
 
 .bottleneck-list {

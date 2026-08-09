@@ -122,6 +122,17 @@ if (!colNames.has('last_action')) {
 if (!colNames.has('updated_at')) {
   db.exec(`ALTER TABLE workers ADD COLUMN updated_at TEXT`)
 }
+if (!colNames.has('base_role')) {
+  db.exec(`ALTER TABLE workers ADD COLUMN base_role TEXT`)
+}
+if (!colNames.has('level')) {
+  db.exec(`ALTER TABLE workers ADD COLUMN level INTEGER NOT NULL DEFAULT 0`)
+}
+if (!colNames.has('promoted_at')) {
+  db.exec(`ALTER TABLE workers ADD COLUMN promoted_at TEXT`)
+}
+// Backfill base_role for existing rows
+db.exec(`UPDATE workers SET base_role = role WHERE base_role IS NULL OR base_role = ''`)
 
 export type OrderStatus =
   | 'awaiting_payment'

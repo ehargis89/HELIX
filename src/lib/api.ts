@@ -130,6 +130,10 @@ export interface FloorAgent {
   facing?: 'left' | 'right'
   skinTone?: string
   mood?: 'calm' | 'focused' | 'happy' | 'proud' | 'tense' | 'curious' | 'tired'
+  level?: number
+  baseRole?: string
+  promoted?: boolean
+  promotedAt?: string | null
   moving?: boolean
   atWorkbench?: boolean
   needsWorkbench?: boolean
@@ -187,6 +191,8 @@ export interface FloorSnapshot {
     criticalBottlenecks?: number
     leanSpeedGainPct?: number
     leanLevel?: number
+    promotions?: number
+    promotedHeadcount?: number
   }
   lean?: {
     stageMsFactor: number
@@ -200,6 +206,35 @@ export interface FloorSnapshot {
     lastTargetDept: string | null
     lastSpeedGainPct: number
     updatedAt: string | null
+  }
+  promotions?: {
+    topPerformers: {
+      id: string
+      name: string
+      role: string
+      department: string
+      level: number
+      jobsCompleted: number
+      revenueAttributedCents: number
+      revenueDisplay: string
+      score: number
+      eligible: boolean
+      nextTitle: string | null
+    }[]
+    recent: {
+      id: string
+      ts: string
+      workerId: string
+      workerName: string
+      department: string
+      fromRole: string
+      toRole: string
+      fromLevel: number
+      toLevel: number
+      score: number
+      bonusCents: number
+      reason: string
+    }[]
   }
   departments: {
     id: string

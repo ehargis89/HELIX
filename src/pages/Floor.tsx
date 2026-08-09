@@ -139,6 +139,12 @@ export function Floor() {
           <span>Lean speed</span>
           <strong>+{snap.metrics.leanSpeedGainPct ?? snap.lean?.speedGainPct ?? 0}%</strong>
         </div>
+        <div
+          className={`metric ${(snap.metrics.promotedHeadcount ?? 0) > 0 ? 'metric--promo' : ''}`}
+        >
+          <span>Promoted</span>
+          <strong>{snap.metrics.promotedHeadcount ?? 0}</strong>
+        </div>
         <div className="metric">
           <span>Updated</span>
           <strong>{new Date(snap.ts).toLocaleTimeString()}</strong>
@@ -296,6 +302,50 @@ export function Floor() {
             )}
           </section>
 
+          <section className="panel promo-panel">
+            <header className="panel-head">
+              <h2>Promotions</h2>
+              <span>{snap.promotions?.recent?.length ?? 0}</span>
+            </header>
+            {!snap.promotions?.recent?.length && !snap.promotions?.topPerformers?.length ? (
+              <p className="muted">CHO will offer promotions to top performers after deliveries.</p>
+            ) : (
+              <>
+                {snap.promotions?.recent?.length ? (
+                  <ul className="promo-list">
+                    {snap.promotions.recent.slice(0, 4).map((p) => (
+                      <li key={p.id}>
+                        <strong>
+                          {p.workerName} → {p.toRole}
+                        </strong>
+                        <span>{p.reason}</span>
+                        <em>Bonus ${(p.bonusCents / 100).toFixed(0)}</em>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <ul className="promo-list">
+                    {snap.promotions?.topPerformers?.slice(0, 4).map((p) => (
+                      <li key={p.id}>
+                        <strong>
+                          {p.name}
+                          {p.eligible ? ' · eligible' : ''}
+                        </strong>
+                        <span>
+                          {p.role} · score {p.score}
+                          {p.nextTitle ? ` · next: ${p.nextTitle}` : ''}
+                        </span>
+                        <em>
+                          {p.jobsCompleted} jobs · {p.revenueDisplay}
+                        </em>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>
+            )}
+          </section>
+
           <section className="panel bottleneck-panel">
             <header className="panel-head">
               <h2>Bottlenecks</h2>
@@ -379,6 +429,7 @@ export function Floor() {
               <tr>
                 <th>Agent</th>
                 <th>Role</th>
+                <th>Lvl</th>
                 <th>Dept</th>
                 <th>Status</th>
                 <th>Doing now</th>
@@ -392,11 +443,17 @@ export function Floor() {
                 .map((a) => (
                   <tr
                     key={a.id}
-                    className={selectedId === a.id ? 'is-selected' : ''}
+                    className={[
+                      selectedId === a.id ? 'is-selected' : '',
+                      a.promoted ? 'is-promoted' : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
                     onClick={() => setSelectedId(a.id)}
                   >
                     <td>{a.name}</td>
                     <td>{a.role}</td>
+                    <td>{a.level ?? 0}</td>
                     <td style={{ color: a.color }}>{a.departmentName}</td>
                     <td>
                       <span className={`status status-${a.status}`}>{a.status}</span>
@@ -444,6 +501,13 @@ function AgentPanel({ agent }: { agent: FloorAgent | null }) {
         <div>
           <dt>Role</dt>
           <dd>{agent.role}</dd>
+        </div>
+        <div>
+          <dt>Level</dt>
+          <dd>
+            L{agent.level ?? 0}
+            {agent.promoted ? ' · promoted' : ''}
+          </dd>
         </div>
         <div>
           <dt>Department</dt>

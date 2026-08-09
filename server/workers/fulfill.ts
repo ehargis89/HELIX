@@ -26,6 +26,7 @@ import { marketingBrief, marketingCloseout, marketingIdleRecover } from './marke
 import { mediaBrief, mediaCloseout, mediaIdleRecover } from './media.js'
 import { pmoCheckpoint, pmoCloseout, pmoKickoff } from './pmo.js'
 import { creditWorker, setWorkerStatus } from './roster.js'
+import { offerPerformancePromotions } from './promotions.js'
 import { shippingDispatch, shippingIdleRecover } from './shipping.js'
 import { runCodeImprovePass, softwareIdleRecover } from './software.js'
 import { wasteIdleRecover, wasteSweep } from './waste.js'
@@ -67,7 +68,7 @@ function assignWorkers(order: OrderRow): { id: string; name: string; role: strin
   const available = db
     .prepare(
       `SELECT id, name, role FROM workers
-       WHERE role IN (${product.workerRoles.map(() => '?').join(',')})
+       WHERE COALESCE(base_role, role) IN (${product.workerRoles.map(() => '?').join(',')})
        ORDER BY CASE WHEN status = 'idle' THEN 0 ELSE 1 END, jobs_completed ASC
        LIMIT 3`,
     )
@@ -340,7 +341,10 @@ export async function fulfillOrder(orderId: string): Promise<void> {
     await sleep(stageMs())
 
     const counsel = db
-      .prepare(`SELECT id, name, role FROM workers WHERE role = 'General Counsel' LIMIT 1`)
+      .prepare(
+        `SELECT id, name, role FROM workers
+         WHERE COALESCE(base_role, role) = 'General Counsel' LIMIT 1`,
+      )
       .get() as { id: string; name: string; role: string } | undefined
     const needsCounsel =
       product.id === 'compliance-factory' || product.workerRoles.includes('General Counsel')
@@ -373,7 +377,10 @@ export async function fulfillOrder(orderId: string): Promise<void> {
     db.prepare(`UPDATE orders SET status = 'qa_review' WHERE id = ?`).run(orderId)
     const qa = db
       .prepare(
-        `SELECT id, name, role FROM workers WHERE role LIKE 'QA%' OR role LIKE 'Quality%' LIMIT 1`,
+        `SELECT id, name, role FROM workers
+         WHERE COALESCE(base_role, role) LIKE 'QA%'
+            OR COALESCE(base_role, role) LIKE 'Quality%'
+         LIMIT 1`,
       )
       .get() as { id: string; name: string; role: string } | undefined
     if (qa) {
@@ -430,6 +437,9 @@ export async function fulfillOrder(orderId: string): Promise<void> {
 
     pmoCloseout(order, product.name, share)
     maintenanceCloseout(order, product.name, share)
+
+    // CHO offers promotions to top performers after a successful ship
+    offerPerformancePromotions({ orderId, maxOffers: 2 })
 
     await runLeanFiveSPass({
       orderId,

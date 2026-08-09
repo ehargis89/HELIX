@@ -1,6 +1,7 @@
 import { db, parseJson } from './db.js'
 import { formatUsd, getProduct } from './products.js'
 import { getLeanSnapshot } from './workers/lean.js'
+import { getPromotionBoard, listRecentPromotions } from './workers/promotions.js'
 import { listWorkers, WORKER_SEEDS } from './workers/roster.js'
 
 const OUTFIT_BY_ID = new Map(
@@ -413,13 +414,15 @@ function inferMood(input: {
   if (status === 'meeting' || status === 'hiring') return 'curious'
   if (['working', 'producing', 'scripting', 'editing'].includes(status)) return 'focused'
   if (
+    hay.includes('promoted') ||
+    hay.includes('promotion') ||
     hay.includes('complete') ||
     hay.includes('delivered') ||
     hay.includes('sponsored') ||
     hay.includes('cleared') ||
     hay.includes('shipped')
   ) {
-    return input.jobsCompleted > 0 ? 'proud' : 'happy'
+    return input.jobsCompleted > 0 || hay.includes('promoted') ? 'proud' : 'happy'
   }
   if (status === 'idle' && !input.currentOrderId) {
     // Long-tenured idle bots look a touch tired; fresh ones stay calm.
@@ -613,6 +616,9 @@ export function getFloorSnapshot() {
     updatedAt: string | null
     jobsCompleted: number
     revenueAttributedCents: number
+    baseRole?: string
+    level?: number
+    promotedAt?: string | null
   }[]
 
   const byDept: Record<string, typeof workers> = {}
@@ -838,6 +844,7 @@ export function getFloorSnapshot() {
       jobsCompleted: w.jobsCompleted,
     })
 
+    const level = w.level ?? 0
     return {
       ...w,
       departmentName: zone.name,
@@ -847,6 +854,10 @@ export function getFloorSnapshot() {
       facing,
       skinTone,
       mood,
+      level,
+      baseRole: w.baseRole ?? w.role,
+      promoted: level > 0,
+      promotedAt: w.promotedAt ?? null,
       moving,
       atWorkbench: seated && !meeting,
       needsWorkbench: wantsBench,
@@ -906,6 +917,8 @@ export function getFloorSnapshot() {
   })
 
   const lean = getLeanSnapshot()
+  const promotions = getPromotionBoard(8)
+  const recentPromos = listRecentPromotions(8)
 
   return {
     ts: new Date().toISOString(),
@@ -921,8 +934,11 @@ export function getFloorSnapshot() {
       criticalBottlenecks: bottlenecks.filter((b) => b.severity === 'critical').length,
       leanSpeedGainPct: lean.speedGainPct,
       leanLevel: lean.level,
+      promotions: recentPromos.length,
+      promotedHeadcount: agents.filter((a) => (a.level ?? 0) > 0).length,
     },
     lean,
+    promotions,
     departments,
     bottlenecks,
     flows,
