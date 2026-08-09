@@ -17,6 +17,7 @@ import {
   queueVideo,
 } from '../youtube/pipeline.js'
 import { publishVideo } from '../youtube/publish.js'
+import { renderCapabilityStatus } from '../youtube/render.js'
 
 export const youtubeRouter = Router()
 
@@ -35,6 +36,7 @@ youtubeRouter.get('/dashboard', (_req, res) => {
     llmConfigured: llmConfigured(),
     llmLabel: llmStatusLabel(),
     oauth: oauthStatus(),
+    render: renderCapabilityStatus(),
   })
 })
 

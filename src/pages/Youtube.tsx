@@ -83,6 +83,14 @@ interface Dash {
   llmConfigured?: boolean
   llmLabel?: string
   oauth?: OauthStatus
+  render?: {
+    ttsProvider: string
+    ttsVoice: string
+    aiPresenter: boolean
+    pexelsConfigured: boolean
+    elevenLabsConfigured: boolean
+    openaiTtsConfigured: boolean
+  }
   subscriberPlan?: {
     phase: string
     headline: string
@@ -148,13 +156,13 @@ export function Youtube() {
     }
   }
 
-  async function publish(id: string) {
+  async function publish(id: string, force = false) {
     setBusy(true)
-    setPublishMsg('Rendering + uploading…')
+    setPublishMsg('Narrating + B-roll + upload… this can take a minute')
     try {
       const result = await api<{ youtubeUrl?: string; already?: boolean; error?: string }>(
         `/api/youtube/publish/${id}`,
-        { method: 'POST', body: JSON.stringify({}) },
+        { method: 'POST', body: JSON.stringify({ force }) },
       )
       setPublishMsg(
         result.already
@@ -252,10 +260,18 @@ export function Youtube() {
           </span>
         </header>
         <p className="muted">
-          Kits render to a short faceless MP4 (on-screen text; no TTS yet), then upload via YouTube
-          Data API. Default privacy is <strong>{oauth?.privacy || 'unlisted'}</strong>
+          Each publish builds a real video: <strong>narrator voice</strong>, stock/CC{' '}
+          <strong>B-roll images</strong>, captions, and an <strong>AI host</strong> PiP. Default
+          privacy is <strong>{oauth?.privacy || 'unlisted'}</strong>
           {oauth?.autoPublish ? ' · auto-publish on' : ' · manual publish'}.
         </p>
+        {dash.render ? (
+          <p className="muted">
+            Narrator: {dash.render.ttsProvider} / {dash.render.ttsVoice}
+            {dash.render.aiPresenter ? ' · AI host on' : ' · AI host off'}
+            {dash.render.pexelsConfigured ? ' · Pexels on' : ' · Openverse B-roll'}
+          </p>
+        ) : null}
         {!oauth?.clientConfigured ? (
           <p className="muted">
             Google Cloud → enable YouTube Data API v3 → create OAuth client → add redirect URI{' '}
@@ -469,6 +485,16 @@ export function Youtube() {
                     {oauth?.connected ? 'Render + publish to YouTube' : 'Connect Google to publish'}
                   </button>
                 ) : null}
+                {selected.status === 'published' ? (
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    disabled={busy || !oauth?.connected}
+                    onClick={() => void publish(selected.id, true)}
+                  >
+                    Re-render + publish new cut
+                  </button>
+                ) : null}
                 {selected.youtubeUrl ? (
                   <a className="btn" href={selected.youtubeUrl} target="_blank" rel="noreferrer">
                     Open on YouTube
@@ -500,17 +526,15 @@ export function Youtube() {
           </li>
           <li>
             <strong>Voice</strong>
-            <span>AI voiceover brief (ElevenLabs / similar — you plug API later).</span>
+            <span>Neural narrator (Edge TTS by default; ElevenLabs/OpenAI if keyed).</span>
           </li>
           <li>
             <strong>Visuals</strong>
-            <span>B-roll + screen recordings — no face required.</span>
+            <span>B-roll stills + Ken Burns + AI host PiP + captions.</span>
           </li>
           <li>
             <strong>Ship</strong>
-            <span>
-              Render faceless MP4 + upload to YouTube when Google is connected (default unlisted).
-            </span>
+            <span>Upload to YouTube when Google is connected (default unlisted).</span>
           </li>
         </ol>
       </section>

@@ -8,7 +8,7 @@ import {
   youtubePrivacy,
 } from './auth.js'
 import { DEFAULT_CHANNEL } from './channel.js'
-import { renderFacelessVideo } from './render.js'
+import { renderEpisodeVideo } from './render.js'
 
 interface YtVideoRow {
   id: string
@@ -124,23 +124,33 @@ export async function publishVideo(videoId: string, opts?: { force?: boolean }) 
     workerId: 'prod-02',
     workerName: 'Unit Loom',
     role: 'Production Worker',
-    action: 'Rendering faceless MP4 (on-screen text + silent bed)',
+    action: 'Rendering narrated MP4 (TTS voice + B-roll + AI host + captions)',
   })
   addEvent('work', 'YouTube Floor', `Rendering ep.${video.episode} for upload`, videoId)
 
   try {
-    const videoPath = await renderFacelessVideo({
+    const keywords = parseJson<string[]>(video.seo_keywords, [])
+    const rendered = await renderEpisodeVideo({
       videoId: video.id,
       episode: video.episode,
       title: video.title,
       hook: video.hook,
+      packMarkdown: video.pack_markdown,
+      keywords,
     })
+    const videoPath = rendered.videoPath
     db.prepare(`UPDATE yt_videos SET video_path = ?, status = 'uploading' WHERE id = ?`).run(
       videoPath,
       videoId,
     )
     video.video_path = videoPath
 
+    appendLog(video, {
+      workerId: 'prod-02',
+      workerName: 'Unit Loom',
+      role: 'Production Worker',
+      action: `Narration via ${rendered.ttsProvider}/${rendered.ttsVoice} · ${rendered.brollCount} B-roll plates · presenter=${rendered.usedPresenter}`,
+    })
     appendLog(video, {
       workerId: 'growth-01',
       workerName: 'Echo Vale',
