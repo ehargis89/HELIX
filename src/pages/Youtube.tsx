@@ -139,6 +139,17 @@ interface Dash {
       createdAt: string
     }[]
   }
+  copyright?: {
+    ownerName: string
+    ownerHandle: string
+    year: number
+    contactEmail: string
+    allRightsReserved: boolean
+    rightsNotice: string
+    burnIn: string
+    checklist: { id: string; label: string; done: boolean; why?: string }[]
+    disclaimer: string
+  }
 }
 
 function money(cents: number) {
@@ -356,6 +367,37 @@ export function Youtube() {
           </p>
         ) : null}
         {publishMsg ? <p className="ok">{publishMsg}</p> : null}
+      </section>
+
+      <section className="panel">
+        <header className="panel-head">
+          <h2>Copyright & rights</h2>
+          <span>
+            {dash.copyright
+              ? `${dash.copyright.burnIn} · ${dash.copyright.ownerName}`
+              : 'Configuring'}
+          </span>
+        </header>
+        {dash.copyright ? (
+          <>
+            <p className="muted">{dash.copyright.rightsNotice}</p>
+            <p className="muted">
+              DMCA / licensing: {dash.copyright.contactEmail}. Morgan Vale (General Counsel) clears
+              each upload; third-party stills are license-tracked and attributed in the description.
+            </p>
+            <ul>
+              {dash.copyright.checklist.map((c) => (
+                <li key={c.id}>
+                  {c.done ? '✓' : '○'} {c.label}
+                  {c.why ? <span className="muted"> — {c.why}</span> : null}
+                </li>
+              ))}
+            </ul>
+            <p className="muted">{dash.copyright.disclaimer}</p>
+          </>
+        ) : (
+          <p className="muted">Loading copyright status…</p>
+        )}
       </section>
 
       <section className="panel">

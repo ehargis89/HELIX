@@ -1,5 +1,10 @@
 import fs from 'node:fs'
 import { addEvent, db, parseJson, type WorkLogEntry } from '../db.js'
+import {
+  legalCopyrightClear,
+  type MediaAttribution,
+  youtubeRightsFooter,
+} from '../legal/copyright.js'
 import { setWorkerStatus } from '../workers/roster.js'
 import {
   getAuthedYoutube,
@@ -50,7 +55,7 @@ function sectionFromPack(pack: string, heading: string): string {
   return m[0].replace(new RegExp(`^##\\s*${heading}\\s*`, 'i'), '').trim()
 }
 
-function buildDescription(video: YtVideoRow): string {
+function buildDescription(video: YtVideoRow, attributions: MediaAttribution[] = []): string {
   const pack = video.pack_markdown || ''
   const fromPack = sectionFromPack(pack, 'Description')
   const body =
@@ -61,13 +66,11 @@ ${video.hook}
 
 Subscribe for Part 2 — ${DEFAULT_CHANNEL.handle}
 ${DEFAULT_CHANNEL.channelUrl}`
-  const footer = `
-
-———
-Produced by HELIX for ${DEFAULT_CHANNEL.handle}
-Episode ${video.episode}
-`
-  return `${body}${footer}`.slice(0, 4900)
+  const footer = youtubeRightsFooter({
+    episode: video.episode,
+    attributions,
+  })
+  return `${body}\n\n${footer}`.slice(0, 4900)
 }
 
 function buildTags(video: YtVideoRow): string[] {
@@ -139,8 +142,25 @@ export async function publishVideo(videoId: string, opts?: { force?: boolean }) 
       keywords,
     })
     const videoPath = rendered.videoPath
-    db.prepare(`UPDATE yt_videos SET video_path = ?, status = 'uploading' WHERE id = ?`).run(
+    const clear = legalCopyrightClear({
+      videoId: video.id,
+      episode: video.episode,
+      title: video.title,
+      attributions: rendered.attributions,
+    })
+    db.prepare(
+      `UPDATE yt_videos
+       SET video_path = ?,
+           status = 'uploading',
+           media_attributions = ?,
+           copyright_notice = COALESCE(copyright_notice, ?),
+           copyright_cleared_at = COALESCE(copyright_cleared_at, ?)
+       WHERE id = ?`,
+    ).run(
       videoPath,
+      JSON.stringify(rendered.attributions),
+      clear.note,
+      new Date().toISOString(),
       videoId,
     )
     video.video_path = videoPath
@@ -149,7 +169,13 @@ export async function publishVideo(videoId: string, opts?: { force?: boolean }) 
       workerId: 'prod-02',
       workerName: 'Unit Loom',
       role: 'Production Worker',
-      action: `Narration via ${rendered.ttsProvider}/${rendered.ttsVoice} · ${rendered.brollCount} B-roll plates · presenter=${rendered.usedPresenter}`,
+      action: `Narration via ${rendered.ttsProvider}/${rendered.ttsVoice} · ${rendered.brollCount} B-roll plates · presenter=${rendered.usedPresenter} · ${rendered.copyrightBurn}`,
+    })
+    appendLog(video, {
+      workerId: 'law-01',
+      workerName: 'Morgan Vale, Esq.',
+      role: 'General Counsel',
+      action: clear.note,
     })
     appendLog(video, {
       workerId: 'growth-01',
@@ -162,7 +188,7 @@ export async function publishVideo(videoId: string, opts?: { force?: boolean }) 
 
     const youtube = await getAuthedYoutube()
     const title = video.title.slice(0, 95)
-    const description = buildDescription(video)
+    const description = buildDescription(video, rendered.attributions)
     const tags = buildTags(video)
     const privacy = youtubePrivacy()
 
