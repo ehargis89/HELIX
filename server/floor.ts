@@ -19,9 +19,10 @@ export const DEPARTMENT_META: Record<
   rnd: { name: 'R&D Lab', color: '#5b7fd6', x: 49, y: 32, w: 16, h: 28 },
   engineering: { name: 'Engineering Bay', color: '#2f6f8f', x: 66, y: 32, w: 17, h: 28 },
   it: { name: 'IT Ops', color: '#6a7a4e', x: 84, y: 32, w: 15, h: 28 },
-  production: { name: 'Production Floor', color: '#3d8b7a', x: 1, y: 62, w: 48, h: 36 },
-  editing: { name: 'Video Edit Bay', color: '#8b5a9e', x: 50, y: 62, w: 24, h: 36 },
-  lean: { name: 'Lean & 5S Cell', color: '#7a9e6a', x: 75, y: 62, w: 24, h: 36 },
+  production: { name: 'Production Floor', color: '#3d8b7a', x: 1, y: 62, w: 36, h: 36 },
+  editing: { name: 'Video Edit Bay', color: '#8b5a9e', x: 38, y: 62, w: 18, h: 36 },
+  maintenance: { name: 'Maintenance Bay', color: '#9a7a4a', x: 57, y: 62, w: 20, h: 36 },
+  lean: { name: 'Lean & 5S Cell', color: '#7a9e6a', x: 78, y: 62, w: 21, h: 36 },
 }
 
 /** Fulfillment pipeline edges drawn on the campus (percent coords via zone centers). */
@@ -48,6 +49,9 @@ const WORKFLOW_EDGES: {
   // Right wing
   { id: 'provision', from: 'engineering', to: 'it', label: 'Provision', kind: 'main', whenStatuses: ['queued', 'in_progress'] },
   { id: 'scrub', from: 'it', to: 'security', label: 'Scrub', kind: 'main', whenStatuses: ['in_progress'] },
+  { id: 'preflight', from: 'it', to: 'maintenance', label: 'Preflight', kind: 'support', whenStatuses: ['queued', 'in_progress'], whenDeptsActive: true },
+  { id: 'line-ready', from: 'maintenance', to: 'production', label: 'Line ready', kind: 'main', whenStatuses: ['queued', 'in_progress'], whenDeptsActive: true },
+  { id: 'edit-pm', from: 'maintenance', to: 'editing', label: 'Edit PM', kind: 'support', whenStatuses: ['in_progress'], whenDeptsActive: true },
   // Into the floor + gate
   { id: 'build', from: 'security', to: 'production', label: 'Build pack', kind: 'main', whenStatuses: ['in_progress'] },
   { id: 'research', from: 'rnd', to: 'production', label: 'Research in', kind: 'support', whenStatuses: ['in_progress'], whenDeptsActive: true },
@@ -61,6 +65,7 @@ const WORKFLOW_EDGES: {
   { id: 'ship', from: 'quality', to: 'it', label: 'Ship', kind: 'main', whenStatuses: ['qa_review'] },
   { id: 'kaizen', from: 'quality', to: 'lean', label: 'Kaizen', kind: 'support', whenStatuses: ['qa_review'], whenDeptsActive: true },
   { id: 'standard', from: 'lean', to: 'production', label: 'Standard work', kind: 'support', whenStatuses: [], whenDeptsActive: true },
+  { id: 'pm-loop', from: 'lean', to: 'maintenance', label: 'PM loop', kind: 'support', whenStatuses: [], whenDeptsActive: true },
   { id: 'playbook', from: 'lean', to: 'engineering', label: 'Playbook', kind: 'support', whenStatuses: [], whenDeptsActive: true },
   { id: 'portfolio', from: 'pmo', to: 'growth', label: 'Portfolio', kind: 'support', whenStatuses: [], whenDeptsActive: true },
   { id: 'shorts', from: 'editing', to: 'growth', label: 'Shorts', kind: 'support', whenStatuses: [], whenDeptsActive: true },
@@ -155,6 +160,7 @@ function needsWorkbench(role: string, department: string): boolean {
     department === 'growth' ||
     department === 'marketing' ||
     department === 'editing' ||
+    department === 'maintenance' ||
     department === 'people' ||
     department === 'lean' ||
     department === 'pmo'
@@ -179,12 +185,15 @@ function needsWorkbench(role: string, department: string): boolean {
     r.includes('project') ||
     r.includes('marketing') ||
     r.includes('cyber') ||
-    r.includes('edit')
+    r.includes('edit') ||
+    r.includes('maintenance') ||
+    r.includes('maint')
   )
 }
 
 function benchStyleFor(department: string, role: string): string {
   const r = role.toLowerCase()
+  if (department === 'maintenance' || r.includes('maintenance') || r.includes('maint')) return 'maintenance'
   if (
     department === 'production' ||
     r.includes('production') ||
@@ -303,6 +312,15 @@ function inferWorkVisual(input: {
   )
     return { kind: 'code', title: product || 'Systems / tooling' }
   if (
+    hay.includes('maintenance') ||
+    hay.includes('preflight') ||
+    hay.includes('preventive') ||
+    hay.includes('station pm') ||
+    hay.includes('tooling check') ||
+    input.department === 'maintenance'
+  )
+    return { kind: 'maintenance', title: product ? `PM: ${product}` : 'Line preflight' }
+  if (
     hay.includes('manufacturing') ||
     hay.includes('line setup') ||
     hay.includes('cycle-time') ||
@@ -323,6 +341,7 @@ function inferWorkVisual(input: {
   if (input.department === 'pmo') return { kind: 'pmo', title: 'Delivery office' }
   if (input.department === 'marketing') return { kind: 'marketing', title: 'Campaign studio' }
   if (input.department === 'editing') return { kind: 'edit', title: 'Edit bay standby' }
+  if (input.department === 'maintenance') return { kind: 'maintenance', title: 'Preventive ready' }
   if (input.department === 'production' || input.department === 'growth')
     return { kind: 'content', title: product || 'Content work' }
   return { kind: 'idle', title: input.activity.slice(0, 42) || 'Standing by' }

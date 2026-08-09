@@ -12,6 +12,7 @@ export type WorkKind =
   | 'pmo'
   | 'marketing'
   | 'edit'
+  | 'maintenance'
   | 'meeting'
   | 'idle'
 
@@ -29,6 +30,7 @@ const TITLES: Record<WorkKind, string> = {
   pmo: 'Delivery plan',
   marketing: 'Campaign creative',
   edit: 'Timeline edit',
+  maintenance: 'Line preflight',
   meeting: 'Team sync',
   idle: 'Standby desk',
 }
@@ -71,6 +73,7 @@ export function WorkPreview({
         {kind === 'pmo' && <PmoArt />}
         {kind === 'marketing' && <MarketingArt />}
         {kind === 'edit' && <EditArt />}
+        {kind === 'maintenance' && <MaintenanceArt />}
         {kind === 'meeting' && <MeetingArt />}
         {kind === 'idle' && <IdleArt />}
       </svg>
@@ -228,6 +231,17 @@ function EditArt() {
   )
 }
 
+function MaintenanceArt() {
+  return (
+    <g>
+      <rect x="14" y="12" width="68" height="40" rx="4" fill="rgba(0,0,0,0.3)" stroke="#c4a574" strokeWidth="1.2" />
+      <circle cx="36" cy="30" r="11" fill="none" stroke="#9a7a4a" strokeWidth="2.2" />
+      <path d="M36 19v4M36 37v4M25 30h4M43 30h4M28 22l3 3M41 35l3 3M28 38l3-3M41 25l3-3" stroke="#c4a574" strokeWidth="1.4" />
+      <path d="M52 22h22M52 30h18M52 38h20" stroke="rgba(238,243,241,0.45)" strokeWidth="1.2" />
+    </g>
+  )
+}
+
 function MeetingArt() {
   return (
     <g fill="rgba(255,255,255,0.12)" stroke="#eef3f1" strokeWidth="1.2">
@@ -316,6 +330,14 @@ export function inferWorkKind(input: {
     hay.includes('assembly cut')
   )
     return 'edit'
+  if (
+    hay.includes('maintenance') ||
+    hay.includes('preflight') ||
+    hay.includes('preventive') ||
+    hay.includes('station pm') ||
+    hay.includes('tooling check')
+  )
+    return 'maintenance'
   if (hay.includes('research') || hay.includes('r&d') || hay.includes('hypothesis')) return 'research'
   if (hay.includes('finance') || hay.includes('cash') || hay.includes('cfo') || hay.includes('ledger'))
     return 'finance'
@@ -345,6 +367,7 @@ export function inferWorkKind(input: {
   if (input.department === 'pmo') return 'pmo'
   if (input.department === 'marketing') return 'marketing'
   if (input.department === 'editing') return 'edit'
+  if (input.department === 'maintenance') return 'maintenance'
   if (input.department === 'rnd') return 'research'
   if (input.department === 'finance') return 'finance'
   return 'idle'

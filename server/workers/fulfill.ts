@@ -11,6 +11,11 @@ import {
   editingOrderClose,
 } from './editing.js'
 import { runLeanFiveSPass } from './lean.js'
+import {
+  maintenanceCloseout,
+  maintenanceIdleRecover,
+  maintenancePreflight,
+} from './maintenance.js'
 import { mfgCloseout, mfgIdleRecover, mfgLineSetup } from './manufacturing.js'
 import { marketingBrief, marketingCloseout, marketingIdleRecover } from './marketing.js'
 import { pmoCheckpoint, pmoCloseout, pmoKickoff } from './pmo.js'
@@ -247,6 +252,7 @@ export async function fulfillOrder(orderId: string): Promise<void> {
     setWorkerStatus('ceo-01', 'meeting', `Sponsoring delivery of ${product.name}`, orderId, 'Stakeholder commitment check')
     setWorkerStatus('it-01', 'working', `Provisioning delivery sandbox for ${orderId.slice(0, 8)}`, orderId, 'Sandbox up')
     setWorkerStatus('sec-01', 'working', `PII / outbound scrub on ${product.name}`, orderId, 'Security scrub in progress')
+    maintenancePreflight(order, product.name)
     cyberEngage(order, product.name)
     pmoKickoff(order, product.name)
     marketingBrief(order, product.name)
@@ -392,6 +398,7 @@ export async function fulfillOrder(orderId: string): Promise<void> {
     )
 
     pmoCloseout(order, product.name, share)
+    maintenanceCloseout(order, product.name, share)
 
     await runLeanFiveSPass({
       orderId,
@@ -414,6 +421,7 @@ export async function fulfillOrder(orderId: string): Promise<void> {
     cyberIdleRecover()
     editingIdleRecover()
     mfgIdleRecover()
+    maintenanceIdleRecover()
   }
 }
 

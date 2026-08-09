@@ -61,6 +61,20 @@ export const WORKER_SEEDS: WorkerSeed[] = [
   { id: 'eng-01', name: 'Theo Marquez', role: 'Eng Manager', department: 'engineering', focus: 'Support Autopilot builds' },
   { id: 'eng-02', name: 'Bolt', role: 'Software Engineer', department: 'engineering', focus: 'Playbook & prompt engineering' },
   { id: 'it-01', name: 'Samir Ortiz', role: 'IT Lead', department: 'it', focus: 'Uptime & delivery storage' },
+  {
+    id: 'maint-01',
+    name: 'Wes Calder',
+    role: 'Maintenance Lead',
+    department: 'maintenance',
+    focus: 'Preventive checks on delivery tooling, sandboxes, and floor stations',
+  },
+  {
+    id: 'maint-02',
+    name: 'Spanner',
+    role: 'Maintenance Tech',
+    department: 'maintenance',
+    focus: 'Clear stuck jobs, reset queues, keep edit/production stations ready',
+  },
   { id: 'growth-01', name: 'Echo Vale', role: 'Growth Lead', department: 'growth', focus: 'Lead packs & offer conversion' },
   { id: 'growth-02', name: 'Pipeline', role: 'Revenue Analyst', department: 'growth', focus: 'Scoring & ICP fit' },
   {
