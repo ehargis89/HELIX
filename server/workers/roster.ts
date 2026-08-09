@@ -63,7 +63,7 @@ export const WORKER_SEEDS: WorkerSeed[] = [
     name: 'Nina Crowe',
     role: 'Edit Lead',
     department: 'editing',
-    focus: 'Cut authority, pacing, captions, and final assembly for Autonomy Desk',
+    focus: 'Cut authority, pacing, captions, and final assembly for @ssportsfreak18',
   },
   {
     id: 'edit-02',

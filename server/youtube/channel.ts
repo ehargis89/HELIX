@@ -1,15 +1,17 @@
 import { addEvent, db } from '../db.js'
 
-/** HELIX-owned faceless channel engineered toward a $1M/year stack. */
+/** Erik's real YouTube channel — HELIX produces publish kits for this account. */
 export const DEFAULT_CHANNEL = {
-  id: 'yt-autonomy-desk',
-  name: 'Autonomy Desk',
-  handle: '@AutonomyDesk',
-  niche: 'AI leverage systems for operators (faceless)',
+  id: 'yt-ssportsfreak18',
+  name: 'ssportsfreak18',
+  handle: '@ssportsfreak18',
+  googleAccountEmail: 'ssportsfreak18-7264@pages.plusgoogle.com',
+  channelUrl: 'https://www.youtube.com/@ssportsfreak18',
+  niche: 'Sports highlights, rankings, and fan culture',
   positioning:
-    'Faceless documentary-style channel that teaches how to build automated income systems — then funnels viewers into HELIX content packs, tool affiliates, and sponsorships.',
+    'Erik’s YouTube channel operated by HELIX bots — sports breakdowns, rankings, and highlight-style faceless packs that stack AdSense, affiliates, merch/CTAs, and sponsorships toward a $1M/year run-rate.',
   avatarStyle:
-    'No face on camera. Stock + screen recordings + motion graphics + AI voiceover. Cold, precise, operator aesthetic.',
+    'Faceless-capable sports aesthetic: game footage fair-use style B-roll, bold lower-thirds, motion graphics, AI voiceover. High-energy, scoreboard-clean, no on-camera host required.',
   cadencePerWeek: 5,
   status: 'building',
 }
@@ -29,12 +31,12 @@ export function millionPathModel(input?: {
 }) {
   // At-scale assumptions (not day-one). Tuned to clear ~$1M with a stacked model.
   const videosPerWeek = input?.videosPerWeek ?? 5
-  const avgViewsPerVideo = input?.avgViewsPerVideo ?? 40000
-  const rpmCents = input?.rpmCents ?? 800 // $8.00 RPM — AI/business leverage niche potential
-  const affiliatePerViewCents = input?.affiliatePerViewCents ?? 1.5
-  const productConversionRate = input?.productConversionRate ?? 0.00045 // 0.045% of views → $249 sprint
+  const avgViewsPerVideo = input?.avgViewsPerVideo ?? 45000
+  const rpmCents = input?.rpmCents ?? 650 // sports RPM often mid-pack; stack fills the gap
+  const affiliatePerViewCents = input?.affiliatePerViewCents ?? 1.2
+  const productConversionRate = input?.productConversionRate ?? 0.00035
   const productAovCents = input?.productAovCents ?? 24900
-  const sponsorMonthlyCents = input?.sponsorMonthlyCents ?? 150000 // $1.5k/mo blended
+  const sponsorMonthlyCents = input?.sponsorMonthlyCents ?? 180000 // sports brand deals
 
   const videosPerYear = videosPerWeek * 52
   const viewsPerYear = videosPerYear * avgViewsPerVideo
@@ -75,7 +77,7 @@ export function millionPathModel(input?: {
       {
         name: 'Foundation',
         target: '0–50 videos, 1k subs, RPM unlocked',
-        monthlyBurnFocus: 'Script → voice → edit system reliability',
+        monthlyBurnFocus: 'Script → voice → edit system reliability on sports formats',
       },
       {
         name: 'Distribution',
@@ -84,20 +86,20 @@ export function millionPathModel(input?: {
       },
       {
         name: 'Monetization stack',
-        target: 'Ads + 2 affiliate offers + HELIX Content Sprint CTA',
-        monthlyBurnFocus: 'Own product attached to every CTA',
+        target: 'Ads + sports affiliates + HELIX Content Sprint CTA + brand deals',
+        monthlyBurnFocus: 'Own product + merch/affiliate attached to every CTA',
       },
       {
         name: '$1M run-rate',
         target: '~45k views/video × 5/week + affiliates + product + sponsors',
-        monthlyBurnFocus: 'Scale cadence / clone winning formats',
+        monthlyBurnFocus: 'Scale cadence / clone winning sports formats',
       },
     ],
     whyThisNiche: [
-      'Commercial intent: viewers already want leverage, tools, and systems.',
+      'Sports has endless timely hooks — rankings, trades, “what if” matchups, season recaps.',
       'Faceless format is repeatable by bots (script, VO brief, B-roll, thumb).',
-      'HELIX can sell its own Content Sprint ($249) in-video — not only AdSense.',
-      'Affiliate tools (AI, hosting, editors, stock) compound with every upload.',
+      'Erik already owns @ssportsfreak18 — HELIX just needs to produce and publish.',
+      'Affiliate + sponsorship stack compounds beyond AdSense RPM.',
     ],
   }
 }
@@ -109,30 +111,52 @@ function usd(cents: number) {
 }
 
 export const TOPIC_BANK = [
-  'I replaced a 5-person content team with a bot floor — here’s the exact stack',
-  'The $249 content machine that funds a YouTube channel',
-  'Faceless channels that print money in 2026 (and the ones that die)',
-  'Why AdSense alone won’t make you rich — build the stack instead',
-  'One video format that compounds for 12 months',
-  'How to brief AI so scripts don’t sound like AI',
-  'The operator’s thumbnail system (no designer on payroll)',
-  'Turn every video into a product checkout — without being salesy',
-  'Automation vs agency: real unit economics',
-  'The 5-video/week cadence without burnout (bot edition)',
-  'Affiliate offers that don’t destroy trust',
-  'From 0 to monetization: the first 30 uploads plan',
-  'Kill vanity metrics — track revenue per upload',
-  'Documentary B-roll that looks expensive on a $0 face budget',
-  'SEO titles that win vs titles that get ignored',
+  'Ranking the most overrated trades of the last decade',
+  'What if this draft class replayed with today’s analytics?',
+  'The quietest roster move that changed a championship run',
+  'Top 10 clutch performances fans still argue about',
+  'Why this underdog formula keeps winning in the playoffs',
+  'Stats that look fake — until you watch the tape',
+  'The most disrespectful sports rivalries ranked',
+  'One rule change that would break the league overnight',
+  'Breakout stars nobody drafted high enough',
+  'Championship DNA: what contenders share on film',
+  'The worst contract decisions of the modern era',
+  'Highlight-channel secrets: hooks that stop the scroll',
+  'Season preview: bold predictions with receipts',
+  'Underrated role players who actually win titles',
+  'From highlight to checkout — sports CTAs that don’t kill trust',
 ]
 
+const LEGACY_CHANNEL_ID = 'yt-autonomy-desk'
+
 export function ensureChannelSeeded() {
-  const row = db.prepare(`SELECT id FROM yt_channels WHERE id = ?`).get(DEFAULT_CHANNEL.id)
-  if (row) return
+  // Move any Autonomy Desk rows onto Erik's real channel id
+  const legacy = db.prepare(`SELECT id FROM yt_channels WHERE id = ?`).get(LEGACY_CHANNEL_ID)
+  if (legacy) {
+    db.prepare(`UPDATE yt_videos SET channel_id = ? WHERE channel_id = ?`).run(
+      DEFAULT_CHANNEL.id,
+      LEGACY_CHANNEL_ID,
+    )
+    db.prepare(`DELETE FROM yt_channels WHERE id = ?`).run(LEGACY_CHANNEL_ID)
+  }
+
+  const existing = db.prepare(`SELECT id FROM yt_channels WHERE id = ?`).get(DEFAULT_CHANNEL.id)
   db.prepare(
     `INSERT INTO yt_channels (
-      id, name, handle, niche, positioning, avatar_style, cadence_per_week, status, created_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      id, name, handle, niche, positioning, avatar_style, cadence_per_week, status, created_at,
+      google_account_email, channel_url
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(id) DO UPDATE SET
+      name = excluded.name,
+      handle = excluded.handle,
+      niche = excluded.niche,
+      positioning = excluded.positioning,
+      avatar_style = excluded.avatar_style,
+      cadence_per_week = excluded.cadence_per_week,
+      status = excluded.status,
+      google_account_email = excluded.google_account_email,
+      channel_url = excluded.channel_url`,
   ).run(
     DEFAULT_CHANNEL.id,
     DEFAULT_CHANNEL.name,
@@ -143,10 +167,17 @@ export function ensureChannelSeeded() {
     DEFAULT_CHANNEL.cadencePerWeek,
     DEFAULT_CHANNEL.status,
     new Date().toISOString(),
+    DEFAULT_CHANNEL.googleAccountEmail,
+    DEFAULT_CHANNEL.channelUrl,
   )
-  addEvent(
-    'decision',
-    'CEO',
-    'Launched Autonomy Desk — HELIX-owned faceless YouTube venture aimed at a $1M/year stack.',
-  )
+
+  if (!existing) {
+    addEvent(
+      'decision',
+      'CEO',
+      legacy
+        ? `Migrated YouTube engine to Erik’s channel ${DEFAULT_CHANNEL.handle} (${DEFAULT_CHANNEL.googleAccountEmail}).`
+        : `Bound HELIX YouTube engine to Erik’s channel ${DEFAULT_CHANNEL.handle} (${DEFAULT_CHANNEL.googleAccountEmail}).`,
+    )
+  }
 }

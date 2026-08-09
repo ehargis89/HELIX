@@ -90,7 +90,7 @@ export function queueVideo(opts?: { title?: string; channelId?: string }) {
     ) VALUES (?, ?, ?, ?, 'queued', ?, 10, '[]', '[]', '[]', 0, 0, ?, ?)`,
   ).run(id, channelId, title, hook, episode, new Date().toISOString(), publish)
 
-  addEvent('research', 'Growth Lead', `Queued Autonomy Desk ep.${episode}: ${title}`, id)
+  addEvent('research', 'Growth Lead', `Queued ${DEFAULT_CHANNEL.handle} ep.${episode}: ${title}`, id)
   return id
 }
 
@@ -102,10 +102,11 @@ export function queueBatch(count = 5) {
 
 async function generatePack(video: YtVideoRow): Promise<string> {
   const client = openaiClient()
-  const system = `You are the HELIX Autonomy Desk faceless YouTube production floor.
-Write a complete publish kit for a faceless channel (no on-camera host).
-Stakeholder: Erik. Channel: Autonomy Desk — AI leverage systems for operators.
-Tone: precise, documentary, anti-hype, commercially sharp.
+  const system = `You are the HELIX YouTube production floor for Erik's channel ${DEFAULT_CHANNEL.handle}.
+Write a complete publish kit for a faceless-capable sports channel (no on-camera host required).
+Stakeholder: Erik. Channel: ${DEFAULT_CHANNEL.name} (${DEFAULT_CHANNEL.handle}) — ${DEFAULT_CHANNEL.niche}.
+Google account: ${DEFAULT_CHANNEL.googleAccountEmail}. Channel URL: ${DEFAULT_CHANNEL.channelUrl}.
+Tone: high-energy, clear, opinionated with receipts, commercially sharp.
 Output Markdown with these exact sections:
 1. Title options (5)
 2. Thumbnail brief (visual + text overlay ≤ 4 words)
@@ -144,66 +145,68 @@ Produce the full pack now.`
 }
 
 function fallbackPack(video: YtVideoRow): string {
-  return `# Autonomy Desk — Episode ${video.episode}
+  return `# ${DEFAULT_CHANNEL.name} — Episode ${video.episode}
 
 ## Title options
 1. ${video.title}
 2. ${video.title.replace(/—/g, '|')}
-3. The operator playbook behind: ${video.title}
-4. Stop guessing — ${video.title}
-5. Faceless systems: ${video.title}
+3. Hot take: ${video.title}
+4. Fans won't like this — ${video.title}
+5. Ranked: ${video.title}
 
 ## Thumbnail brief
-Visual: dark desk, subtle teal HUD overlays, single bold chart spike.  
-Text overlay: "BOT FLOOR" or "NO FACE $".  
-Face: none. Hands/keyboard optional.
+Visual: high-contrast sports action freeze-frame, scoreboard accent, bold jersey colors.  
+Text overlay: "HOT TAKE" or "RANKED".  
+Face: none required. Athlete stock / game footage style preferred.
 
 ## Hook (0:00–0:15)
 ${video.hook}
-"If you're still trading hours for posts, this system will feel unfair."
+"Before the comments explode — watch the tape."
 
 ## Voiceover script (~${video.target_length_min} min target)
-Intro — state the costly mistake.
-Part 1 — the faceless stack (research → script → VO → B-roll → thumb → publish).
-Part 2 — unit economics: AdSense is not the business; the stack is.
-Part 3 — attach a product CTA (HELIX Authority Content Sprint).
-Part 4 — one affiliate tool that removes a bottleneck.
-Close — challenge: publish 5 videos before optimizing anything.
+Intro — drop the controversial ranking or claim.
+Part 1 — the case with receipts (stats + film).
+Part 2 — the counter-argument fans always make.
+Part 3 — final ranking / verdict.
+Part 4 — soft CTA (subscribe + HELIX Content Sprint for creators cloning this format).
+Close — tease next episode matchup.
 
 OPENAI_API_KEY is not set — this is a production scaffold. Add the key and regenerate for a full spoken script.
 
 ## B-roll / screen-record shot list
-- Terminal / dashboard screen recordings
-- Stock: city night, server racks, empty studio
-- Motion: simple kinetic titles
+- Sports stock / highlight-style B-roll
+- Kinetic scoreboard titles
+- Simple ranking cards (10 → 1)
 - Cursor clicking publish on YouTube studio (blurred)
 
 ## On-screen text callouts
 - "5 videos / week"
-- "Ads + affiliates + product"
-- "$249 sprint"
+- "Ads + affiliates + sponsors"
+- "${DEFAULT_CHANNEL.handle}"
 
 ## Description
 ${video.title}
 
-Autonomy Desk is a faceless channel run by HELIX bots.
+${DEFAULT_CHANNEL.handle} is Erik's YouTube channel, operated by HELIX bots.
+Google account: ${DEFAULT_CHANNEL.googleAccountEmail}
+Channel: ${DEFAULT_CHANNEL.channelUrl}
 
 Timestamps:
 0:00 Hook
-0:30 The real business model
-3:00 The bot floor
-7:00 CTA
+0:30 The claim
+3:00 The receipts
+7:00 Verdict / CTA
 
 CTA: Get the Authority Content Sprint at your HELIX storefront.
 
 ## Tags
-faceless youtube, ai business, automation income, content system, helix
+sports youtube, rankings, highlights, ${DEFAULT_CHANNEL.name}, helix
 
 ## End screen / pinned comment
-Pinned: "Want the pack bots use? Authority Content Sprint — link in description."
+Pinned: "Agree or disagree? Rank your list below — and grab the Content Sprint if you want this pack system."
 
 ## Affiliate & product insertion points
-- Midroll: AI writing / editing tool
+- Midroll: fantasy / sports data tool
 - End: HELIX Content Sprint
 
 ## Retention notes
@@ -212,7 +215,7 @@ Pinned: "Want the pack bots use? Authority Content Sprint — link in descriptio
 - Cut any generic "in this video" filler
 
 ---
-*HELIX YouTube Floor · Stakeholder Erik*`
+*HELIX YouTube Floor · ${DEFAULT_CHANNEL.handle} · Stakeholder Erik*`
 }
 
 let producing = false
@@ -254,10 +257,10 @@ export async function produceVideo(videoId: string) {
         workerId: w.id,
         workerName: w.name,
         role: w.role,
-        action: `Assigned to Autonomy Desk ep.${video.episode}`,
+        action: `Assigned to ${DEFAULT_CHANNEL.handle} ep.${video.episode}`,
       })
     }
-    addEvent('work', 'Production Floor', `Scripting Autonomy Desk ep.${video.episode}`, videoId)
+    addEvent('work', 'Production Floor', `Scripting ${DEFAULT_CHANNEL.handle} ep.${video.episode}`, videoId)
     await sleep(STAGE_MS)
 
     const writer = crew.find((c) => c.role === 'Production Worker') ?? crew[0]
@@ -352,7 +355,7 @@ export async function produceVideo(videoId: string) {
       estimatedViews,
       estimatedRevenueCents,
       new Date().toISOString(),
-      JSON.stringify(['faceless youtube', 'ai business', 'automation', 'content system']),
+      JSON.stringify(['sports youtube', 'rankings', 'highlights', DEFAULT_CHANNEL.name, 'helix']),
       videoId,
     )
 
@@ -367,7 +370,7 @@ export async function produceVideo(videoId: string) {
 
     addEvent(
       'revenue',
-      'Autonomy Desk',
+      DEFAULT_CHANNEL.name,
       `Episode ${video.episode} publish kit ready — est. ${estimatedViews.toLocaleString()} views`,
       videoId,
     )
@@ -439,6 +442,9 @@ export function getYoutubeDashboard() {
           avatarStyle: channel.avatar_style,
           cadencePerWeek: channel.cadence_per_week,
           status: channel.status,
+          googleAccountEmail:
+            channel.google_account_email || DEFAULT_CHANNEL.googleAccountEmail,
+          channelUrl: channel.channel_url || DEFAULT_CHANNEL.channelUrl,
         }
       : null,
     metrics: {

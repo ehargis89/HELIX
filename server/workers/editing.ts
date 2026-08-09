@@ -50,7 +50,7 @@ export function runEditBayPass(input: {
       action: 'Video editor — B-roll assembly and short-form cutdowns',
     })
   }
-  addEvent('work', 'Video Edit Bay', `Editing Autonomy Desk ep.${input.episode}`, input.videoId)
+  addEvent('work', 'Video Edit Bay', `Editing @ssportsfreak18 ep.${input.episode}`, input.videoId)
 }
 
 export function closeEditBay(videoId: string, episode: number, shareCents: number) {

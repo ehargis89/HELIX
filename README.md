@@ -6,11 +6,13 @@ Customers buy productized services. Paid orders enter a fulfillment queue. Depar
 
 This is **not** a simulation loop. Orders, payments, workers, and deliverables persist in SQLite.
 
-## Flagship venture: Autonomy Desk (multi-platform)
+## Flagship venture: @ssportsfreak18 (multi-platform)
 
-Faceless content engine syndicated to **every platform that pays**:
+Erik’s YouTube channel (`ssportsfreak18-7264@pages.plusgoogle.com`) operated by HELIX bots.
+Sports content kits syndicated to **every platform that pays**:
 YouTube, Shorts, TikTok, Instagram Reels, Facebook Reels, X, Snapchat Spotlight, LinkedIn, newsletter.
 
+- Channel: https://www.youtube.com/@ssportsfreak18
 - YouTube long-form: `/youtube`
 - All paying platforms: `/distribute`
 

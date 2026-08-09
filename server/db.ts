@@ -69,7 +69,9 @@ db.exec(`
     avatar_style TEXT NOT NULL,
     cadence_per_week INTEGER NOT NULL,
     status TEXT NOT NULL,
-    created_at TEXT NOT NULL
+    created_at TEXT NOT NULL,
+    google_account_email TEXT,
+    channel_url TEXT
   );
 
   CREATE TABLE IF NOT EXISTS yt_videos (
@@ -133,6 +135,15 @@ if (!colNames.has('promoted_at')) {
 }
 // Backfill base_role for existing rows
 db.exec(`UPDATE workers SET base_role = role WHERE base_role IS NULL OR base_role = ''`)
+
+const ytChannelCols = db.prepare(`PRAGMA table_info(yt_channels)`).all() as { name: string }[]
+const ytColNames = new Set(ytChannelCols.map((c) => c.name))
+if (ytColNames.size && !ytColNames.has('google_account_email')) {
+  db.exec(`ALTER TABLE yt_channels ADD COLUMN google_account_email TEXT`)
+}
+if (ytColNames.size && !ytColNames.has('channel_url')) {
+  db.exec(`ALTER TABLE yt_channels ADD COLUMN channel_url TEXT`)
+}
 
 export type OrderStatus =
   | 'awaiting_payment'
