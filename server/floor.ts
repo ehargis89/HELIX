@@ -185,7 +185,13 @@ function needsWorkbench(role: string, department: string): boolean {
 
 function benchStyleFor(department: string, role: string): string {
   const r = role.toLowerCase()
-  if (department === 'production' || r.includes('production') || r.includes('floor')) return 'production'
+  if (
+    department === 'production' ||
+    r.includes('production') ||
+    r.includes('floor') ||
+    r.includes('manufacturing')
+  )
+    return 'production'
   if (department === 'rnd' || r.includes('research')) return 'lab'
   if (department === 'engineering' || department === 'it' || r.includes('engineer') || r.includes('systems'))
     return 'code'
@@ -296,6 +302,14 @@ function inferWorkVisual(input: {
     input.department === 'it'
   )
     return { kind: 'code', title: product || 'Systems / tooling' }
+  if (
+    hay.includes('manufacturing') ||
+    hay.includes('line setup') ||
+    hay.includes('cycle-time') ||
+    hay.includes('process routing') ||
+    hay.includes('station balance')
+  )
+    return { kind: 'content', title: product ? `Line: ${product}` : 'Line setup' }
   if (
     hay.includes('content') ||
     hay.includes('article') ||

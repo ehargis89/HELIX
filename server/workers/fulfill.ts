@@ -11,6 +11,7 @@ import {
   editingOrderClose,
 } from './editing.js'
 import { runLeanFiveSPass } from './lean.js'
+import { mfgCloseout, mfgIdleRecover, mfgLineSetup } from './manufacturing.js'
 import { marketingBrief, marketingCloseout, marketingIdleRecover } from './marketing.js'
 import { pmoCheckpoint, pmoCloseout, pmoKickoff } from './pmo.js'
 import { creditWorker, setWorkerStatus } from './roster.js'
@@ -258,6 +259,7 @@ export async function fulfillOrder(orderId: string): Promise<void> {
     const workerIds = assigned.map((w) => w.id)
     const share =
       workerIds.length > 0 ? Math.floor(order.amount_cents / workerIds.length) : order.amount_cents
+    mfgLineSetup(order, product.name)
     await sleep(STAGE_MS)
 
     const lead = assigned[0]
@@ -298,6 +300,7 @@ export async function fulfillOrder(orderId: string): Promise<void> {
     if (product.id === 'yt-faceless-pack' || product.id === 'social-syndicate') {
       markdown = editingOrderClose(order, product.name, markdown, share)
     }
+    markdown = mfgCloseout(order, product.name, markdown, share)
     await sleep(STAGE_MS)
 
     const counsel = db
@@ -410,6 +413,7 @@ export async function fulfillOrder(orderId: string): Promise<void> {
     marketingIdleRecover()
     cyberIdleRecover()
     editingIdleRecover()
+    mfgIdleRecover()
   }
 }
 

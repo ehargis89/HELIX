@@ -22,6 +22,7 @@ function idlePrompt(agent: FloorAgent): string {
   if (role.includes('qa') || role.includes('quality') || dept === 'quality') return 'Gate idle…'
   if (role.includes('growth') || dept === 'growth') return 'Hunting the next lead…'
   if (dept === 'editing' || role.includes('edit')) return 'NLE idle — waiting on a cut…'
+  if (role.includes('manufacturing')) return 'Line balanced — standing by…'
   if (dept === 'production' || role.includes('floor') || role.includes('production'))
     return 'Line ready…'
   if (dept === 'engineering' || role.includes('engineer') || role.includes('cto'))

@@ -104,12 +104,19 @@ export async function runLeanFiveSPass(input: {
     `${fiveS} · ${mudaCut}`,
   )
 
-  // Push a concrete improvement into production + eng focus when idle
-  const floor = db
-    .prepare(`SELECT id FROM workers WHERE department = 'production' AND status = 'idle' LIMIT 1`)
+  // Push a concrete improvement into mfg + eng focus when idle
+  const mfg = db
+    .prepare(`SELECT id FROM workers WHERE id = 'mfg-01' AND status = 'idle' LIMIT 1`)
     .get() as { id: string } | undefined
-  if (floor) {
-    setWorkerStatus(floor.id, 'idle', mudaCut, null, 'Adopted Lean line note')
+  if (mfg) {
+    setWorkerStatus(mfg.id, 'idle', mudaCut, null, 'Adopted Lean line note into process route')
+  } else {
+    const floor = db
+      .prepare(`SELECT id FROM workers WHERE department = 'production' AND status = 'idle' LIMIT 1`)
+      .get() as { id: string } | undefined
+    if (floor) {
+      setWorkerStatus(floor.id, 'idle', mudaCut, null, 'Adopted Lean line note')
+    }
   }
   const eng = db
     .prepare(

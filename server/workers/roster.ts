@@ -34,6 +34,13 @@ export const WORKER_SEEDS: WorkerSeed[] = [
   { id: 'prod-01', name: 'Unit Rivet', role: 'Production Worker', department: 'production', focus: 'Draft generation' },
   { id: 'prod-02', name: 'Unit Loom', role: 'Production Worker', department: 'production', focus: 'Formatting & packaging' },
   {
+    id: 'mfg-01',
+    name: 'Quinn Sato',
+    role: 'Manufacturing Engineer',
+    department: 'production',
+    focus: 'Line design, cycle time, and process routing for every SKU on the floor',
+  },
+  {
     id: 'edit-01',
     name: 'Nina Crowe',
     role: 'Edit Lead',
