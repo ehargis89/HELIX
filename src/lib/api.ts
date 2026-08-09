@@ -146,6 +146,20 @@ export interface FloorAgent {
   } | null
 }
 
+export interface FloorFlow {
+  id: string
+  from: string
+  to: string
+  label: string
+  kind: 'main' | 'support'
+  active: boolean
+  color: string
+  x1: number
+  y1: number
+  x2: number
+  y2: number
+}
+
 export interface FloorSnapshot {
   ts: string
   company: string
@@ -155,6 +169,7 @@ export interface FloorSnapshot {
     activeAgents: number
     inFlightOrders: number
     workbenches?: number
+    activeFlows?: number
   }
   departments: {
     id: string
@@ -167,6 +182,7 @@ export interface FloorSnapshot {
     headcount: number
     active: number
   }[]
+  flows?: FloorFlow[]
   benches?: FloorBench[]
   agents: FloorAgent[]
   inFlight: {

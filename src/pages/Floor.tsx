@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { PersonAgent } from '../components/PersonAgent'
 import { Workbench, type BenchStyle } from '../components/Workbench'
+import { WorkflowArrows } from '../components/WorkflowArrows'
 import { api, type FloorAgent, type FloorSnapshot } from '../lib/api'
 
 export function Floor() {
@@ -78,7 +79,7 @@ export function Floor() {
           </p>
           <h1>HELIX Floor</h1>
           <p className="lede">
-            Desk roles dock at workbenches; walkers still roam. Live work previews sit above each person.
+            Desk roles dock at workbenches. Arrows show the live fulfillment pipeline across the campus.
           </p>
         </div>
         <div className="floor-top__actions">
@@ -116,6 +117,10 @@ export function Floor() {
         <div className="metric">
           <span>Workbenches</span>
           <strong>{snap.metrics.workbenches ?? snap.benches?.length ?? 0}</strong>
+        </div>
+        <div className="metric">
+          <span>Live hops</span>
+          <strong>{snap.metrics.activeFlows ?? snap.flows?.filter((f) => f.active).length ?? 0}</strong>
         </div>
         <div className="metric">
           <span>Updated</span>
@@ -166,6 +171,10 @@ export function Floor() {
                 </span>
               </div>
             ))}
+            <WorkflowArrows
+              flows={snap.flows ?? []}
+              dimmed={filterDept !== 'all'}
+            />
             {(snap.benches ?? []).map((bench) => (
               <Workbench
                 key={bench.id}

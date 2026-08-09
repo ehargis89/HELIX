@@ -19,6 +19,102 @@ export const DEPARTMENT_META: Record<
   it: { name: 'IT Ops', color: '#6a7a4e', x: 86, y: 32, w: 12, h: 30 },
 }
 
+/** Fulfillment pipeline edges drawn on the campus (percent coords via zone centers). */
+const WORKFLOW_EDGES: {
+  id: string
+  from: string
+  to: string
+  label: string
+  kind: 'main' | 'support'
+  /** Order statuses that light this hop when any match in-flight work. */
+  whenStatuses: string[]
+  /** Also light when either endpoint dept has non-idle agents. */
+  whenDeptsActive?: boolean
+}[] = [
+  // Left spine
+  { id: 'win', from: 'growth', to: 'executive', label: 'Win & commit', kind: 'main', whenStatuses: ['paid', 'queued', 'in_progress', 'qa_review'] },
+  { id: 'cash', from: 'executive', to: 'finance', label: 'Cash clear', kind: 'main', whenStatuses: ['paid', 'queued'] },
+  { id: 'fund', from: 'finance', to: 'people', label: 'Fund capacity', kind: 'main', whenStatuses: ['paid', 'queued', 'in_progress'] },
+  { id: 'staff', from: 'people', to: 'production', label: 'Staff line', kind: 'main', whenStatuses: ['queued', 'in_progress'] },
+  // Right wing
+  { id: 'provision', from: 'engineering', to: 'it', label: 'Provision', kind: 'main', whenStatuses: ['queued', 'in_progress'] },
+  { id: 'scrub', from: 'it', to: 'security', label: 'Scrub', kind: 'main', whenStatuses: ['in_progress'] },
+  // Into the floor + gate
+  { id: 'build', from: 'security', to: 'production', label: 'Build pack', kind: 'main', whenStatuses: ['in_progress'] },
+  { id: 'research', from: 'rnd', to: 'production', label: 'Research in', kind: 'support', whenStatuses: ['in_progress'], whenDeptsActive: true },
+  { id: 'counsel', from: 'production', to: 'legal', label: 'Counsel', kind: 'support', whenStatuses: ['in_progress', 'qa_review'], whenDeptsActive: true },
+  { id: 'qa', from: 'production', to: 'quality', label: 'QA gate', kind: 'main', whenStatuses: ['qa_review', 'in_progress'] },
+  { id: 'legal-qa', from: 'legal', to: 'quality', label: 'Clear', kind: 'support', whenStatuses: ['qa_review'], whenDeptsActive: true },
+  { id: 'ship', from: 'quality', to: 'it', label: 'Ship', kind: 'main', whenStatuses: ['qa_review'] },
+]
+
+function zoneCenter(id: string): { x: number; y: number; color: string } | null {
+  const z = DEPARTMENT_META[id]
+  if (!z) return null
+  return { x: z.x + z.w / 2, y: z.y + z.h / 2, color: z.color }
+}
+
+function buildWorkflowFlows(input: {
+  inFlightStatuses: string[]
+  activeDepts: Set<string>
+}): {
+  id: string
+  from: string
+  to: string
+  label: string
+  kind: 'main' | 'support'
+  active: boolean
+  color: string
+  x1: number
+  y1: number
+  x2: number
+  y2: number
+}[] {
+  const statusSet = new Set(input.inFlightStatuses)
+  const anyJob = statusSet.size > 0
+
+  return WORKFLOW_EDGES.flatMap((edge) => {
+    const a = zoneCenter(edge.from)
+    const b = zoneCenter(edge.to)
+    if (!a || !b) return []
+
+    const statusHit = edge.whenStatuses.some((s) => statusSet.has(s))
+    const deptHit =
+      Boolean(edge.whenDeptsActive) &&
+      (input.activeDepts.has(edge.from) || input.activeDepts.has(edge.to))
+    const active =
+      edge.kind === 'main'
+        ? anyJob && (statusHit || (edge.whenStatuses.length === 0 && deptHit))
+        : deptHit || (anyJob && statusHit)
+
+    // Pull endpoints slightly inward so arrows sit between zone edges, not under labels
+    const dx = b.x - a.x
+    const dy = b.y - a.y
+    const len = Math.hypot(dx, dy) || 1
+    const inset = 5.5
+    const x1 = a.x + (dx / len) * inset
+    const y1 = a.y + (dy / len) * inset
+    const x2 = b.x - (dx / len) * inset
+    const y2 = b.y - (dy / len) * inset
+
+    return [
+      {
+        id: edge.id,
+        from: edge.from,
+        to: edge.to,
+        label: edge.label,
+        kind: edge.kind,
+        active,
+        color: a.color,
+        x1,
+        y1,
+        x2,
+        y2,
+      },
+    ]
+  })
+}
+
 function hashOffset(id: string, salt: number): number {
   let h = salt
   for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0
@@ -349,6 +445,14 @@ export function getFloorSnapshot() {
     active: (byDept[id] ?? []).filter((w) => w.status !== 'idle').length,
   }))
 
+  const activeDepts = new Set(
+    departments.filter((d) => d.active > 0).map((d) => d.id),
+  )
+  const flows = buildWorkflowFlows({
+    inFlightStatuses: inFlight.map((o) => o.status),
+    activeDepts,
+  })
+
   return {
     ts: new Date().toISOString(),
     company: 'HELIX',
@@ -358,8 +462,10 @@ export function getFloorSnapshot() {
       activeAgents: agents.filter((a) => a.status !== 'idle').length,
       inFlightOrders: inFlight.length,
       workbenches: benches.length,
+      activeFlows: flows.filter((f) => f.active).length,
     },
     departments,
+    flows,
     benches,
     agents,
     inFlight,
