@@ -123,6 +123,18 @@ export function Floor() {
           <span>Live hops</span>
           <strong>{snap.metrics.activeFlows ?? snap.flows?.filter((f) => f.active).length ?? 0}</strong>
         </div>
+        <div
+          className={`metric ${
+            (snap.metrics.criticalBottlenecks ?? 0) > 0
+              ? 'metric--critical'
+              : (snap.metrics.bottlenecks ?? 0) > 0
+                ? 'metric--warning'
+                : ''
+          }`}
+        >
+          <span>Bottlenecks</span>
+          <strong>{snap.metrics.bottlenecks ?? snap.bottlenecks?.length ?? 0}</strong>
+        </div>
         <div className="metric">
           <span>Updated</span>
           <strong>{new Date(snap.ts).toLocaleTimeString()}</strong>
@@ -141,10 +153,18 @@ export function Floor() {
           <button
             key={d.id}
             type="button"
-            className={`chip ${filterDept === d.id ? 'chip-on' : ''}`}
+            className={[
+              'chip',
+              filterDept === d.id ? 'chip-on' : '',
+              d.bottleneck ? `chip--bottleneck chip--bottleneck-${d.bottleneckSeverity || 'warning'}` : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
             style={{ ['--zone' as string]: d.color }}
             onClick={() => setFilterDept(d.id)}
+            title={d.bottleneckReason || undefined}
           >
+            {d.bottleneck ? 'Hot · ' : ''}
             {d.name} <em>{d.active}/{d.headcount}</em>
           </button>
         ))}
@@ -165,7 +185,13 @@ export function Floor() {
               return (
                 <div
                   key={d.id}
-                  className={`campus-zone ${dim ? 'dim' : ''}`}
+                  className={[
+                    'campus-zone',
+                    dim ? 'dim' : '',
+                    d.bottleneck ? `campus-zone--bottleneck campus-zone--bottleneck-${d.bottleneckSeverity || 'warning'}` : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
                   style={{
                     left: `${d.x}%`,
                     top: `${d.y}%`,
@@ -173,12 +199,22 @@ export function Floor() {
                     height: `${d.h}%`,
                     ['--zone' as string]: d.color,
                   }}
+                  title={d.bottleneckReason || undefined}
                 >
                   <div className="campus-zone__chrome">
-                    <span className="campus-zone__title">
-                      {d.name}
-                      {d.active > 0 ? ` · ${d.active}` : ''}
-                    </span>
+                    <div className="campus-zone__heading">
+                      <span className="campus-zone__title">
+                        {d.name}
+                        {d.active > 0 ? ` · ${d.active}` : ''}
+                      </span>
+                      {d.bottleneck ? (
+                        <span
+                          className={`campus-zone__bn campus-zone__bn--${d.bottleneckSeverity || 'warning'}`}
+                        >
+                          Bottleneck
+                        </span>
+                      ) : null}
+                    </div>
                     <ZoneWorkBoard
                       agents={zoneAgents}
                       color={d.color}
@@ -218,6 +254,32 @@ export function Floor() {
 
         <aside className="floor-side">
           <AgentPanel agent={selected} />
+
+          <section className="panel bottleneck-panel">
+            <header className="panel-head">
+              <h2>Bottlenecks</h2>
+              <span>{snap.bottlenecks?.length ?? 0}</span>
+            </header>
+            {!snap.bottlenecks?.length ? (
+              <p className="muted">No stage pressure — capacity looks clear.</p>
+            ) : (
+              <ul className="bottleneck-list">
+                {snap.bottlenecks.map((b) => (
+                  <li key={b.id} className={`bottleneck-list__item bottleneck-list__item--${b.severity}`}>
+                    <button type="button" onClick={() => setFilterDept(b.departmentId)}>
+                      <strong>
+                        {b.severity === 'critical' ? 'Critical' : 'Watch'} · {b.departmentName}
+                      </strong>
+                      <span>{b.reason}</span>
+                      <em>
+                        Queue {b.queue} · Util {Math.round(b.utilization * 100)}%
+                      </em>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
 
           <section className="panel">
             <header className="panel-head">

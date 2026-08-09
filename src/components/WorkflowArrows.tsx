@@ -183,7 +183,12 @@ export function WorkflowArrows({
               orient="auto"
               markerUnits="strokeWidth"
             >
-              <path d="M0,0 L10,5 L0,10 Z" fill={f.active ? f.color : 'rgba(200,210,205,0.4)'} />
+              <path
+                d="M0,0 L10,5 L0,10 Z"
+                fill={
+                  f.bottleneck ? '#e07a3a' : f.active ? f.color : 'rgba(200,210,205,0.4)'
+                }
+              />
             </marker>
           ))}
         </defs>
@@ -193,11 +198,19 @@ export function WorkflowArrows({
           const pathId = `flow-path-${f.id}`
           const kind = packetKind(f)
           const dur = f.kind === 'main' ? 2.4 : 3.2
+          const bottleneck = Boolean(f.bottleneck)
           return (
             <g
               key={f.id}
-              className={`flow-edge flow-edge--${f.kind} ${f.active ? 'flow-edge--active' : ''}`}
-              style={{ ['--flow' as string]: f.color }}
+              className={[
+                'flow-edge',
+                `flow-edge--${f.kind}`,
+                f.active ? 'flow-edge--active' : '',
+                bottleneck ? 'flow-edge--bottleneck' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              style={{ ['--flow' as string]: bottleneck ? '#e07a3a' : f.color }}
             >
               <path id={pathId} className="flow-edge__track" d={d} fill="none" />
               <path className="flow-edge__glow" d={d} fill="none" />
@@ -232,21 +245,28 @@ export function WorkflowArrows({
         })}
       </svg>
       {flows
-        .filter((f) => f.active)
+        .filter((f) => f.active || f.bottleneck)
         .map((f) => {
           const bend = bendFor(f, flows.findIndex((x) => x.id === f.id))
           const mid = labelPoint(f.x1, f.y1, f.x2, f.y2, bend)
           return (
             <span
               key={`lbl-${f.id}`}
-              className={`flow-label flow-label--${f.kind} flow-label--active`}
+              className={[
+                'flow-label',
+                `flow-label--${f.kind}`,
+                f.active ? 'flow-label--active' : '',
+                f.bottleneck ? 'flow-label--bottleneck' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
               style={{
                 left: `${mid.x}%`,
                 top: `${mid.y}%`,
-                ['--flow' as string]: f.color,
+                ['--flow' as string]: f.bottleneck ? '#e07a3a' : f.color,
               }}
             >
-              {f.label}
+              {f.bottleneck ? `Stuck · ${f.label}` : f.label}
             </span>
           )
         })}

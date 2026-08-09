@@ -154,11 +154,23 @@ export interface FloorFlow {
   label: string
   kind: 'main' | 'support'
   active: boolean
+  bottleneck?: boolean
   color: string
   x1: number
   y1: number
   x2: number
   y2: number
+}
+
+export interface FloorBottleneck {
+  id: string
+  departmentId: string
+  departmentName: string
+  severity: 'warning' | 'critical'
+  reason: string
+  queue: number
+  utilization: number
+  flowIds: string[]
 }
 
 export interface FloorSnapshot {
@@ -171,6 +183,8 @@ export interface FloorSnapshot {
     inFlightOrders: number
     workbenches?: number
     activeFlows?: number
+    bottlenecks?: number
+    criticalBottlenecks?: number
   }
   departments: {
     id: string
@@ -182,7 +196,11 @@ export interface FloorSnapshot {
     h: number
     headcount: number
     active: number
+    bottleneck?: boolean
+    bottleneckSeverity?: 'warning' | 'critical' | null
+    bottleneckReason?: string | null
   }[]
+  bottlenecks?: FloorBottleneck[]
   flows?: FloorFlow[]
   benches?: FloorBench[]
   agents: FloorAgent[]

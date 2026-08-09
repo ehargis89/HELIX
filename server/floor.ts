@@ -95,6 +95,7 @@ function buildWorkflowFlows(input: {
   label: string
   kind: 'main' | 'support'
   active: boolean
+  bottleneck: boolean
   color: string
   x1: number
   y1: number
@@ -136,6 +137,7 @@ function buildWorkflowFlows(input: {
         label: edge.label,
         kind: edge.kind,
         active,
+        bottleneck: false,
         color: a.color,
         x1,
         y1,
@@ -144,6 +146,138 @@ function buildWorkflowFlows(input: {
       },
     ]
   })
+}
+
+/** Primary fulfillment stage that owns each order status. */
+function primaryStageForStatus(status: string): string | null {
+  switch (status) {
+    case 'paid':
+      return 'finance'
+    case 'queued':
+      return 'pmo'
+    case 'in_progress':
+      return 'production'
+    case 'qa_review':
+      return 'quality'
+    default:
+      return null
+  }
+}
+
+/** Secondary pressure points that often gate the same status. */
+function pressureDeptsForStatus(status: string): string[] {
+  switch (status) {
+    case 'paid':
+      return ['finance', 'executive']
+    case 'queued':
+      return ['pmo', 'people', 'production']
+    case 'in_progress':
+      return ['production', 'editing', 'security', 'engineering']
+    case 'qa_review':
+      return ['quality', 'legal', 'pmo']
+    default:
+      return []
+  }
+}
+
+export type BottleneckSeverity = 'warning' | 'critical'
+
+export interface FloorBottleneck {
+  id: string
+  departmentId: string
+  departmentName: string
+  severity: BottleneckSeverity
+  reason: string
+  queue: number
+  utilization: number
+  flowIds: string[]
+}
+
+function detectBottlenecks(input: {
+  departments: { id: string; name: string; headcount: number; active: number }[]
+  inFlight: { status: string; assignedWorkers: string[] }[]
+  agents: { id: string; department: string; status: string; lastAction: string | null }[]
+  flows: { id: string; from: string; to: string; kind: string; active: boolean }[]
+}): FloorBottleneck[] {
+  const queueByDept: Record<string, number> = {}
+  for (const job of input.inFlight) {
+    const primary = primaryStageForStatus(job.status)
+    if (primary) queueByDept[primary] = (queueByDept[primary] ?? 0) + 1
+    for (const dept of pressureDeptsForStatus(job.status)) {
+      if (dept === primary) continue
+      // Lighter secondary pressure so primary stage stays the loud signal
+      queueByDept[dept] = (queueByDept[dept] ?? 0) + 0.35
+    }
+  }
+
+  const recoveringByDept: Record<string, number> = {}
+  for (const a of input.agents) {
+    const hay = (a.lastAction || '').toLowerCase()
+    if (hay.includes('fail') || hay.includes('recover') || hay.includes('stuck') || hay.includes('blocked')) {
+      recoveringByDept[a.department] = (recoveringByDept[a.department] ?? 0) + 1
+    }
+  }
+
+  const bottlenecks: FloorBottleneck[] = []
+
+  for (const d of input.departments) {
+    if (d.headcount === 0) continue
+    const util = d.active / d.headcount
+    const queue = queueByDept[d.id] ?? 0
+    const recovering = recoveringByDept[d.id] ?? 0
+    const starved =
+      queue >= 1 &&
+      d.active === 0 &&
+      ['production', 'quality', 'pmo', 'finance', 'editing'].includes(d.id)
+
+    let severity: BottleneckSeverity | null = null
+    let reason = ''
+
+    if (queue >= 3 && util >= 0.75) {
+      severity = 'critical'
+      reason = `${Math.round(queue)} jobs stacked · line at ${Math.round(util * 100)}%`
+    } else if (starved) {
+      severity = 'critical'
+      reason = `${Math.ceil(queue)} job(s) waiting · nobody active on station`
+    } else if (util >= 1 && queue >= 1) {
+      severity = 'critical'
+      reason = `Fully loaded with ${Math.ceil(queue)} job(s) in stage`
+    } else if (queue >= 2) {
+      severity = 'warning'
+      reason = `${Math.ceil(queue)} jobs queued on this stage`
+    } else if (util >= 0.8) {
+      severity = 'warning'
+      reason = `${d.active}/${d.headcount} busy — little spare capacity`
+    } else if (recovering > 0 && queue >= 1) {
+      severity = 'warning'
+      reason = `Recovery load while ${Math.ceil(queue)} job(s) still in stage`
+    }
+
+    if (!severity) continue
+
+    const flowIds = input.flows
+      .filter((f) => f.to === d.id || (f.from === d.id && f.kind === 'main'))
+      .filter((f) => f.active || queue >= 1)
+      .map((f) => f.id)
+
+    bottlenecks.push({
+      id: `bn-${d.id}`,
+      departmentId: d.id,
+      departmentName: d.name,
+      severity,
+      reason,
+      queue: Math.ceil(queue),
+      utilization: Math.round(util * 100) / 100,
+      flowIds,
+    })
+  }
+
+  bottlenecks.sort((a, b) => {
+    const sev = (s: BottleneckSeverity) => (s === 'critical' ? 2 : 1)
+    return sev(b.severity) - sev(a.severity) || b.queue - a.queue || b.utilization - a.utilization
+  })
+
+  return bottlenecks
 }
 
 function hashOffset(id: string, salt: number): number {
@@ -687,7 +821,7 @@ export function getFloorSnapshot() {
     }
   })
 
-  const departments = Object.entries(DEPARTMENT_META).map(([id, meta]) => ({
+  const departmentsBase = Object.entries(DEPARTMENT_META).map(([id, meta]) => ({
     id,
     ...meta,
     headcount: (byDept[id] ?? []).length,
@@ -695,11 +829,40 @@ export function getFloorSnapshot() {
   }))
 
   const activeDepts = new Set(
-    departments.filter((d) => d.active > 0).map((d) => d.id),
+    departmentsBase.filter((d) => d.active > 0).map((d) => d.id),
   )
   const flows = buildWorkflowFlows({
     inFlightStatuses: inFlight.map((o) => o.status),
     activeDepts,
+  })
+
+  const bottlenecks = detectBottlenecks({
+    departments: departmentsBase,
+    inFlight,
+    agents: workers.map((w) => ({
+      id: w.id,
+      department: w.department,
+      status: w.status,
+      lastAction: w.lastAction,
+    })),
+    flows,
+  })
+
+  const bottleneckByDept = new Map(bottlenecks.map((b) => [b.departmentId, b]))
+  const bottleneckFlowIds = new Set(bottlenecks.flatMap((b) => b.flowIds))
+
+  for (const f of flows) {
+    f.bottleneck = bottleneckFlowIds.has(f.id)
+  }
+
+  const departments = departmentsBase.map((d) => {
+    const bn = bottleneckByDept.get(d.id)
+    return {
+      ...d,
+      bottleneck: Boolean(bn),
+      bottleneckSeverity: bn?.severity ?? null,
+      bottleneckReason: bn?.reason ?? null,
+    }
   })
 
   return {
@@ -712,8 +875,11 @@ export function getFloorSnapshot() {
       inFlightOrders: inFlight.length,
       workbenches: benches.length,
       activeFlows: flows.filter((f) => f.active).length,
+      bottlenecks: bottlenecks.length,
+      criticalBottlenecks: bottlenecks.filter((b) => b.severity === 'critical').length,
     },
     departments,
+    bottlenecks,
     flows,
     benches,
     agents,
