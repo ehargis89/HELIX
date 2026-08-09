@@ -77,7 +77,7 @@ export function Floor() {
           </p>
           <h1>HELIX Floor</h1>
           <p className="lede">
-            Watch your staff walk the campus in real time — each person shows live work status.
+            Staff walk the campus with a live image of what each person is working on above their head.
           </p>
         </div>
         <div className="floor-top__actions">

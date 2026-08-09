@@ -25,6 +25,61 @@ function hashOffset(id: string, salt: number): number {
   return (h % 1000) / 1000
 }
 
+function inferWorkVisual(input: {
+  department: string
+  role: string
+  status: string
+  activity: string
+  productName?: string
+}): { kind: string; title: string } {
+  const hay = `${input.activity} ${input.role} ${input.productName || ''} ${input.department}`.toLowerCase()
+  const product = input.productName?.replace(/^HELIX\s+/i, '') || ''
+
+  if (input.status === 'meeting') return { kind: 'meeting', title: 'Leadership sync' }
+  if (hay.includes('youtube') || hay.includes('vo brief') || hay.includes('thumb') || hay.includes('video pack'))
+    return { kind: 'youtube', title: product || 'Faceless video kit' }
+  if (
+    hay.includes('tiktok') ||
+    hay.includes('reel') ||
+    hay.includes('shorts') ||
+    hay.includes('syndicat') ||
+    hay.includes('distribut') ||
+    hay.includes('social')
+  )
+    return { kind: 'social', title: product || 'Social native cut' }
+  if (hay.includes('counsel') || hay.includes('legal') || hay.includes('compliance'))
+    return { kind: 'legal', title: product || 'Contract / policy pack' }
+  if (hay.includes('security') || hay.includes('pii') || hay.includes('scrub') || hay.includes('ciso'))
+    return { kind: 'security', title: 'Outbound security scrub' }
+  if (hay.includes('qa') || hay.includes('quality') || hay.includes('inspect'))
+    return { kind: 'qa', title: product ? `QA: ${product}` : 'Quality gate' }
+  if (hay.includes('research') || hay.includes('hypothesis') || input.department === 'rnd')
+    return { kind: 'research', title: product || 'Market research brief' }
+  if (hay.includes('finance') || hay.includes('cash') || hay.includes('cfo') || hay.includes('ledger'))
+    return { kind: 'finance', title: 'Unit economics' }
+  if (
+    hay.includes('engineer') ||
+    hay.includes('api') ||
+    hay.includes('code') ||
+    hay.includes('sandbox') ||
+    hay.includes('cluster') ||
+    input.department === 'it'
+  )
+    return { kind: 'code', title: product || 'Systems / tooling' }
+  if (
+    hay.includes('content') ||
+    hay.includes('article') ||
+    hay.includes('draft') ||
+    hay.includes('sprint') ||
+    hay.includes('production')
+  )
+    return { kind: 'content', title: product || 'Content draft' }
+  if (input.status === 'idle') return { kind: 'idle', title: 'Standing by' }
+  if (input.department === 'production' || input.department === 'growth')
+    return { kind: 'content', title: product || 'Content work' }
+  return { kind: 'idle', title: input.activity.slice(0, 42) || 'Standing by' }
+}
+
 export function getFloorSnapshot() {
   const workers = listWorkers() as {
     id: string
@@ -149,6 +204,15 @@ export function getFloorSnapshot() {
     const skinTone = ['#e8c4a8', '#d4a574', '#c68642', '#8d5524', '#f1c27d', '#ffdbac'][
       Math.floor(hashOffset(w.id, 19) * 6)
     ]
+    const activity =
+      w.status === 'idle' ? w.lastAction || w.focus : w.focus || w.lastAction || 'Working'
+    const work = inferWorkVisual({
+      department: w.department,
+      role: w.role,
+      status: w.status,
+      activity,
+      productName: order?.productName,
+    })
 
     return {
       ...w,
@@ -161,10 +225,9 @@ export function getFloorSnapshot() {
       moving: active,
       revenueDisplay: formatUsd(w.revenueAttributedCents),
       currentOrder: order,
-      activity:
-        w.status === 'idle'
-          ? w.lastAction || w.focus
-          : w.focus || w.lastAction || 'Working',
+      activity,
+      workKind: work.kind,
+      workTitle: work.title,
       pulse: active,
       sortKey: `${w.department}-${idx}`,
     }

@@ -1,4 +1,5 @@
 import type { FloorAgent } from '../lib/api'
+import { inferWorkKind, WorkPreview, type WorkKind } from './WorkPreview'
 
 type PersonAgentProps = {
   agent: FloorAgent & { facing?: string; skinTone?: string; moving?: boolean }
@@ -11,6 +12,18 @@ export function PersonAgent({ agent, selected, hidden, onSelect }: PersonAgentPr
   const facing = agent.facing === 'left' ? 'left' : 'right'
   const skin = agent.skinTone || '#e8c4a8'
   const moving = Boolean(agent.moving ?? agent.pulse)
+  const kind = (agent.workKind as WorkKind) ||
+    inferWorkKind({
+      department: agent.department,
+      role: agent.role,
+      status: agent.status,
+      activity: agent.activity,
+      productName: agent.currentOrder?.productName,
+    })
+  const workTitle =
+    agent.workTitle ||
+    agent.currentOrder?.productName ||
+    (agent.status === 'idle' ? 'Standing by' : agent.activity)
 
   return (
     <button
@@ -22,6 +35,7 @@ export function PersonAgent({ agent, selected, hidden, onSelect }: PersonAgentPr
         selected ? 'selected' : '',
         moving ? 'walking' : 'idle',
         hidden ? 'hidden' : '',
+        kind !== 'idle' || selected ? 'has-work' : '',
       ]
         .filter(Boolean)
         .join(' ')}
@@ -34,32 +48,26 @@ export function PersonAgent({ agent, selected, hidden, onSelect }: PersonAgentPr
       onClick={() => onSelect(agent.id)}
       title={`${agent.name}: ${agent.activity}`}
     >
-      <span className="person__bubble">{agent.activity}</span>
+      <WorkPreview kind={kind} title={workTitle} accent={agent.color} />
       <svg className="person__svg" viewBox="0 0 40 64" aria-hidden>
-        {/* head */}
         <circle className="person__head" cx="20" cy="10" r="7" />
-        {/* hair */}
         <path
           className="person__hair"
           d="M13 10c0-5 3.2-7.5 7-7.5S27 5 27 10c-1.2-2.4-3-3.4-7-3.4S14.4 7.6 13 10z"
         />
-        {/* torso */}
         <rect className="person__torso" x="12" y="18" width="16" height="18" rx="4" />
-        {/* arms */}
         <g className="person__arm person__arm--l">
           <rect x="7" y="19" width="5" height="14" rx="2.5" />
         </g>
         <g className="person__arm person__arm--r">
           <rect x="28" y="19" width="5" height="14" rx="2.5" />
         </g>
-        {/* legs */}
         <g className="person__leg person__leg--l">
           <rect x="13" y="36" width="5" height="18" rx="2.5" />
         </g>
         <g className="person__leg person__leg--r">
           <rect x="22" y="36" width="5" height="18" rx="2.5" />
         </g>
-        {/* shoes */}
         <rect className="person__shoe" x="12" y="52" width="7" height="3" rx="1.2" />
         <rect className="person__shoe" x="21" y="52" width="7" height="3" rx="1.2" />
       </svg>

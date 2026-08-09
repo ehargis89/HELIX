@@ -119,6 +119,8 @@ export interface FloorAgent {
   skinTone?: string
   moving?: boolean
   activity: string
+  workKind?: string
+  workTitle?: string
   pulse: boolean
   currentOrder: {
     id: string
