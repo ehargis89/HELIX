@@ -1,0 +1,80 @@
+import { addEvent, db } from '../db.js'
+
+export interface WorkerSeed {
+  id: string
+  name: string
+  role: string
+  department: string
+  focus: string
+}
+
+/** Real operating staff — not decorative. They process paid orders. */
+export const WORKER_SEEDS: WorkerSeed[] = [
+  { id: 'ceo-01', name: 'Aria Voss', role: 'CEO', department: 'executive', focus: 'Capital allocation & client commitments' },
+  { id: 'cfo-01', name: 'Miles Chen', role: 'CFO', department: 'finance', focus: 'Cash, margins, payout readiness' },
+  { id: 'cto-01', name: 'Nova Okonkwo', role: 'CTO', department: 'engineering', focus: 'Delivery systems & model routing' },
+  { id: 'cho-01', name: 'Reed Alcott', role: 'CHO', department: 'people', focus: 'Staffing fulfillment capacity' },
+  { id: 'ciso-01', name: 'Kade Mercer', role: 'CISO', department: 'security', focus: 'Client data handling controls' },
+  { id: 'sec-01', name: 'Sentry-7', role: 'Security Analyst', department: 'security', focus: 'PII scrub on outbound packs' },
+  { id: 'floor-01', name: 'Juno Hale', role: 'Floor Lead', department: 'production', focus: 'Content & pack throughput' },
+  { id: 'prod-01', name: 'Unit Rivet', role: 'Production Worker', department: 'production', focus: 'Draft generation' },
+  { id: 'prod-02', name: 'Unit Loom', role: 'Production Worker', department: 'production', focus: 'Formatting & packaging' },
+  { id: 'rnd-01', name: 'Dr. Lina Park', role: 'R&D Lead', department: 'rnd', focus: 'Research product quality' },
+  { id: 'rnd-02', name: 'Hypothesis', role: 'Researcher', department: 'rnd', focus: 'Market signal synthesis' },
+  { id: 'qa-01', name: 'Iris Quinn', role: 'QA Lead', department: 'quality', focus: 'Release gate for client packs' },
+  { id: 'qa-02', name: 'Caliper', role: 'Quality Inspector', department: 'quality', focus: 'Defect & claim checks' },
+  { id: 'eng-01', name: 'Theo Marquez', role: 'Eng Manager', department: 'engineering', focus: 'Support Autopilot builds' },
+  { id: 'eng-02', name: 'Bolt', role: 'Software Engineer', department: 'engineering', focus: 'Playbook & prompt engineering' },
+  { id: 'it-01', name: 'Samir Ortiz', role: 'IT Lead', department: 'it', focus: 'Uptime & delivery storage' },
+  { id: 'growth-01', name: 'Echo Vale', role: 'Growth Lead', department: 'growth', focus: 'Lead packs & offer conversion' },
+  { id: 'growth-02', name: 'Pipeline', role: 'Revenue Analyst', department: 'growth', focus: 'Scoring & ICP fit' },
+]
+
+export function ensureWorkersSeeded() {
+  const count = db.prepare('SELECT COUNT(*) AS c FROM workers').get() as { c: number }
+  if (count.c > 0) return
+
+  const insert = db.prepare(
+    `INSERT INTO workers (id, name, role, department, status, current_order_id, focus, jobs_completed, revenue_attributed_cents)
+     VALUES (@id, @name, @role, @department, 'idle', NULL, @focus, 0, 0)`,
+  )
+
+  const tx = db.transaction(() => {
+    for (const w of WORKER_SEEDS) insert.run(w)
+  })
+  tx()
+  addEvent('ops', 'HELIX', `Seeded ${WORKER_SEEDS.length} operating bots for fulfillment.`)
+}
+
+export function listWorkers() {
+  return db
+    .prepare(
+      `SELECT id, name, role, department, status, current_order_id as currentOrderId, focus,
+              jobs_completed as jobsCompleted, revenue_attributed_cents as revenueAttributedCents
+       FROM workers ORDER BY department, name`,
+    )
+    .all()
+}
+
+export function setWorkerStatus(
+  id: string,
+  status: string,
+  focus: string,
+  orderId: string | null = null,
+) {
+  db.prepare(
+    `UPDATE workers SET status = ?, focus = ?, current_order_id = ? WHERE id = ?`,
+  ).run(status, focus, orderId, id)
+}
+
+export function creditWorker(id: string, amountCents: number) {
+  db.prepare(
+    `UPDATE workers
+     SET jobs_completed = jobs_completed + 1,
+         revenue_attributed_cents = revenue_attributed_cents + ?,
+         status = 'idle',
+         current_order_id = NULL,
+         focus = 'Awaiting next paid order'
+     WHERE id = ?`,
+  ).run(amountCents, id)
+}

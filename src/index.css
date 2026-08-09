@@ -5,17 +5,16 @@
   --font-body: 'DM Sans', sans-serif;
   --ink: #eef3f1;
   --muted: #8a9a94;
-  --line: rgba(238, 243, 241, 0.1);
+  --line: rgba(238, 243, 241, 0.12);
   --teal: #3d8b7a;
-  --teal-dim: #2a5f55;
   --amber: #c8a45a;
+  --bg: #0d1418;
   color: var(--ink);
-  background: #0d1418;
+  background: var(--bg);
   font-family: var(--font-body);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
 * {
@@ -29,20 +28,17 @@ body,
   min-height: 100%;
 }
 
-body {
-  min-width: 320px;
+a {
+  color: inherit;
 }
 
 button,
-input {
+input,
+textarea {
   font: inherit;
 }
 
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(238, 243, 241, 0.15);
+code {
+  font-size: 0.9em;
+  color: var(--amber);
 }

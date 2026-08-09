@@ -1,0 +1,69 @@
+import cors from 'cors'
+import dotenv from 'dotenv'
+import express from 'express'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { addEvent, db } from './db.js'
+import { handleStripeWebhook } from './payments.js'
+import { commerceRouter } from './routes/commerce.js'
+import { opsRouter } from './routes/ops.js'
+import { pumpQueue } from './workers/fulfill.js'
+import { ensureWorkersSeeded } from './workers/roster.js'
+
+dotenv.config()
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const app = express()
+const PORT = Number(process.env.PORT || 8787)
+
+ensureWorkersSeeded()
+
+app.post('/api/webhooks/stripe', express.raw({ type: 'application/json' }), async (req, res) => {
+  const result = await handleStripeWebhook(
+    Buffer.isBuffer(req.body) ? req.body : Buffer.from(JSON.stringify(req.body ?? {})),
+    req.headers['stripe-signature'],
+  )
+  res.status(result.status).type(result.ok ? 'json' : 'text').send(result.body)
+})
+
+app.use(cors())
+app.use(express.json({ limit: '1mb' }))
+
+app.get('/api/health', (_req, res) => {
+  const orderCount = (db.prepare('SELECT COUNT(*) AS c FROM orders').get() as { c: number }).c
+  res.json({
+    ok: true,
+    company: 'HELIX',
+    stakeholder: 'Erik',
+    mode: 'production-commerce',
+    orders: orderCount,
+    stripe: Boolean(process.env.STRIPE_SECRET_KEY),
+    openai: Boolean(process.env.OPENAI_API_KEY),
+  })
+})
+
+app.use('/api', commerceRouter)
+app.use('/api/ops', opsRouter)
+
+const dist = path.resolve(__dirname, '../dist')
+app.use(express.static(dist))
+app.get(/^(?!\/api).*/, (req, res, next) => {
+  res.sendFile(path.join(dist, 'index.html'), (err) => {
+    if (err) next()
+  })
+})
+
+app.listen(PORT, () => {
+  addEvent('ops', 'IT Lead', `HELIX commerce API online on :${PORT}`)
+  console.log(`HELIX company server listening on http://127.0.0.1:${PORT}`)
+  console.log(
+    `Stripe: ${process.env.STRIPE_SECRET_KEY ? 'LIVE KEYS PRESENT' : 'NOT CONFIGURED (invoice mode)'}`,
+  )
+  console.log(
+    `OpenAI: ${process.env.OPENAI_API_KEY ? 'FULFILLMENT AUTOMATED' : 'FALLBACK SCAFFOLD MODE'}`,
+  )
+})
+
+setInterval(() => {
+  void pumpQueue()
+}, 4000)

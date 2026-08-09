@@ -1,40 +1,47 @@
-# HELIX — Autonomous Bot Company
+# HELIX — AI company that takes money
 
-Visual operations dashboard for a company run entirely by AI bots. You are the **sole stakeholder**. The executive staff (CEO, CFO, CTO, CHO) and department leads operate the floor, hire capacity, and advance five automation income streams.
+HELIX is a real commerce company operated by AI bots. Erik is the sole stakeholder.
 
-## Run
+Customers buy productized services. Paid orders enter a fulfillment queue. Department bots (Growth, Production, R&D, Quality, Engineering, Security, IT, Finance) assign, produce, QA, and deliver markdown packs. Revenue is tracked on the stakeholder ops board.
+
+This is **not** a simulation loop. Orders, payments, workers, and deliverables persist in SQLite.
+
+## Products (income streams)
+
+| SKU | Product | Price |
+|-----|---------|-------|
+| HLX-LEAD-50 | Lead Qualification Engine | $497 |
+| HLX-CONTENT-4 | Content Production Line | $797 |
+| HLX-COMPLY-KIT | Compliance Document Factory | $899 |
+| HLX-SUPPORT-SETUP | Support Desk Autopilot | $1,499 |
+| HLX-RADAR-WEEK | Market Research Radar | $399 |
+
+## Run locally
 
 ```bash
+cp .env.example .env
+# add STRIPE_SECRET_KEY + OPENAI_API_KEY for live money + full automation
 npm install
 npm run dev
 ```
 
-Open the local URL Vite prints (usually `http://localhost:5173`).
+- Storefront: http://localhost:5173  
+- Stakeholder ops: http://localhost:5173/ops  
+- API: http://localhost:8787/api/health  
 
-## What’s inside
+## Go live (take outside money)
 
-- **C-suite:** CEO, CFO, CTO, CHO
-- **Security wing:** CISO + analysts (staff can hire more)
-- **Production floor:** Floor lead + workers
-- **R&D lab:** Research lead + researchers
-- **Quality gate:** QA lead + inspectors
-- **Engineering bay / IT ops:** Managers, engineers, sysadmins
-- **Staff-added cells:** People Ops, Finance Ops, Growth / Revenue
+1. Create a Stripe account, connect your bank, complete business verification.
+2. Put `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` in `.env`.
+3. Point webhook to `https://YOUR_DOMAIN/api/webhooks/stripe` for `checkout.session.completed`.
+4. Set `PUBLIC_URL` to your public domain.
+5. Add `OPENAI_API_KEY` so the floor fully generates client packs.
+6. Deploy the Node server (serves API + built frontend via `npm run build && npm start`).
 
-Bots move and work in a live campus view. CHO hires more AI workers when backlog or security load rises (or when you authorize a hiring surge).
+Until Stripe is configured, checkout creates **invoice** orders. From `/ops` you can **Mark paid** or **Seed paid order** to run the real fulfillment pipeline.
 
-## Five automation income streams
+## Scripts
 
-1. Lead Qualification Engine  
-2. Content Production Line  
-3. Compliance Document Factory  
-4. Support Desk Autopilot  
-5. Market Research Radar  
-
-Each has a problem, product, income model, projected MRR, and live automation progress.
-
-## Stakeholder controls
-
-- Pause / resume ops  
-- Inject $25k capital  
-- Authorize hiring surge  
+- `npm run dev` — API + Vite together  
+- `npm run build` — production frontend build  
+- `npm start` — API (also serves `dist/`)  
