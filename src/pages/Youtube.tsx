@@ -1,0 +1,356 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { api } from '../lib/api'
+
+interface MillionPath {
+  assumptions: {
+    videosPerWeek: number
+    avgViewsPerVideo: number
+    rpmDollars: number
+    affiliatePerViewDollars: number
+    productConversionRate: number
+    productAovDollars: number
+    sponsorMonthlyDollars: number
+    videosPerYear: number
+    viewsPerYear: number
+  }
+  yearly: {
+    adsDisplay: string
+    affiliateDisplay: string
+    productDisplay: string
+    sponsorDisplay: string
+    totalDisplay: string
+    hitsMillion: boolean
+    millionGapDisplay: string
+  }
+  milestones: { name: string; target: string; monthlyBurnFocus: string }[]
+  whyThisNiche: string[]
+}
+
+interface YtVideo {
+  id: string
+  title: string
+  hook: string
+  status: string
+  episode: number
+  estimatedViews: number
+  estimatedRevenueCents: number
+  packMarkdown?: string | null
+  publishAt?: string | null
+  completedAt?: string | null
+  error?: string | null
+}
+
+interface Dash {
+  channel: {
+    name: string
+    handle: string
+    niche: string
+    positioning: string
+    avatarStyle: string
+    cadencePerWeek: number
+    status: string
+  } | null
+  metrics: {
+    episodes: number
+    ready: number
+    inFlight: number
+    estimatedViews: number
+    estimatedRevenueCents: number
+  }
+  videos: YtVideo[]
+  millionPath: MillionPath
+  topicBank: string[]
+  openaiConfigured: boolean
+}
+
+function money(cents: number) {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    maximumFractionDigits: 0,
+  }).format(cents / 100)
+}
+
+export function Youtube() {
+  const [dash, setDash] = useState<Dash | null>(null)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [customTitle, setCustomTitle] = useState('')
+
+  async function refresh() {
+    const data = await api<Dash>('/api/youtube/dashboard')
+    setDash(data)
+    setSelectedId((prev) => prev ?? data.videos[0]?.id ?? null)
+  }
+
+  useEffect(() => {
+    void refresh()
+    const id = window.setInterval(() => void refresh(), 2000)
+    return () => window.clearInterval(id)
+  }, [])
+
+  const selected = useMemo(
+    () => dash?.videos.find((v) => v.id === selectedId) ?? null,
+    [dash, selectedId],
+  )
+
+  async function queue(count: number, title?: string) {
+    setBusy(true)
+    try {
+      await api('/api/youtube/queue', {
+        method: 'POST',
+        body: JSON.stringify({ count, title: title || undefined }),
+      })
+      await refresh()
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (!dash || !dash.channel) {
+    return <div className="page">Booting Autonomy Desk…</div>
+  }
+
+  const path = dash.millionPath
+  const ch = dash.channel
+
+  return (
+    <div className="page yt-page">
+      <header className="yt-hero">
+        <div>
+          <p className="eyebrow">HELIX-owned faceless channel · Stakeholder Erik</p>
+          <h1>{ch.name}</h1>
+          <p className="lede">
+            {ch.handle} — {ch.niche}. Built as a revenue stack toward{' '}
+            <strong>$1M+/year</strong>, not AdSense hope.
+          </p>
+          <p className="muted">{ch.positioning}</p>
+        </div>
+        <div className="yt-hero__actions">
+          <Link className="btn" to="/distribute">
+            All paying platforms
+          </Link>
+          <Link className="btn" to="/floor">
+            Live floor
+          </Link>
+          <button
+            type="button"
+            className="btn"
+            disabled={busy}
+            onClick={() => void queue(1)}
+          >
+            Produce 1 video
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={busy}
+            onClick={() => void queue(5)}
+          >
+            Queue 5 / week
+          </button>
+        </div>
+      </header>
+
+      <section className="metrics yt-metrics">
+        <div className="metric">
+          <span>Cadence</span>
+          <strong>{ch.cadencePerWeek}/week</strong>
+        </div>
+        <div className="metric">
+          <span>Episodes</span>
+          <strong>{dash.metrics.episodes}</strong>
+        </div>
+        <div className="metric">
+          <span>Ready kits</span>
+          <strong>{dash.metrics.ready}</strong>
+        </div>
+        <div className="metric">
+          <span>In production</span>
+          <strong>{dash.metrics.inFlight}</strong>
+        </div>
+        <div className="metric">
+          <span>Est. views (kits)</span>
+          <strong>{dash.metrics.estimatedViews.toLocaleString()}</strong>
+        </div>
+        <div className="metric">
+          <span>Est. stack $</span>
+          <strong>{money(dash.metrics.estimatedRevenueCents)}</strong>
+        </div>
+      </section>
+
+      <section className="panel million-panel">
+        <header className="panel-head">
+          <h2>$1M / year path (transparent math)</h2>
+          <span className={path.yearly.hitsMillion ? 'ok' : ''}>
+            Model total {path.yearly.totalDisplay}
+            {path.yearly.hitsMillion ? ' — clears $1M' : ` — gap ${path.yearly.millionGapDisplay}`}
+          </span>
+        </header>
+        <p className="muted">
+          AdSense alone almost never hits $1M. Autonomy Desk is engineered as a stack: ads +
+          affiliates + HELIX product CTA + sponsorships.
+        </p>
+        <div className="million-grid">
+          <div>
+            <h3>Assumptions</h3>
+            <ul>
+              <li>{path.assumptions.videosPerWeek} videos / week</li>
+              <li>{path.assumptions.avgViewsPerVideo.toLocaleString()} avg views / video</li>
+              <li>${path.assumptions.rpmDollars.toFixed(2)} RPM</li>
+              <li>
+                ${path.assumptions.affiliatePerViewDollars.toFixed(2)} affiliate / view
+              </li>
+              <li>
+                {(path.assumptions.productConversionRate * 100).toFixed(2)}% buy Content Sprint @ $
+                {path.assumptions.productAovDollars}
+              </li>
+              <li>${path.assumptions.sponsorMonthlyDollars.toLocaleString()}/mo sponsorships</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Yearly stack</h3>
+            <ul className="stack-list">
+              <li>
+                <span>YouTube ads</span>
+                <strong>{path.yearly.adsDisplay}</strong>
+              </li>
+              <li>
+                <span>Affiliates</span>
+                <strong>{path.yearly.affiliateDisplay}</strong>
+              </li>
+              <li>
+                <span>HELIX products</span>
+                <strong>{path.yearly.productDisplay}</strong>
+              </li>
+              <li>
+                <span>Sponsorships</span>
+                <strong>{path.yearly.sponsorDisplay}</strong>
+              </li>
+              <li className="total">
+                <span>Total</span>
+                <strong>{path.yearly.totalDisplay}</strong>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h3>Why this niche</h3>
+            <ul>
+              {path.whyThisNiche.map((w) => (
+                <li key={w}>{w}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <div className="milestones">
+          {path.milestones.map((m) => (
+            <article key={m.name}>
+              <h4>{m.name}</h4>
+              <p>{m.target}</p>
+              <span>{m.monthlyBurnFocus}</span>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <div className="yt-split">
+        <section className="panel">
+          <header className="panel-head">
+            <h2>Production queue</h2>
+            <span>{dash.openaiConfigured ? 'AI drafting on' : 'Scaffold mode — add OpenAI key'}</span>
+          </header>
+          <form
+            className="yt-queue-form"
+            onSubmit={(e) => {
+              e.preventDefault()
+              void queue(1, customTitle)
+              setCustomTitle('')
+            }}
+          >
+            <input
+              value={customTitle}
+              onChange={(e) => setCustomTitle(e.target.value)}
+              placeholder="Optional custom title — or leave blank for topic bank"
+            />
+            <button className="btn btn-primary" type="submit" disabled={busy}>
+              Queue episode
+            </button>
+          </form>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ep</th>
+                  <th>Title</th>
+                  <th>Status</th>
+                  <th>Est. views</th>
+                  <th>Est. $</th>
+                </tr>
+              </thead>
+              <tbody>
+                {dash.videos.map((v) => (
+                  <tr
+                    key={v.id}
+                    className={selectedId === v.id ? 'is-selected' : ''}
+                    onClick={() => setSelectedId(v.id)}
+                  >
+                    <td>{v.episode}</td>
+                    <td>{v.title}</td>
+                    <td>
+                      <span className={`status status-${v.status}`}>{v.status.replaceAll('_', ' ')}</span>
+                    </td>
+                    <td>{v.estimatedViews ? v.estimatedViews.toLocaleString() : '—'}</td>
+                    <td>{v.estimatedRevenueCents ? money(v.estimatedRevenueCents) : '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="panel">
+          <header className="panel-head">
+            <h2>{selected ? `Episode ${selected.episode}` : 'Publish kit'}</h2>
+            {selected && <span className={`status status-${selected.status}`}>{selected.status}</span>}
+          </header>
+          {!selected ? (
+            <p className="muted">Queue a video to watch bots build the publish kit.</p>
+          ) : selected.packMarkdown ? (
+            <pre className="deliverable">{selected.packMarkdown}</pre>
+          ) : (
+            <p className="muted">
+              Bots are on it ({selected.status.replaceAll('_', ' ')}). This panel refreshes live.
+              {selected.error ? ` Error: ${selected.error}` : ''}
+            </p>
+          )}
+        </section>
+      </div>
+
+      <section className="panel">
+        <header className="panel-head">
+          <h2>Format rules (faceless)</h2>
+        </header>
+        <p className="muted">{ch.avatarStyle}</p>
+        <ol className="steps yt-steps">
+          <li>
+            <strong>Script</strong>
+            <span>Production bots write VO + SEO titles.</span>
+          </li>
+          <li>
+            <strong>Voice</strong>
+            <span>AI voiceover brief (ElevenLabs / similar — you plug API later).</span>
+          </li>
+          <li>
+            <strong>Visuals</strong>
+            <span>B-roll + screen recordings — no face required.</span>
+          </li>
+          <li>
+            <strong>Ship</strong>
+            <span>Thumb + description + CTA to HELIX Content Sprint.</span>
+          </li>
+        </ol>
+      </section>
+    </div>
+  )
+}
