@@ -55,6 +55,8 @@ interface Dash {
     thesis: string[]
   }
   openaiConfigured: boolean
+  llmConfigured?: boolean
+  llmLabel?: string
 }
 
 function money(cents: number) {
@@ -256,7 +258,13 @@ export function Distribute() {
         <section className="panel">
           <header className="panel-head">
             <h2>Native pack queue</h2>
-            <span>{dash.openaiConfigured ? 'AI on' : 'Scaffold mode'}</span>
+            <span>
+              {dash.llmLabel
+                ? dash.llmLabel
+                : dash.openaiConfigured
+                  ? 'AI on'
+                  : 'Scaffold mode — add XAI_API_KEY'}
+            </span>
           </header>
           <div className="table-wrap">
             <table>

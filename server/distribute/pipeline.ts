@@ -1,8 +1,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import OpenAI from 'openai'
 import { addEvent, db, parseJson, type WorkLogEntry } from '../db.js'
+import { llmClient, llmModel } from '../llm.js'
 import { creditWorker, setWorkerStatus } from '../workers/roster.js'
 import { getPlatform, PAYING_PLATFORMS, type PlatformId } from './platforms.js'
 
@@ -14,11 +14,6 @@ const STAGE_MS = Number(process.env.DIST_STAGE_MS || 900)
 
 function sleep(ms: number) {
   return new Promise((r) => setTimeout(r, ms))
-}
-
-function openaiClient() {
-  const key = process.env.OPENAI_API_KEY
-  return key ? new OpenAI({ apiKey: key }) : null
 }
 
 interface DistRow {
@@ -116,7 +111,7 @@ export function queuePlatformPost(platformId: PlatformId, title?: string) {
 
 async function generatePack(row: DistRow, sourcePack?: string | null): Promise<string> {
   const platform = getPlatform(row.platform_id)!
-  const client = openaiClient()
+  const client = llmClient()
 
   const system = `You are HELIX Distribution Desk. Create a native publish kit for ${platform.name}.
 Brand: ssportsfreak18 (@ssportsfreak18, sports). Stakeholder: Erik.
@@ -145,7 +140,7 @@ Write the native kit now.`
   }
 
   const completion = await client.chat.completions.create({
-    model: process.env.OPENAI_MODEL || 'gpt-4.1-mini',
+    model: llmModel(),
     temperature: 0.5,
     messages: [
       { role: 'system', content: system },
@@ -172,7 +167,7 @@ Cold open with one expensive mistake.
 Show the bot floor loop: script → VO → B-roll → post → CTA.
 End on a single action: grab the Authority Content Sprint.
 
-OPENAI_API_KEY missing — scaffold only. Add key + regenerate for full native copy.
+OPENAI_API_KEY / XAI_API_KEY missing — scaffold only. Add a Grok or OpenAI key + regenerate for full native copy.
 
 ## On-screen text
 - NO FACE

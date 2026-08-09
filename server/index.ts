@@ -4,6 +4,7 @@ import express from 'express'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { addEvent, db } from './db.js'
+import { llmConfigured, llmProvider, llmStatusLabel } from './llm.js'
 import { handleStripeWebhook } from './payments.js'
 import { commerceRouter } from './routes/commerce.js'
 import { opsRouter } from './routes/ops.js'
@@ -51,7 +52,10 @@ app.get('/api/health', (_req, res) => {
     mode: 'production-commerce',
     orders: orderCount,
     stripe: Boolean(process.env.STRIPE_SECRET_KEY),
-    openai: Boolean(process.env.OPENAI_API_KEY),
+    openai: llmConfigured(),
+    llm: llmConfigured(),
+    llmProvider: llmProvider(),
+    llmLabel: llmStatusLabel(),
   })
 })
 
@@ -91,7 +95,7 @@ app.listen(PORT, '127.0.0.1', () => {
     `Stripe: ${process.env.STRIPE_SECRET_KEY ? 'LIVE KEYS PRESENT' : 'NOT CONFIGURED (invoice mode)'}`,
   )
   console.log(
-    `OpenAI: ${process.env.OPENAI_API_KEY ? 'FULFILLMENT AUTOMATED' : 'FALLBACK SCAFFOLD MODE'}`,
+    `LLM: ${llmConfigured() ? llmStatusLabel().toUpperCase() : 'FALLBACK SCAFFOLD MODE'}`,
   )
 })
 

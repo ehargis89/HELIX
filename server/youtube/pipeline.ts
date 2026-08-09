@@ -1,8 +1,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import OpenAI from 'openai'
 import { addEvent, db, parseJson, type WorkLogEntry } from '../db.js'
+import { llmClient, llmModel } from '../llm.js'
 import { closeEditBay, editingIdleRecover, runEditBayPass } from '../workers/editing.js'
 import { creditWorker, setWorkerStatus } from '../workers/roster.js'
 import { syndicateFromVideo } from '../distribute/pipeline.js'
@@ -16,11 +16,6 @@ const STAGE_MS = Number(process.env.YT_STAGE_MS || 1000)
 
 function sleep(ms: number) {
   return new Promise((r) => setTimeout(r, ms))
-}
-
-function openaiClient() {
-  const key = process.env.OPENAI_API_KEY
-  return key ? new OpenAI({ apiKey: key }) : null
 }
 
 export type YtStatus =
@@ -101,7 +96,7 @@ export function queueBatch(count = 5) {
 }
 
 async function generatePack(video: YtVideoRow): Promise<string> {
-  const client = openaiClient()
+  const client = llmClient()
   const system = `You are the HELIX YouTube production floor for Erik's channel ${DEFAULT_CHANNEL.handle}.
 Write a complete publish kit for a faceless-capable sports channel (no on-camera host required).
 Stakeholder: Erik. Channel: ${DEFAULT_CHANNEL.name} (${DEFAULT_CHANNEL.handle}) — ${DEFAULT_CHANNEL.niche}.
@@ -132,7 +127,7 @@ Produce the full pack now.`
   }
 
   const completion = await client.chat.completions.create({
-    model: process.env.OPENAI_MODEL || 'gpt-4.1-mini',
+    model: llmModel(),
     temperature: 0.5,
     messages: [
       { role: 'system', content: system },
@@ -171,7 +166,7 @@ Part 3 — final ranking / verdict.
 Part 4 — soft CTA (subscribe + HELIX Content Sprint for creators cloning this format).
 Close — tease next episode matchup.
 
-OPENAI_API_KEY is not set — this is a production scaffold. Add the key and regenerate for a full spoken script.
+OPENAI_API_KEY / XAI_API_KEY is not set — this is a production scaffold. Add a Grok or OpenAI key and regenerate for a full spoken script.
 
 ## B-roll / screen-record shot list
 - Sports stock / highlight-style B-roll
