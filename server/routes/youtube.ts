@@ -6,6 +6,7 @@ import {
   exchangeCode,
   getAuthUrl,
   oauthStatus,
+  refreshConnectedChannel,
   youtubeClientConfigured,
 } from '../youtube/auth.js'
 import { ensureChannelSeeded, millionPathModel, subscriberGrowthPlan, TOPIC_BANK } from '../youtube/channel.js'
@@ -90,8 +91,21 @@ youtubeRouter.post('/rnd/develop', async (_req, res) => {
   }
 })
 
-youtubeRouter.get('/oauth/status', (_req, res) => {
+youtubeRouter.get('/oauth/status', async (_req, res) => {
+  try {
+    if (oauthStatus().connected) await refreshConnectedChannel()
+  } catch {
+    /* keep cached identity */
+  }
   res.json(oauthStatus())
+})
+
+youtubeRouter.post('/oauth/refresh-channel', async (_req, res) => {
+  try {
+    res.json(await refreshConnectedChannel())
+  } catch (e) {
+    res.status(400).json({ error: e instanceof Error ? e.message : String(e) })
+  }
 })
 
 youtubeRouter.get('/oauth/start', (_req, res) => {
