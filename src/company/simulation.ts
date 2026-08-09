@@ -315,8 +315,8 @@ function advanceAutomations(autos: AutomationArea[], state: CompanyState): Autom
   return autos.map((a) => {
     const owners = state.agents.filter((ag) => ag.department === a.ownerDept)
     const working = owners.filter((o) => o.status === 'working' || o.status === 'reviewing').length
-    const bump = working * 0.35 + (a.status === 'piloting' || a.status === 'scaling' ? 0.4 : 0.15)
-    let automationLevel = clamp(a.automationLevel + bump * (0.6 + Math.random()), 0, 100)
+    const bump = working * 0.04 + (a.status === 'piloting' || a.status === 'scaling' ? 0.05 : 0.02)
+    let automationLevel = clamp(a.automationLevel + bump * (0.5 + Math.random() * 0.5), 0, 100)
     let status = a.status
     if (automationLevel > 85) status = 'scaling'
     else if (automationLevel > 55) status = 'piloting'
