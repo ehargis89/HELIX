@@ -1,4 +1,5 @@
 import { addEvent, db } from '../db.js'
+import { runAudienceResearch, runMarketResearch } from '../rnd/research.js'
 import { DEFAULT_CHANNEL } from '../youtube/channel.js'
 import { queueBatch, queueVideo } from '../youtube/pipeline.js'
 import { setWorkerStatus } from './roster.js'
@@ -108,6 +109,18 @@ const PROD_TASKS: MicroTask[] = [
 
 const RND_TASKS: MicroTask[] = [
   {
+    focus: 'Audience demand scan for max-view topics',
+    lastAction: 'Filed audience research for the editorial board',
+    event: 'Researched what the public wants to watch for max views',
+    holdMs: 9000,
+  },
+  {
+    focus: 'Market whitespace + competitor format scan',
+    lastAction: 'Filed market research brief',
+    event: 'Mapped market demand vs saturation for upload opportunities',
+    holdMs: 9000,
+  },
+  {
     focus: 'Topic discovery for subscriber magnets',
     lastAction: 'Scored emerging angles for the editorial board',
     event: 'Scouted topic angles likely to earn Subscribes',
@@ -143,10 +156,10 @@ function listIdleBots(limit = 8): IdleBot[] {
          CASE department
            WHEN 'growth' THEN 0
            WHEN 'media' THEN 1
-           WHEN 'marketing' THEN 2
-           WHEN 'editing' THEN 3
-           WHEN 'production' THEN 4
-           WHEN 'rnd' THEN 5
+           WHEN 'rnd' THEN 2
+           WHEN 'marketing' THEN 3
+           WHEN 'editing' THEN 4
+           WHEN 'production' THEN 5
            WHEN 'training' THEN 6
            ELSE 9
          END,
@@ -194,6 +207,34 @@ function pickTask(bot: IdleBot): MicroTask {
 
 function assignMicroTask(bot: IdleBot): boolean {
   if (held.has(bot.id)) return false
+
+  // R&D idle work produces real audience / market findings (not cosmetic status).
+  if (bot.department === 'rnd') {
+    held.add(bot.id)
+    const doAudience =
+      bot.id === 'rnd-01' ||
+      (bot.id !== 'rnd-02' && Math.floor(Date.now() / 60000) % 2 === 0)
+    void (async () => {
+      try {
+        if (doAudience) {
+          await runAudienceResearch({ researcherId: bot.id, researcherName: bot.name })
+        } else {
+          await runMarketResearch({ researcherId: bot.id, researcherName: bot.name })
+        }
+      } catch (err) {
+        addEvent(
+          'ops',
+          bot.name,
+          `R&D research idle job failed (${err instanceof Error ? err.message : String(err)})`,
+        )
+        setWorkerStatus(bot.id, 'idle', 'R&D lab ready', null, 'Research recovery')
+      } finally {
+        held.delete(bot.id)
+      }
+    })()
+    return true
+  }
+
   const task = pickTask(bot)
   held.add(bot.id)
   setWorkerStatus(bot.id, 'working', task.focus, null, task.lastAction)
