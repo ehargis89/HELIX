@@ -12,12 +12,13 @@ export const DEPARTMENT_META: Record<
   string,
   { name: string; color: string; x: number; y: number; w: number; h: number }
 > = {
-  executive: { name: 'Executive Bridge', color: '#c8a45a', x: 1, y: 2, w: 20, h: 28 },
-  growth: { name: 'Growth Desk', color: '#c4783a', x: 22, y: 2, w: 14, h: 28 },
-  marketing: { name: 'Marketing Studio', color: '#c45a7a', x: 37, y: 2, w: 14, h: 28 },
-  quality: { name: 'Quality Gate', color: '#8a6bb5', x: 52, y: 2, w: 13, h: 28 },
-  security: { name: 'Security Wing', color: '#d45d4c', x: 66, y: 2, w: 16, h: 28 },
-  pmo: { name: 'PMO Office', color: '#6b8f9e', x: 83, y: 2, w: 16, h: 28 },
+  executive: { name: 'Executive Bridge', color: '#c8a45a', x: 1, y: 2, w: 18, h: 28 },
+  growth: { name: 'Growth Desk', color: '#c4783a', x: 20, y: 2, w: 12, h: 28 },
+  marketing: { name: 'Marketing Studio', color: '#c45a7a', x: 33, y: 2, w: 12, h: 28 },
+  media: { name: 'Media Desk', color: '#2f8f9a', x: 46, y: 2, w: 13, h: 28 },
+  quality: { name: 'Quality Gate', color: '#8a6bb5', x: 60, y: 2, w: 12, h: 28 },
+  security: { name: 'Security Wing', color: '#d45d4c', x: 73, y: 2, w: 13, h: 28 },
+  pmo: { name: 'PMO Office', color: '#6b8f9e', x: 87, y: 2, w: 12, h: 28 },
   finance: { name: 'Finance Cell', color: '#4a8f6a', x: 1, y: 32, w: 15, h: 28 },
   legal: { name: 'Legal Chamber', color: '#b08d57', x: 17, y: 32, w: 15, h: 28 },
   people: { name: 'People Ops', color: '#b8734a', x: 33, y: 32, w: 15, h: 28 },
@@ -53,6 +54,7 @@ const WORKFLOW_EDGES: {
   { id: 'staff', from: 'people', to: 'production', label: 'Staff line', kind: 'main', whenStatuses: ['queued', 'in_progress'] },
   { id: 'plan', from: 'pmo', to: 'production', label: 'Run job', kind: 'main', whenStatuses: ['queued', 'in_progress'] },
   { id: 'creative', from: 'marketing', to: 'production', label: 'Creative', kind: 'support', whenStatuses: ['in_progress'], whenDeptsActive: true },
+  { id: 'media-brief', from: 'marketing', to: 'media', label: 'Media brief', kind: 'main', whenStatuses: ['paid', 'queued', 'in_progress'], whenDeptsActive: true },
   // Right wing
   { id: 'provision', from: 'engineering', to: 'it', label: 'Provision', kind: 'main', whenStatuses: ['queued', 'in_progress'] },
   { id: 'scrub', from: 'it', to: 'security', label: 'Scrub', kind: 'main', whenStatuses: ['in_progress'] },
@@ -64,13 +66,17 @@ const WORKFLOW_EDGES: {
   { id: 'research', from: 'rnd', to: 'production', label: 'Research in', kind: 'support', whenStatuses: ['in_progress'], whenDeptsActive: true },
   { id: 'counsel', from: 'production', to: 'legal', label: 'Counsel', kind: 'support', whenStatuses: ['in_progress', 'qa_review'], whenDeptsActive: true },
   { id: 'cut', from: 'production', to: 'editing', label: 'Cut', kind: 'main', whenStatuses: ['in_progress', 'qa_review'], whenDeptsActive: true },
+  { id: 'media-cut', from: 'media', to: 'editing', label: 'Cut sheet', kind: 'main', whenStatuses: ['in_progress', 'qa_review'], whenDeptsActive: true },
   { id: 'assembly', from: 'editing', to: 'quality', label: 'Assembly', kind: 'main', whenStatuses: ['qa_review', 'in_progress'], whenDeptsActive: true },
   { id: 'thumb-cut', from: 'marketing', to: 'editing', label: 'Thumb cut', kind: 'support', whenStatuses: ['in_progress'], whenDeptsActive: true },
+  { id: 'media-thumb', from: 'media', to: 'marketing', label: 'Thumbs', kind: 'support', whenStatuses: ['in_progress'], whenDeptsActive: true },
+  { id: 'syndicate', from: 'media', to: 'growth', label: 'Syndicate', kind: 'support', whenStatuses: ['qa_review', 'in_progress'], whenDeptsActive: true },
   { id: 'qa', from: 'production', to: 'quality', label: 'QA gate', kind: 'main', whenStatuses: ['qa_review', 'in_progress'] },
   { id: 'pm-gate', from: 'pmo', to: 'quality', label: 'PM gate', kind: 'support', whenStatuses: ['qa_review', 'in_progress'], whenDeptsActive: true },
   { id: 'legal-qa', from: 'legal', to: 'quality', label: 'Clear', kind: 'support', whenStatuses: ['qa_review'], whenDeptsActive: true },
   { id: 'ship', from: 'quality', to: 'shipping', label: 'Ship', kind: 'main', whenStatuses: ['qa_review'] },
   { id: 'pack-dock', from: 'production', to: 'shipping', label: 'Pack dock', kind: 'main', whenStatuses: ['qa_review', 'in_progress'], whenDeptsActive: true },
+  { id: 'media-ship', from: 'media', to: 'shipping', label: 'Media pack', kind: 'support', whenStatuses: ['qa_review'], whenDeptsActive: true },
   { id: 'dispatch', from: 'shipping', to: 'it', label: 'Dispatch', kind: 'main', whenStatuses: ['qa_review'], whenDeptsActive: true },
   { id: 'last-mile', from: 'shipping', to: 'growth', label: 'Last mile', kind: 'support', whenStatuses: ['qa_review'], whenDeptsActive: true },
   { id: 'kaizen', from: 'quality', to: 'lean', label: 'Kaizen', kind: 'support', whenStatuses: ['qa_review'], whenDeptsActive: true },
@@ -177,7 +183,7 @@ function pressureDeptsForStatus(status: string): string[] {
     case 'queued':
       return ['pmo', 'people', 'production']
     case 'in_progress':
-      return ['production', 'editing', 'security', 'engineering']
+      return ['production', 'editing', 'media', 'security', 'engineering']
     case 'qa_review':
       return ['quality', 'legal', 'pmo', 'shipping']
     default:
@@ -306,6 +312,7 @@ function needsWorkbench(role: string, department: string): boolean {
     department === 'security' ||
     department === 'growth' ||
     department === 'marketing' ||
+    department === 'media' ||
     department === 'editing' ||
     department === 'maintenance' ||
     department === 'waste' ||
@@ -322,6 +329,7 @@ function needsWorkbench(role: string, department: string): boolean {
     r.includes('inspector') ||
     r.includes('research') ||
     r.includes('shipping') ||
+    r.includes('media') ||
     r.includes('counsel') ||
     r.includes('admin') ||
     r.includes('lead') ||
@@ -364,6 +372,7 @@ function benchStyleFor(department: string, role: string): string {
   if (department === 'finance' || r.includes('cfo') || r.includes('finance')) return 'finance'
   if (department === 'security' || r.includes('security') || r.includes('ciso')) return 'security'
   if (department === 'marketing' || r.includes('marketing')) return 'marketing'
+  if (department === 'media' || r.includes('media')) return 'media'
   if (department === 'editing' || r.includes('edit')) return 'editing'
   if (department === 'growth') return 'growth'
   if (department === 'lean' || r.includes('lean') || r.includes('5s') || r.includes('kaizen')) return 'lean'
@@ -441,6 +450,15 @@ function inferWorkVisual(input: {
     input.department === 'editing'
   )
     return { kind: 'edit', title: product ? `Edit: ${product}` : 'Timeline cut' }
+  if (
+    hay.includes('media agent') ||
+    hay.includes('media kit') ||
+    hay.includes('run-of-show') ||
+    hay.includes('platform cut') ||
+    hay.includes('media desk') ||
+    input.department === 'media'
+  )
+    return { kind: 'media', title: product ? `Media: ${product}` : 'Media run-of-show' }
   if (hay.includes('youtube') || hay.includes('vo brief') || hay.includes('thumb') || hay.includes('video pack'))
     return { kind: 'youtube', title: product || 'Faceless video kit' }
   if (
@@ -572,6 +590,7 @@ function inferWorkVisual(input: {
   if (input.department === 'lean') return { kind: 'lean', title: 'Sustaining 5S' }
   if (input.department === 'pmo') return { kind: 'pmo', title: 'Delivery office' }
   if (input.department === 'marketing') return { kind: 'marketing', title: 'Campaign studio' }
+  if (input.department === 'media') return { kind: 'media', title: 'Media desk standby' }
   if (input.department === 'editing') return { kind: 'edit', title: 'Edit bay standby' }
   if (input.department === 'maintenance') return { kind: 'maintenance', title: 'Preventive ready' }
   if (input.department === 'shipping') return { kind: 'shipping', title: 'Dock standby' }

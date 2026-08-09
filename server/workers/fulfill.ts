@@ -23,6 +23,7 @@ import {
 } from './maintenance.js'
 import { mfgCloseout, mfgIdleRecover, mfgLineSetup } from './manufacturing.js'
 import { marketingBrief, marketingCloseout, marketingIdleRecover } from './marketing.js'
+import { mediaBrief, mediaCloseout, mediaIdleRecover } from './media.js'
 import { pmoCheckpoint, pmoCloseout, pmoKickoff } from './pmo.js'
 import { creditWorker, setWorkerStatus } from './roster.js'
 import { shippingDispatch, shippingIdleRecover } from './shipping.js'
@@ -271,6 +272,7 @@ export async function fulfillOrder(orderId: string): Promise<void> {
     cyberEngage(order, product.name)
     pmoKickoff(order, product.name)
     marketingBrief(order, product.name)
+    mediaBrief(order, product.name, product.id)
     if (product.id === 'yt-faceless-pack' || product.id === 'social-syndicate') {
       editingOrderBrief(order, product.name)
     }
@@ -324,6 +326,7 @@ export async function fulfillOrder(orderId: string): Promise<void> {
     let markdown = await generateWithModel(order)
     pmoCheckpoint(order, product.name)
     markdown = marketingCloseout(order, product.name, markdown, share)
+    markdown = mediaCloseout(order, product.name, product.id, markdown, share)
     if (product.id === 'yt-faceless-pack' || product.id === 'social-syndicate') {
       markdown = editingOrderClose(order, product.name, markdown, share)
     }
@@ -455,6 +458,7 @@ export async function fulfillOrder(orderId: string): Promise<void> {
     setWorkerStatus('pm-01', 'idle', 'Ready for next paid job', null, 'Recovering from failed job')
     setWorkerStatus('pgm-01', 'idle', 'Portfolio watch', null, 'Recovering from failed job')
     marketingIdleRecover()
+    mediaIdleRecover()
     cyberIdleRecover()
     editingIdleRecover()
     mfgIdleRecover()

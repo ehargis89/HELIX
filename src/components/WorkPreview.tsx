@@ -11,6 +11,7 @@ export type WorkKind =
   | 'lean'
   | 'pmo'
   | 'marketing'
+  | 'media'
   | 'edit'
   | 'maintenance'
   | 'shipping'
@@ -31,6 +32,7 @@ const TITLES: Record<WorkKind, string> = {
   lean: 'Lean / 5S',
   pmo: 'Delivery plan',
   marketing: 'Campaign creative',
+  media: 'Media run-of-show',
   edit: 'Timeline edit',
   maintenance: 'Line preflight',
   shipping: 'Dispatch pack',
@@ -76,6 +78,7 @@ export function WorkPreview({
         {kind === 'lean' && <LeanArt />}
         {kind === 'pmo' && <PmoArt />}
         {kind === 'marketing' && <MarketingArt />}
+        {kind === 'media' && <MediaArt />}
         {kind === 'edit' && <EditArt />}
         {kind === 'maintenance' && <MaintenanceArt />}
         {kind === 'shipping' && <ShippingArt />}
@@ -223,6 +226,21 @@ function MarketingArt() {
   )
 }
 
+function MediaArt() {
+  return (
+    <g>
+      <rect x="12" y="12" width="72" height="40" rx="4" fill="rgba(0,0,0,0.3)" stroke="#6dcaa8" strokeWidth="1.2" />
+      <rect x="18" y="18" width="30" height="18" rx="2" fill="rgba(47,143,154,0.4)" stroke="#2f8f9a" />
+      <path d="M28 24l8 5-8 5z" fill="#eef3f1" />
+      <path d="M54 20h22M54 26h16M54 32h20" stroke="rgba(238,243,241,0.5)" strokeWidth="1.2" />
+      <rect x="18" y="42" width="12" height="5" fill="rgba(109,202,168,0.75)" />
+      <rect x="32" y="42" width="16" height="5" fill="rgba(200,164,90,0.7)" />
+      <rect x="50" y="42" width="14" height="5" fill="rgba(47,143,154,0.75)" />
+      <rect x="66" y="42" width="12" height="5" fill="rgba(224,122,106,0.7)" />
+    </g>
+  )
+}
+
 function EditArt() {
   return (
     <g>
@@ -353,6 +371,15 @@ export function inferWorkKind(input: {
   )
     return 'marketing'
   if (
+    hay.includes('media agent') ||
+    hay.includes('media kit') ||
+    hay.includes('run-of-show') ||
+    hay.includes('platform cut') ||
+    hay.includes('media desk') ||
+    input.department === 'media'
+  )
+    return 'media'
+  if (
     hay.includes('edit') ||
     hay.includes('b-roll') ||
     hay.includes('cutdown') ||
@@ -414,6 +441,7 @@ export function inferWorkKind(input: {
   if (input.department === 'lean') return 'lean'
   if (input.department === 'pmo') return 'pmo'
   if (input.department === 'marketing') return 'marketing'
+  if (input.department === 'media') return 'media'
   if (input.department === 'editing') return 'edit'
   if (input.department === 'maintenance') return 'maintenance'
   if (input.department === 'shipping') return 'shipping'

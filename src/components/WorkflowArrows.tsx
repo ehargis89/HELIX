@@ -47,7 +47,18 @@ function packetKind(flow: FloorFlow): PacketKind {
   )
     return 'box'
   if (id === 'creative' || id === 'demand' || id === 'portfolio' || id === 'research') return 'spark'
-  if (id === 'cut' || id === 'assembly' || id === 'thumb-cut' || id === 'shorts') return 'spark'
+  if (
+    id === 'cut' ||
+    id === 'assembly' ||
+    id === 'thumb-cut' ||
+    id === 'shorts' ||
+    id === 'media-brief' ||
+    id === 'media-cut' ||
+    id === 'media-thumb' ||
+    id === 'syndicate' ||
+    id === 'media-ship'
+  )
+    return 'spark'
   if (
     id === 'provision' ||
     id === 'tooling' ||

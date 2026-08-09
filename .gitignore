@@ -21,6 +21,7 @@ data/lean/
 data/waste/
 data/eng/
 data/shipping/
+data/media/
 data/*.sqlite
 data/*.sqlite-*
 

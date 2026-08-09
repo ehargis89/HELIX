@@ -96,6 +96,21 @@ export const WORKER_SEEDS: WorkerSeed[] = [
     focus: 'Offers, messaging, campaigns, and demand creative for HELIX products',
   },
   {
+    id: 'media-01',
+    name: 'Jules Hart',
+    role: 'Media Agent',
+    department: 'media',
+    focus: 'Multi-platform media kits: run-of-show, thumbs, VO beats, Shorts/Reels cuts',
+    outfitColor: '#2f8f9a',
+  },
+  {
+    id: 'media-02',
+    name: 'Clip',
+    role: 'Media Producer',
+    department: 'media',
+    focus: 'B-roll refs, caption burns, and platform-native asset staging',
+  },
+  {
     id: 'lean-01',
     name: 'Sora Kline',
     role: 'Lean & 5S Lead',

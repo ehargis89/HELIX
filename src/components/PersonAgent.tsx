@@ -18,6 +18,7 @@ function idlePrompt(agent: FloorAgent): string {
   if (role.includes('cyber') || role.includes('ciso') || role.includes('security') || dept === 'security')
     return 'Threat surface quiet…'
   if (role.includes('marketing') || dept === 'marketing') return 'Campaign desk open…'
+  if (role.includes('media') || dept === 'media') return 'Media desk clear — waiting on a brief…'
   if (role.includes('program')) return 'Portfolio steady…'
   if (role.includes('project') || dept === 'pmo') return 'Ready for next job…'
   if (role.includes('lean') || dept === 'lean') return 'Kaizen ready — next bottleneck…'
