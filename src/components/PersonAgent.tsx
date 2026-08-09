@@ -11,7 +11,9 @@ export function PersonAgent({ agent, selected, hidden, onSelect }: PersonAgentPr
   const facing = agent.facing === 'left' ? 'left' : 'right'
   const skin = agent.skinTone || '#e8c4a8'
   const atBench = Boolean(agent.atWorkbench)
-  const moving = !atBench && Boolean(agent.moving ?? agent.pulse)
+  const idleStill =
+    agent.status === 'idle' && !agent.currentOrderId && !atBench
+  const moving = !atBench && !idleStill && Boolean(agent.moving ?? agent.pulse)
 
   return (
     <button
@@ -22,6 +24,7 @@ export function PersonAgent({ agent, selected, hidden, onSelect }: PersonAgentPr
         `person--face-${facing}`,
         selected ? 'selected' : '',
         atBench ? 'at-bench' : moving ? 'walking' : 'idle',
+        idleStill ? 'still' : '',
         hidden ? 'hidden' : '',
       ]
         .filter(Boolean)
@@ -59,7 +62,7 @@ export function PersonAgent({ agent, selected, hidden, onSelect }: PersonAgentPr
       </svg>
       <span className="person__label">
         <strong>{agent.name.split(/[,\s]/)[0]}</strong>
-        <small>{atBench ? 'at bench' : agent.status}</small>
+        <small>{atBench ? 'at bench' : idleStill ? 'standing by' : agent.status}</small>
       </span>
       {moving && <span className="person__shadow" />}
     </button>

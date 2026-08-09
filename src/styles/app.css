@@ -1030,8 +1030,12 @@ td {
   animation: leg-swing 0.55s ease-in-out infinite alternate-reverse;
 }
 
-.person.idle:not(.selected) {
+.person.idle:not(.selected):not(.still) {
   animation: idle-breathe 2.4s ease-in-out infinite;
+}
+
+.person.still {
+  animation: none;
 }
 
 .person.at-bench {

@@ -339,9 +339,10 @@ export function getFloorSnapshot() {
     const peers = byDept[w.department] ?? [w]
     const peerIndex = peers.findIndex((p) => p.id === w.id)
     const wantsBench = needsWorkbench(w.role, w.department)
-    const atBenchStatuses = ['working', 'reviewing', 'producing', 'scripting', 'hiring', 'idle']
+    const atBenchStatuses = ['working', 'reviewing', 'producing', 'scripting', 'hiring']
     const seated = wantsBench && atBenchStatuses.includes(w.status)
     const meeting = w.status === 'meeting'
+    const idleNoWork = w.status === 'idle' && !w.currentOrderId
 
     let benchX = 0
     let benchY = 0
@@ -383,7 +384,13 @@ export function getFloorSnapshot() {
     let facing: 'left' | 'right'
     let moving: boolean
 
-    if (seated && !meeting) {
+    if (idleNoWork) {
+      // No assignment — park standing still (beside their bench if they have one)
+      x = Math.min(96, Math.max(3, wantsBench ? benchX - 1.2 : homeX))
+      y = Math.min(94, Math.max(5, wantsBench ? benchY + 4.2 : homeY))
+      facing = 'right'
+      moving = false
+    } else if (seated && !meeting) {
       // Dock in front of their workbench — light lean/sway only
       const sway = Math.sin(now * 0.9 + phase) * 0.35
       x = Math.min(96, Math.max(3, benchX + sway))
@@ -391,15 +398,15 @@ export function getFloorSnapshot() {
       facing = 'right'
       moving = false
     } else {
-      const speed = active ? 0.55 + hashOffset(w.id, 13) * 0.45 : 0.12 + hashOffset(w.id, 17) * 0.1
-      const ampX = active ? Math.min(zone.w * 0.28, 7) : 1.2
-      const ampY = active ? Math.min(zone.h * 0.28, 5.5) : 0.9
+      const speed = 0.55 + hashOffset(w.id, 13) * 0.45
+      const ampX = Math.min(zone.w * 0.28, 7)
+      const ampY = Math.min(zone.h * 0.28, 5.5)
       const wanderX = Math.sin(now * speed + phase) * ampX
       const wanderY = Math.cos(now * speed * 0.85 + phase * 1.3) * ampY
       x = Math.min(zone.x + zone.w - 3, Math.max(zone.x + 3, homeX + wanderX))
       y = Math.min(zone.y + zone.h - 3, Math.max(zone.y + 6, homeY + wanderY))
       facing = Math.cos(now * speed + phase) >= 0 ? 'right' : 'left'
-      moving = active
+      moving = true
     }
 
     const order = w.currentOrderId ? orderMap.get(w.currentOrderId) : null
