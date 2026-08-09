@@ -26,9 +26,8 @@ export function Home() {
         <p className="eyebrow">HELIX · Stakeholder Erik</p>
         <h1>HELIX</h1>
         <p className="lede">
-          Flagship venture: <strong>@ssportsfreak18</strong> — Erik’s YouTube channel. HELIX
-          Growth + Media decide what to post; bots cut faceless kits and syndicate to every
-          platform that pays.
+          Flagship venture: <strong>@ssportsfreak18</strong> — Erik’s YouTube channel. Phase 1 is
+          subscriber growth; HELIX Growth + Media decide what to post.
         </p>
         <div className="hero-actions">
           <Link className="btn btn-primary" to="/distribute">

@@ -9,7 +9,7 @@ This is **not** a simulation loop. Orders, payments, workers, and deliverables p
 ## Flagship venture: @ssportsfreak18 (multi-platform)
 
 Erik’s YouTube channel (`ssportsfreak18-7264@pages.plusgoogle.com`) operated by HELIX bots.
-**Growth + Media own the editorial slate** — they decide niche and titles from retention/revenue, not a fixed sports mandate.
+**Phase 1 = subscribers** (pre-YPP). Growth + Media own the editorial slate and optimize for Subscribe / watch time — not AdSense or product checkout yet.
 Kits syndicate to **every platform that pays**:
 YouTube, Shorts, TikTok, Instagram Reels, Facebook Reels, X, Snapchat Spotlight, LinkedIn, newsletter.
 

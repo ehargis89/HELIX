@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import { db } from '../db.js'
 import { llmConfigured, llmStatusLabel } from '../llm.js'
-import { ensureChannelSeeded, millionPathModel, TOPIC_BANK } from '../youtube/channel.js'
+import { ensureChannelSeeded, millionPathModel, subscriberGrowthPlan, TOPIC_BANK } from '../youtube/channel.js'
 import {
   getYoutubeDashboard,
   produceVideo,
@@ -21,6 +21,7 @@ youtubeRouter.get('/dashboard', (_req, res) => {
   res.json({
     ...dash,
     millionPath: path,
+    subscriberPlan: subscriberGrowthPlan(),
     topicBank: TOPIC_BANK,
     openaiConfigured: llmConfigured(),
     llmConfigured: llmConfigured(),

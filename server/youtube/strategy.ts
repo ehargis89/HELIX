@@ -42,9 +42,9 @@ function heuristicSlate(count: number, recent: string[]): EditorialPick[] {
     picks.push({
       title,
       hook: `Cold open on the cost of ignoring this — then prove the fix in 60 seconds.`,
-      angle: 'Operator-useful, faceless, monetizable',
+      angle: 'Subscribe-first, faceless, bingeable',
       whyNow: unused.includes(title)
-        ? 'Unused bank title with commercial CTA potential'
+        ? 'Unused title with strong subscribe-hook potential'
         : 'Best available rotation while editorial LLM offline',
       decidedBy: 'Echo Vale (Growth) · heuristic slate',
     })
@@ -78,7 +78,7 @@ function parseSlateJson(raw: string, count: number): EditorialPick[] | null {
 
 /**
  * HELIX editorial desk — Growth + Media decide what @ssportsfreak18 should post next.
- * Niche is not locked to sports; the team optimizes for retention + revenue stack.
+ * Phase 1: maximize subscribers + watch time (channel not YPP-eligible yet).
  */
 export async function planEditorialSlate(count = 5): Promise<EditorialPick[]> {
   const n = Math.max(1, Math.min(count, 12))
@@ -87,16 +87,16 @@ export async function planEditorialSlate(count = 5): Promise<EditorialPick[]> {
   setWorkerStatus(
     'growth-01',
     'working',
-    `Editorial board — picking next ${n} uploads for ${DEFAULT_CHANNEL.handle}`,
+    `Subscriber board — picking next ${n} growth uploads for ${DEFAULT_CHANNEL.handle}`,
     null,
-    'YouTube strategy',
+    'YouTube subscribe strategy',
   )
   setWorkerStatus(
     'media-01',
     'working',
-    `Scoring formats & hooks for ${DEFAULT_CHANNEL.handle}`,
+    `Scoring hooks for subscribe conversion on ${DEFAULT_CHANNEL.handle}`,
     null,
-    'YouTube strategy',
+    'YouTube subscribe strategy',
   )
 
   const client = llmClient()
@@ -112,22 +112,26 @@ export async function planEditorialSlate(count = 5): Promise<EditorialPick[]> {
             role: 'system',
             content: `You are HELIX's YouTube editorial board for Erik's channel ${DEFAULT_CHANNEL.handle}.
 Growth Lead (Echo Vale) and Media Agent (Jules Hart) decide what to post — Erik does not prescribe the niche.
-Optimize for: retention, faceless production, AdSense + affiliates + HELIX product CTAs, and learning what works.
-Do NOT force sports content unless it clearly wins for this channel right now.
+PHASE: pre-monetization. Optimize ONLY for: subscriber growth, watch time, return visits, series binge loops, and subscribe CTAs.
+Do NOT prioritize AdSense, affiliates, or product checkout CTAs yet.
+Do NOT force sports content unless it clearly wins subscribers right now.
 Avoid repeating recent titles.
-Return ONLY a JSON array of ${n} objects with keys: title, hook, angle, whyNow.`,
+Return ONLY a JSON array of ${n} objects with keys: title, hook, angle, whyNow.
+Each whyNow must explain how this title earns a Subscribe.`,
           },
           {
             role: 'user',
             content: `Channel: ${DEFAULT_CHANNEL.name} (${DEFAULT_CHANNEL.handle})
+Phase: ${DEFAULT_CHANNEL.phase} — ${DEFAULT_CHANNEL.subscriberGoals.nowFocus}
+YPP targets: ${DEFAULT_CHANNEL.subscriberGoals.yppSubs} subs · ${DEFAULT_CHANNEL.subscriberGoals.yppWatchHours} watch hours
 Current positioning: ${DEFAULT_CHANNEL.positioning}
 Recent titles (do not repeat):
 ${recent.slice(0, 20).map((t) => `- ${t}`).join('\n') || '- (none yet)'}
 
-Seed ideas the floor already likes (optional inspiration, not a mandate):
+Seed ideas (optional inspiration, not a mandate):
 ${TOPIC_BANK.slice(0, 8).map((t) => `- ${t}`).join('\n')}
 
-Decide the next ${n} videos the team should produce.`,
+Decide the next ${n} videos that grow the subscriber list.`,
           },
         ],
       })
@@ -147,12 +151,12 @@ Decide the next ${n} videos the team should produce.`,
     addEvent(
       'decision',
       'Growth Lead',
-      `Editorial pick for ${DEFAULT_CHANNEL.handle}: "${p.title}" — ${p.whyNow}`,
+      `Subscribe-growth pick for ${DEFAULT_CHANNEL.handle}: "${p.title}" — ${p.whyNow}`,
     )
   }
 
-  setWorkerStatus('growth-01', 'idle', 'Packaging offers', null, `Slate: ${picks.length} titles`)
-  setWorkerStatus('media-01', 'idle', 'Media desk clear — waiting on a brief', null, 'Editorial slate locked')
+  setWorkerStatus('growth-01', 'idle', 'Packaging offers', null, `Sub slate: ${picks.length} titles`)
+  setWorkerStatus('media-01', 'idle', 'Media desk clear — waiting on a brief', null, 'Subscribe slate locked')
 
   return picks
 }

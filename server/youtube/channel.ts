@@ -8,12 +8,21 @@ export const DEFAULT_CHANNEL = {
   googleAccountEmail: 'ssportsfreak18-7264@pages.plusgoogle.com',
   channelUrl: 'https://www.youtube.com/@ssportsfreak18',
   niche: 'Team-led (Growth + Media pick the slate)',
+  /** Pre-YPP: grow subscribers first; monetization stack comes after eligibility. */
+  phase: 'subscribers' as const,
   positioning:
-    'Erik’s YouTube channel operated by HELIX. Growth and Media decide niche, titles, and formats from retention + revenue data — not a fixed sports mandate. Faceless-capable packs stack AdSense, affiliates, HELIX product CTAs, and sponsorships toward a $1M/year run-rate.',
+    'Erik’s YouTube channel operated by HELIX. Phase 1 = subscriber growth (not monetized yet). Growth and Media pick niches/titles that maximize watch time, return visits, and subscribe conversion. Faceless-capable. Revenue CTAs stay soft until YouTube Partner Program eligibility.',
   avatarStyle:
-    'Faceless-capable: B-roll, screen recordings, motion graphics, AI voiceover. Visual system adapts to whatever niche the editorial board picks.',
+    'Faceless-capable: B-roll, screen recordings, motion graphics, AI voiceover. Visual system adapts to whatever niche the editorial board picks. Every end screen pushes Subscribe.',
   cadencePerWeek: 5,
   status: 'building',
+  /** Soft targets toward YPP — not live analytics yet. */
+  subscriberGoals: {
+    nowFocus: 'Get people to subscribe',
+    yppSubs: 1000,
+    yppWatchHours: 4000,
+    nearTerm: [100, 250, 500, 1000],
+  },
 }
 
 /**
@@ -74,9 +83,14 @@ export function millionPathModel(input?: {
     },
     milestones: [
       {
+        name: 'Phase 1 — Subscribers',
+        target: 'Hit 1,000 subs + 4,000 watch hours (YPP gate)',
+        monthlyBurnFocus: 'Hooks, series, binge loops, every CTA = Subscribe',
+      },
+      {
         name: 'Foundation',
-        target: '0–50 videos, 1k subs, RPM unlocked',
-        monthlyBurnFocus: 'Let Growth/Media find winning formats fast',
+        target: '0–50 videos while climbing to YPP',
+        monthlyBurnFocus: 'Let Growth/Media find formats that earn subs',
       },
       {
         name: 'Distribution',
@@ -84,21 +98,38 @@ export function millionPathModel(input?: {
         monthlyBurnFocus: 'Double down on top 20% titles; kill losers fast',
       },
       {
-        name: 'Monetization stack',
-        target: 'Ads + affiliates + HELIX Content Sprint CTA + brand deals',
-        monthlyBurnFocus: 'Own product attached to every CTA',
-      },
-      {
-        name: '$1M run-rate',
-        target: '~40k+ views/video × 5/week + affiliates + product + sponsors',
-        monthlyBurnFocus: 'Scale cadence / clone winning formats the team discovered',
+        name: 'Monetization stack (after YPP)',
+        target: 'Ads + affiliates + HELIX product CTA + brand deals',
+        monthlyBurnFocus: 'Only after Partner eligibility — keep subscribe first until then',
       },
     ],
     whyThisNiche: [
-      'Editorial is bot-owned — Growth + Media pick what ships based on what retains and converts.',
+      'Channel is pre-monetization — optimize for subscribers and watch time first.',
+      'Editorial is bot-owned — Growth + Media pick what ships based on what earns follows.',
       'Faceless format stays repeatable regardless of topic.',
       'Erik owns @ssportsfreak18; HELIX runs the publishing machine on that account.',
-      'Revenue stack (ads + affiliates + product + sponsors) beats betting on one niche forever.',
+    ],
+  }
+}
+
+/** Explicit Phase-1 subscriber roadmap (shown on /youtube). */
+export function subscriberGrowthPlan() {
+  const g = DEFAULT_CHANNEL.subscriberGoals
+  return {
+    phase: DEFAULT_CHANNEL.phase,
+    headline: 'Grow subscribers before monetization',
+    why: 'YouTube Partner Program needs ~1,000 subscribers and 4,000 public watch hours (or Shorts equivalents). Until then, every pack prioritizes Subscribe — not product checkout.',
+    targets: {
+      nearTerm: g.nearTerm,
+      yppSubs: g.yppSubs,
+      yppWatchHours: g.yppWatchHours,
+    },
+    playbook: [
+      'Pick topics the editorial board believes will earn a Subscribe in the first 30 seconds',
+      'Ship series / part-2 hooks so viewers return',
+      'End screens + pinned comments = Subscribe / notification bell',
+      'Soft product mentions only — hard CTAs wait until YPP',
+      'Cadence: keep the 5/week machine, measure sub rate not RPM',
     ],
   }
 }
@@ -109,23 +140,23 @@ function usd(cents: number) {
   )
 }
 
-/** Seed ideas only — editorial board may ignore these. */
+/** Seed ideas only — editorial board may ignore these. Biased to subscribe growth. */
 export const TOPIC_BANK = [
-  'I replaced a 5-person content team with a bot floor — here’s the exact stack',
-  'The $249 content machine that funds a YouTube channel',
-  'Faceless channels that print money in 2026 (and the ones that die)',
-  'Why AdSense alone won’t make you rich — build the stack instead',
-  'One video format that compounds for 12 months',
-  'How to brief AI so scripts don’t sound like AI',
-  'The operator’s thumbnail system (no designer on payroll)',
-  'Turn every video into a product checkout — without being salesy',
-  'Automation vs agency: real unit economics',
-  'The 5-video/week cadence without burnout (bot edition)',
-  'Affiliate offers that don’t destroy trust',
-  'From 0 to monetization: the first 30 uploads plan',
-  'Kill vanity metrics — track revenue per upload',
-  'Documentary B-roll that looks expensive on a $0 face budget',
-  'SEO titles that win vs titles that get ignored',
+  'Why nobody subscribed after your last 10 uploads (fix this)',
+  'The first 30 seconds that earn a Subscribe — broken down',
+  'Series that make people binge then hit the bell',
+  'One thumbnail change that doubled my return viewers',
+  'How to pick a niche people actually follow (not just click)',
+  'Faceless channel hooks that stop the scroll in 2026',
+  'Posting schedule that builds a habit — not burnout',
+  'Comment prompts that turn lurkers into subscribers',
+  'End screens that convert (and the ones that waste the slot)',
+  'What to say instead of “like and subscribe” so it still works',
+  'From 0 to 1,000 subs: the boring checklist that compounds',
+  'Shorts → long-form bridges that grow the list',
+  'Titles people save — not just click',
+  'Kill vanity views — track subscribe rate per upload',
+  'Part 1 of a series designed to force Part 2',
 ]
 
 const LEGACY_CHANNEL_ID = 'yt-autonomy-desk'
