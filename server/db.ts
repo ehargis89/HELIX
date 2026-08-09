@@ -134,6 +134,20 @@ db.exec(`
     researcher_name TEXT,
     created_at TEXT NOT NULL
   );
+
+  CREATE TABLE IF NOT EXISTS rnd_developments (
+    id TEXT PRIMARY KEY,
+    kind TEXT NOT NULL,
+    title TEXT NOT NULL,
+    problem TEXT NOT NULL,
+    approach TEXT NOT NULL,
+    outcome TEXT NOT NULL,
+    next_step TEXT NOT NULL,
+    impact_score INTEGER NOT NULL DEFAULT 0,
+    developer_id TEXT,
+    developer_name TEXT,
+    created_at TEXT NOT NULL
+  );
 `)
 
 // Migrations for existing DBs

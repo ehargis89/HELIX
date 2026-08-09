@@ -20,7 +20,8 @@ import {
   getResearchDashboard,
   runAudienceResearch,
   runMarketResearch,
-} from '../rnd/research.js'
+} from '../marketing/research.js'
+import { getRndDashboard, runRndDevelopment } from '../rnd/develop.js'
 import { publishVideo } from '../youtube/publish.js'
 import { renderCapabilityStatus } from '../youtube/render.js'
 
@@ -43,6 +44,7 @@ youtubeRouter.get('/dashboard', (_req, res) => {
     oauth: oauthStatus(),
     render: renderCapabilityStatus(),
     research: getResearchDashboard(),
+    rnd: getRndDashboard(),
   })
 })
 
@@ -64,6 +66,19 @@ youtubeRouter.post('/research/market', async (_req, res) => {
   try {
     const findings = await runMarketResearch()
     res.json({ ok: true, kind: 'market', findings, research: getResearchDashboard() })
+  } catch (e) {
+    res.status(500).json({ error: e instanceof Error ? e.message : String(e) })
+  }
+})
+
+youtubeRouter.get('/rnd', (_req, res) => {
+  res.json(getRndDashboard())
+})
+
+youtubeRouter.post('/rnd/develop', async (_req, res) => {
+  try {
+    const developments = await runRndDevelopment()
+    res.json({ ok: true, developments, rnd: getRndDashboard() })
   } catch (e) {
     res.status(500).json({ error: e instanceof Error ? e.message : String(e) })
   }

@@ -1,5 +1,6 @@
 import { addEvent, db } from '../db.js'
-import { runAudienceResearch, runMarketResearch } from '../rnd/research.js'
+import { runAudienceResearch, runMarketResearch } from '../marketing/research.js'
+import { runRndDevelopment } from '../rnd/develop.js'
 import { DEFAULT_CHANNEL } from '../youtube/channel.js'
 import { queueBatch, queueVideo } from '../youtube/pipeline.js'
 import { setWorkerStatus } from './roster.js'
@@ -64,16 +65,22 @@ const MEDIA_TASKS: MicroTask[] = [
 
 const MARKETING_TASKS: MicroTask[] = [
   {
+    focus: 'Audience demand research for max-view topics',
+    lastAction: 'Filed audience research for the editorial board',
+    event: 'Researched what the public wants to watch for max views',
+    holdMs: 9000,
+  },
+  {
+    focus: 'Market research — demand vs saturation',
+    lastAction: 'Filed market research brief',
+    event: 'Mapped market demand vs saturation for upload opportunities',
+    holdMs: 9000,
+  },
+  {
     focus: 'Subscribe CTA copy without sounding spammy',
     lastAction: 'Rewrote pinned Subscribe asks',
     event: 'Improved Subscribe CTA language for pinned comments',
     holdMs: 6000,
-  },
-  {
-    focus: 'Channel trailer / about blurb refresh',
-    lastAction: 'Drafted about-tab Subscribe pitch',
-    event: 'Refreshed channel about copy for new visitors',
-    holdMs: 6500,
   },
 ]
 
@@ -109,22 +116,22 @@ const PROD_TASKS: MicroTask[] = [
 
 const RND_TASKS: MicroTask[] = [
   {
-    focus: 'Audience demand scan for max-view topics',
-    lastAction: 'Filed audience research for the editorial board',
-    event: 'Researched what the public wants to watch for max views',
+    focus: 'Develop next video format prototype',
+    lastAction: 'Filed format development brief',
+    event: 'Researched and developed a new video format for the floor',
     holdMs: 9000,
   },
   {
-    focus: 'Market whitespace + competitor format scan',
-    lastAction: 'Filed market research brief',
-    event: 'Mapped market demand vs saturation for upload opportunities',
+    focus: 'Improve narrated render pipeline',
+    lastAction: 'Filed pipeline development note',
+    event: 'Developed a production-pipeline improvement',
     holdMs: 9000,
   },
   {
-    focus: 'Topic discovery for subscriber magnets',
-    lastAction: 'Scored emerging angles for the editorial board',
-    event: 'Scouted topic angles likely to earn Subscribes',
-    holdMs: 8000,
+    focus: 'Prototype AI host / tooling spike',
+    lastAction: 'Filed R&D prototype brief',
+    event: 'Ran an R&D prototype spike for better videos',
+    holdMs: 9000,
   },
 ]
 
@@ -156,8 +163,8 @@ function listIdleBots(limit = 8): IdleBot[] {
          CASE department
            WHEN 'growth' THEN 0
            WHEN 'media' THEN 1
-           WHEN 'rnd' THEN 2
-           WHEN 'marketing' THEN 3
+           WHEN 'marketing' THEN 2
+           WHEN 'rnd' THEN 3
            WHEN 'editing' THEN 4
            WHEN 'production' THEN 5
            WHEN 'training' THEN 6
@@ -208,12 +215,10 @@ function pickTask(bot: IdleBot): MicroTask {
 function assignMicroTask(bot: IdleBot): boolean {
   if (held.has(bot.id)) return false
 
-  // R&D idle work produces real audience / market findings (not cosmetic status).
-  if (bot.department === 'rnd') {
+  // Marketing idle work: real audience / market research for max views.
+  if (bot.department === 'marketing' || bot.id === 'mkt-01') {
     held.add(bot.id)
-    const doAudience =
-      bot.id === 'rnd-01' ||
-      (bot.id !== 'rnd-02' && Math.floor(Date.now() / 60000) % 2 === 0)
+    const doAudience = Math.floor(Date.now() / 60000) % 2 === 0
     void (async () => {
       try {
         if (doAudience) {
@@ -225,9 +230,29 @@ function assignMicroTask(bot: IdleBot): boolean {
         addEvent(
           'ops',
           bot.name,
-          `R&D research idle job failed (${err instanceof Error ? err.message : String(err)})`,
+          `Marketing research idle job failed (${err instanceof Error ? err.message : String(err)})`,
         )
-        setWorkerStatus(bot.id, 'idle', 'R&D lab ready', null, 'Research recovery')
+        setWorkerStatus(bot.id, 'idle', 'Campaign studio ready', null, 'Research recovery')
+      } finally {
+        held.delete(bot.id)
+      }
+    })()
+    return true
+  }
+
+  // R&D idle work: research & develop formats / pipelines / prototypes.
+  if (bot.department === 'rnd') {
+    held.add(bot.id)
+    void (async () => {
+      try {
+        await runRndDevelopment({ developerId: bot.id, developerName: bot.name })
+      } catch (err) {
+        addEvent(
+          'ops',
+          bot.name,
+          `R&D development idle job failed (${err instanceof Error ? err.message : String(err)})`,
+        )
+        setWorkerStatus(bot.id, 'idle', 'R&D lab ready', null, 'Development recovery')
       } finally {
         held.delete(bot.id)
       }

@@ -245,12 +245,12 @@ async function llmResearchPack(kind: ResearchKind): Promise<
 
   const system =
     kind === 'audience'
-      ? `You are Dr. Lina Park, R&D Lead at HELIX. Research what the PUBLIC wants to watch on YouTube right now to maximize VIEWS + SUBSCRIBES for Erik's channel ${DEFAULT_CHANNEL.handle}.
+      ? `You are Vera Cole, Marketing Lead at HELIX. Research what the PUBLIC wants to watch on YouTube right now to maximize VIEWS + SUBSCRIBES for Erik's channel ${DEFAULT_CHANNEL.handle}.
 Phase: pre-monetization. Optimize for watch time, CTR, subscribe conversion, return visits.
 Do not force sports. Be specific and opinionated.
 Return ONLY a JSON array of 2 objects with keys:
 title, summary, insight, recommendedTitles (array of 3 strings), demandScore (0-100), competitionScore (0-100), viewPotential (0-100), sources (array of short strings).`
-      : `You are Hypothesis, HELIX Researcher. Run MARKET RESEARCH for YouTube content opportunities for ${DEFAULT_CHANNEL.handle}.
+      : `You are Vera Cole, Marketing Lead at HELIX. Run MARKET RESEARCH for YouTube content opportunities for ${DEFAULT_CHANNEL.handle}.
 Cover competitive whitespace, format trends, demand vs saturation, and where a small faceless channel can steal views.
 Phase: pre-monetization / subscriber growth.
 Return ONLY a JSON array of 2 objects with keys:
@@ -294,7 +294,7 @@ Produce fresh ${kind} research that Growth + Media can use to pick the next slat
     return parsed.slice(0, 3).map((p) => ({
       kind,
       title: (p.title || `${kind} finding`).trim(),
-      summary: (p.summary || '').trim() || 'R&D signal captured.',
+      summary: (p.summary || '').trim() || 'Marketing signal captured.',
       insight: (p.insight || '').trim() || 'Prioritize formats with higher view velocity.',
       recommendedTitles: (p.recommendedTitles || []).map((t) => String(t).trim()).filter(Boolean).slice(0, 5),
       demandScore: clampScore(Number(p.demandScore ?? 70)),
@@ -311,8 +311,8 @@ export async function runAudienceResearch(opts?: {
   researcherId?: string
   researcherName?: string
 }): Promise<ResearchFinding[]> {
-  const researcherId = opts?.researcherId || 'rnd-01'
-  const researcherName = opts?.researcherName || 'Dr. Lina Park'
+  const researcherId = opts?.researcherId || 'mkt-01'
+  const researcherName = opts?.researcherName || 'Vera Cole'
   setWorkerStatus(
     researcherId,
     'working',
@@ -340,7 +340,7 @@ export async function runAudienceResearch(opts?: {
     }
     return saved
   } finally {
-    setWorkerStatus(researcherId, 'idle', 'R&D lab ready', null, 'Audience research filed')
+    setWorkerStatus(researcherId, 'idle', 'Campaign studio ready', null, 'Audience research filed')
   }
 }
 
@@ -348,8 +348,8 @@ export async function runMarketResearch(opts?: {
   researcherId?: string
   researcherName?: string
 }): Promise<ResearchFinding[]> {
-  const researcherId = opts?.researcherId || 'rnd-02'
-  const researcherName = opts?.researcherName || 'Hypothesis'
+  const researcherId = opts?.researcherId || 'mkt-01'
+  const researcherName = opts?.researcherName || 'Vera Cole'
   setWorkerStatus(
     researcherId,
     'working',
@@ -377,12 +377,12 @@ export async function runMarketResearch(opts?: {
     }
     return saved
   } finally {
-    setWorkerStatus(researcherId, 'idle', 'R&D lab ready', null, 'Market research filed')
+    setWorkerStatus(researcherId, 'idle', 'Campaign studio ready', null, 'Market research filed')
   }
 }
 
-/** Run the quieter of audience/market research (or both if stale). */
-export async function runRndResearchCycle(): Promise<{
+/** Run the quieter of audience/market research when Marketing briefs are stale. */
+export async function runMarketingResearchCycle(): Promise<{
   audience: number
   market: number
 }> {
@@ -410,6 +410,9 @@ export async function runRndResearchCycle(): Promise<{
   }
   return { audience, market }
 }
+
+/** @deprecated use runMarketingResearchCycle */
+export const runRndResearchCycle = runMarketingResearchCycle
 
 export function getResearchDashboard() {
   const findings = listResearchFindings({ limit: 12 })
