@@ -84,7 +84,7 @@ app.get(/^(?!\/api).*/, (req, res, next) => {
   })
 })
 
-app.listen(PORT, () => {
+app.listen(PORT, '127.0.0.1', () => {
   addEvent('ops', 'IT Lead', `HELIX commerce API online on :${PORT}`)
   console.log(`HELIX company server listening on http://127.0.0.1:${PORT}`)
   console.log(
